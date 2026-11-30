@@ -229,9 +229,11 @@ function fechaLeitor(){geracao++;obs?.disconnect();fechaJanela(true);fechaMenu(t
 $('#fechar').onclick=fechaLeitor;
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(menuAberto)fechaMenu();else if(janela)fechaJanela();else if(!leitor.hidden)fechaLeitor()});
 function parteDe(d,n){let p=0;for(let i=0;i<d.pb.length;i++)if(d.pb[i]<=n)p=i;return p}
+const pacotes=new Map();
+function pacote(n){if(!pacotes.has(n)){const pr=fetch(`p/${n}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});pr.catch(()=>pacotes.delete(n));pacotes.set(n,pr);if(pacotes.size>12)pacotes.delete(pacotes.keys().next().value)}return pacotes.get(n)}
 function carregaParte(d,p,g){
   if(carregadas.has(p))return Promise.resolve();if(pend.has(p))return pend.get(p);
-  const pr=fetch(`d/${d.k}/${p}.html`).then(r=>r.text()).then(h=>{if(g!==geracao)return;const s=document.getElementById('parte-'+p);s.insertAdjacentHTML('beforeend',h);carregadas.add(p)}).finally(()=>pend.delete(p));
+  const pr=pacote(d.pc[p]).then(pc=>{const h=pc[`${d.k}/${p}`];if(g!==geracao)return;const s=document.getElementById('parte-'+p);s.insertAdjacentHTML('beforeend',h);carregadas.add(p)}).finally(()=>pend.delete(p));
   pend.set(p,pr);return pr;
 }
 function ficha(d){
@@ -281,7 +283,7 @@ $('#btnOpc').onclick=e=>{e.stopPropagation();if(menuAberto){fechaMenu();return}a
   {nome:'Voltar ao início',acao:()=>{leitor.scrollTo({top:0});marcaRota(atual)}}])};
 async function abreSumario(){
   const d=BY[atual];if(!d)return;
-  if(!toc){try{toc=await (await fetch(`d/${d.k}/toc.json`)).json()}catch(e){toc={toc:[],arts:[]}}}
+  if(!toc){try{toc=(await pacote(d.tc))[`${d.k}/t`]||{toc:[],arts:[]}}catch(e){toc={toc:[],arts:[]}}}
   const c=E('div');
   if(toc.arts.length){const f=E('form','ir');const i=E('input','campo');i.type='text';i.inputMode='numeric';i.placeholder='Número do artigo';i.setAttribute('aria-label','Número do artigo');const b=E('button','btn','Ir');f.append(i,b);
     const res=E('div','toc');f.onsubmit=e=>{e.preventDefault();res.textContent='';const n=i.value.replace(/\D/g,'');if(!n)return;
