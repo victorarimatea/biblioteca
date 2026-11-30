@@ -11,7 +11,7 @@ A página é publicada no Claude, com o acervo embutido (caminho A do descritivo
 
 | Pasta | Conteúdo |
 |---|---|
-| `gerador/gerar.py` | Lê o repositório do acervo e gera os arquivos da página: catálogo (`meta.json`), documentos em partes (`d/<n>/<parte>.html`), sumário e artigos de cada documento (`d/<n>/toc.json`) e figuras (`a/<n>/`) |
+| `gerador/gerar.py` | Lê o repositório do acervo e gera os arquivos da página: catálogo (`meta.json`) e pacotes (`p/<n>.json`) com as partes de cada documento, o sumário, os artigos e as figuras embutidas |
 | `pagina/index.html` | A página, no Padrão das ferramentas HTML |
 
 ## Gerar
@@ -21,6 +21,8 @@ python3 gerador/gerar.py <pasta do acervo> <pasta de saída>
 ```
 
 Dependências: `markdown`, `pyyaml`.
+
+Uma página publicada no Claude aceita no máximo 512 arquivos. Por isso o conteúdo vai em pacotes de até 400 KB: em 30/11/2026, 173 documentos couberam em 201 pacotes (54 MB). Cada publicação aceita até 256 arquivos e 64 MB; acima disso, publicar em mais de uma chamada.
 
 ## Etapas da versão 1
 

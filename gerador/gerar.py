@@ -2,14 +2,18 @@
 """Gera os arquivos da página da Biblioteca a partir do repositório do acervo.
 
 Uso: python3 gerador/gerar.py <pasta do acervo> <pasta de saída>
-Saída: index.html, meta.json, d/<id>/<n>.html (partes), d/<id>/toc.json, assets/.
+Saída: index.html, meta.json e p/<n>.json (pacotes).
+
+Uma página publicada no Claude aceita no máximo 512 arquivos. Por isso as partes dos documentos,
+o sumário de cada um e as figuras (embutidas como data URI) vão juntos em pacotes de até PACOTE bytes.
 """
-import glob, json, os, re, shutil, sys, unicodedata
+import base64, glob, json, mimetypes, os, re, shutil, sys, unicodedata
 import markdown, yaml
 
 ACERVO, SAIDA = sys.argv[1], sys.argv[2]
 PAGINA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pagina', 'index.html')
 PARTE = 200_000  # bytes de HTML por parte
+PACOTE = 400_000  # bytes por pacote
 
 GRUPOS = {
     '01-legislacao-federal': 'Legislação federal',
@@ -68,9 +72,10 @@ tax = yaml.safe_load(open(os.path.join(ACERVO, 'taxonomia-temas.yml'), encoding=
 TEMAS = {t['slug']: t['nome'] for e in tax['eixos'] for t in e['temas']}
 
 shutil.rmtree(SAIDA, ignore_errors=True)
-os.makedirs(os.path.join(SAIDA, 'd'))
+os.makedirs(SAIDA)
 md = markdown.Markdown(extensions=['tables', 'sane_lists'])
 meta = []
+unidades = []  # (chave, conteúdo) na ordem dos documentos
 k = 0
 arquivos = sorted(f for f in glob.glob(os.path.join(ACERVO, '0*', '**', '*.md'), recursive=True)
                   if not f.endswith('README.md'))
@@ -93,12 +98,10 @@ for path in arquivos:
     corpo = corpo.replace('../../assets/', 'assets/').replace('../assets/', 'assets/')
     def troca_img(m):
         src = os.path.join(ACERVO, 'assets', m.group(1))
-        nome = m.group(1).split('/')[-1]
-        if os.path.exists(src):
-            dst = os.path.join(SAIDA, 'a', chave_dir, nome)
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copy2(src, dst)
-        return f'a/{chave_dir}/{nome}'
+        if not os.path.exists(src):
+            return m.group(0)
+        tipo = mimetypes.guess_type(src)[0] or 'image/png'
+        return f'data:{tipo};base64,' + base64.b64encode(open(src, 'rb').read()).decode()
     corpo = re.sub(r'assets/([^)\s"]+)', troca_img, corpo)
     blocos = [b for b in re.split(r'\n\s*\n', corpo) if b.strip()]
     partes, pb, atual, n = [], [0], '', 0
@@ -143,15 +146,13 @@ for path in arquivos:
         pb.pop()
     if not partes:
         partes, pb = ['<div class="b" id="b0"><p>Documento sem conteúdo transcrito.</p></div>'], [0]
-    os.makedirs(os.path.join(SAIDA, 'd', chave_dir))
     for i, p in enumerate(partes):
-        open(os.path.join(SAIDA, 'd', chave_dir, f'{i}.html'), 'w', encoding='utf-8').write(p)
+        unidades.append((f'{chave_dir}/{i}', p))
     if toc:
         base = min(x[0] for x in toc) - 1
         for x in toc:
             x[0] = min(4, x[0] - base)
-    json.dump({'toc': toc, 'arts': arts}, open(os.path.join(SAIDA, 'd', chave_dir, 'toc.json'), 'w', encoding='utf-8'),
-              ensure_ascii=False, separators=(',', ':'))
+    unidades.append((f'{chave_dir}/t', {'toc': toc, 'arts': arts}))
     titulo = str(fm.get('titulo') or did)
     curto, _, ementa = titulo.partition(' — ')
     pub = str(fm.get('data_publicacao') or '')
@@ -167,6 +168,26 @@ for path in arquivos:
         'partes': len(partes), 'pb': pb, 'palavras': len(corpo.split()),
         'nums': numeros(curto, ano, (re.search(r'(\d{4})\s*$', curto.strip()) or [None, None])[1] if re.search(r'(\d{4})\s*$', curto.strip()) else None), 'chave': sem_acento(f"{titulo} {did} {fm.get('tipo_documental','')}"),
     })
+# empacota as unidades em ordem, até PACOTE bytes por pacote
+os.makedirs(os.path.join(SAIDA, 'p'))
+onde, pacote, tam, npac = {}, {}, 0, 0
+def grava():
+    global pacote, tam, npac
+    if pacote:
+        json.dump(pacote, open(os.path.join(SAIDA, 'p', f'{npac}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        npac += 1
+    pacote, tam = {}, 0
+for chave, conteudo in unidades:
+    n = len(json.dumps(conteudo, ensure_ascii=False).encode())
+    if pacote and tam + n > PACOTE:
+        grava()
+    pacote[chave] = conteudo
+    onde[chave] = npac
+    tam += n
+grava()
+for d in meta:
+    d['pc'] = [onde[f"{d['k']}/{i}"] for i in range(d['partes'])]
+    d['tc'] = onde[f"{d['k']}/t"]
 ordem = list(GRUPOS)
 meta.sort(key=lambda d: (ordem.index(d['grupo']) if d['grupo'] in ordem else 99, d['curto']))
 json.dump({'grupos': GRUPOS, 'docs': meta}, open(os.path.join(SAIDA, 'meta.json'), 'w', encoding='utf-8'),
