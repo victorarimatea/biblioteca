@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca SES-DF</title>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de consulta normativa, sóbria e precisa
+   IDEA: a estante (catálogo por grupos) e a mesa de leitura (leitor em tela inteira)
+   PICTURE: o próprio catálogo de documentos
+   DATA: página leve (D029): catálogo embutido; texto, figuras e mapa de dispositivos lidos do GitHub pelo conector do leitor
+   COLOUR and TYPE: Padrão das ferramentas HTML (sistema do Registro de TAP), IBM Plex Sans e Mono
+   LAYOUT: coluna única, celular primeiro; janelas sobem de baixo no celular */
+:root{--bg:#f4f7fb;--surface:#fff;--ink:#1f2a37;--muted:#586474;--line:#dde4ec;--accent:#2c68ae;--accent-ink:#fff;--accent-soft:#e7f0fb;--danger:#c0392b;--field:#eef2f7;--field-hover:#e7ecf3;--ok:#2f7d4f;--warn:#9a6a00;
+--font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--inset:19px;--r:22px;--r-in:14px;--h:44px}
+:root[data-tema="pastel"]{--bg:#f2ebe0;--surface:#fcf9f4;--ink:#3a2f26;--muted:#6c5d4f;--line:#e0d5c6;--accent:#8a5a33;--accent-ink:#fff;--accent-soft:#f1e5d6;--field:#f1eadf;--field-hover:#ebe2d4}
+:root[data-tema="escuro"]{--bg:#2a303a;--surface:#323946;--ink:#d9dee6;--muted:#a3adbb;--line:#444d5c;--accent:#9bbfe8;--accent-ink:#1c2633;--accent-soft:#374155;--field:#2a303b;--field-hover:#2e3541;--ok:#7cc79a;--warn:#e3b65a;--danger:#ef8a7e;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-body);overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:780px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.sobre{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 2px}
+h1{margin:0;font-size:28px;line-height:1.1;font-weight:600;display:flex;align-items:center;gap:10px}
+h1 svg{width:26px;height:26px;color:var(--accent);flex:none}
+.redondo{width:var(--h);height:var(--h);flex:none;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;padding:0}
+.redondo svg{width:20px;height:20px}
+.menu{position:fixed;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-in);padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.14);z-index:60;min-width:230px;transform-origin:top right}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--h);border:0;background:none;border-radius:10px;padding:0 12px;cursor:pointer;text-align:left}
+.menu button:hover{background:var(--field-hover)}
+.menu .ok{margin-left:auto;color:var(--accent)}
+.amostra{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);flex:none}
+.chave{margin-left:auto;width:40px;height:24px;border-radius:12px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.chave::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.45,0,.2,1)}
+[aria-checked="true"] .chave{background:var(--accent)}[aria-checked="true"] .chave::after{transform:translateX(16px)}
+.campo{width:100%;height:var(--h);border:1px solid transparent;background:var(--field);border-radius:999px;padding:0 var(--inset);font-size:16px;outline:none}
+.campo:focus{background:var(--surface);border-color:var(--accent)}
+.status{font:12px/1.4 var(--font-mono);color:var(--muted);margin:10px var(--inset) 14px;min-height:17px}
+.secao{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.secao>button{display:flex;align-items:center;gap:12px;width:100%;height:var(--h);border:0;background:none;padding:0 var(--inset);cursor:pointer;font-weight:600;text-align:left}
+.secao>button .num{font:500 13px var(--font-mono);color:var(--accent)}
+.secao>button .qt{margin-left:auto;font:400 13px var(--font-mono);color:var(--muted)}
+.secao>button svg{width:16px;height:16px;color:var(--muted);transition:transform .26s cubic-bezier(.45,0,.2,1)}
+.secao.aberta>button{border-bottom:2px solid var(--accent)}
+.secao.aberta>button svg{transform:rotate(180deg)}
+.corpo{overflow:hidden}
+.lista{padding:8px}
+.doc{display:block;width:100%;text-align:left;cursor:pointer;background:none;border:0;border-radius:var(--r-in);padding:12px 11px}
+.doc:hover{background:var(--field-hover)}
+.doc b{display:block;font-weight:600;line-height:1.3}
+.doc .em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:14px;margin-top:3px;line-height:1.4}
+.doc .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:13px;color:var(--muted)}
+.sel{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;white-space:nowrap}
+.sel::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.sel.vigente{color:var(--ok)}.sel.revogada{color:var(--danger)}.sel.parcialmente-revogada,.sel.nao-verificada{color:var(--warn)}.sel.sem-vigencia-normativa,.sel.exaurida{color:var(--muted)}
+.vazio{color:var(--muted);padding:16px var(--inset)}
+footer{margin-top:28px;font:12px var(--font-mono);color:var(--muted);text-align:center}
+/* leitor */
+.leitor{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;overscroll-behavior:contain}
+.topo{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+.topo .wrap{padding:10px 16px;display:flex;align-items:center;gap:12px}
+.topo b{flex:1;font-weight:600;line-height:1.25;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ficha{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px var(--inset);margin:16px 0 4px}
+.ficha h2{margin:0 0 4px;font-size:20px;line-height:1.25}
+.ficha .em{color:var(--muted);margin:0 0 12px}
+.ficha dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;margin:0;font-size:14px}
+.ficha dt{color:var(--muted)}.ficha dd{margin:0;overflow-wrap:anywhere}
+.ficha a{color:var(--accent)}
+.texto{font-size:16.5px;line-height:1.65;overflow-wrap:break-word}
+.texto .b{scroll-margin-top:84px;border-radius:8px}
+.texto .b.alvo{background:var(--accent-soft);box-shadow:0 0 0 6px var(--accent-soft)}
+.texto table{border-collapse:collapse;font-size:14px;display:block;overflow-x:auto;max-width:100%}
+.texto td,.texto th{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+.texto img{max-width:100%;height:auto;border-radius:8px;background:#fff;cursor:zoom-in}
+.texto del{color:var(--muted)}
+.sem-revogado .texto del{display:none}
+.texto h1,.texto h2,.texto h3,.texto h4{line-height:1.25}
+.texto blockquote{margin:0;padding-left:14px;border-left:3px solid var(--line);color:var(--muted)}
+.parte:empty{min-height:1600px}
+.parte .aviso{font:12px/1.4 var(--font-mono);color:var(--muted);margin:18px 0 8px;padding-top:12px;border-top:1px dashed var(--line)}
+.texto img[data-src]{min-height:80px;background:var(--field)}
+.texto .fig-falha{font-size:14px;color:var(--muted)}
+.res{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;padding:4px}
+.disps{padding:0 8px 8px}
+.disp{display:block;width:100%;text-align:left;border:0;background:var(--field);border-radius:var(--r-in);padding:10px 12px;margin-top:6px;cursor:pointer;line-height:1.45}
+.disp:hover{background:var(--field-hover)}
+.disp b{display:block;font-size:13px;font-weight:600;color:var(--accent);margin-bottom:2px}
+.disp .tr{font-size:14px;color:var(--ink)}
+mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 1px;font-weight:600}
+.btn.mais{display:block;margin:6px auto 16px}
+#busca{margin-bottom:18px}
+.acoes{display:flex;gap:8px}
+.conversa{position:fixed;inset:0;background:var(--bg);z-index:18;display:flex;flex-direction:column}
+.conversa[hidden]{display:none}
+.conversa .topo{position:static}
+.fala{flex:1;overflow-y:auto;overscroll-behavior:contain;width:100%;padding-top:16px;padding-bottom:16px}
+.dica{color:var(--muted);font-size:15px;max-width:60ch}
+.msg{margin:0 0 14px}
+.msg.eu{margin-left:auto;max-width:85%;width:fit-content;background:var(--accent);color:var(--accent-ink);border-radius:18px 18px 4px 18px;padding:10px 14px;white-space:pre-wrap}
+.msg.ia{background:var(--surface);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 16px 14px}
+.msg.ia .status{margin:4px 0 6px}
+.compor{border-top:1px solid var(--line);background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.compor .wrap{padding-top:0;padding-bottom:0}
+.compor .seg{margin:0}
+.compor .area{width:100%;height:auto;min-height:120px;max-height:45vh;border-radius:var(--r-in);padding:12px var(--inset);resize:none;line-height:1.45;display:block;overflow-y:auto;margin-bottom:8px}
+.linha{display:grid;grid-template-columns:minmax(0,1fr) var(--h);gap:8px;align-items:center}
+@media(min-width:1000px){.compor .area{min-height:150px}}
+.env{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.env .i-parar{display:none}.env.parar .i-env{display:none}.env.parar .i-parar{display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--field);border-radius:999px;padding:4px}
+.seg button{height:36px;border:0;border-radius:999px;background:none;cursor:pointer;font-weight:500;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--accent)}
+.btn.largo{display:block;width:100%;margin-top:12px}
+.btn.suave{background:var(--field);color:var(--ink);margin-top:10px}
+.resp sup{line-height:0}
+.cit{border:0;background:var(--accent-soft);color:var(--accent);font:600 11px var(--font-mono);border-radius:6px;padding:1px 5px;cursor:pointer;vertical-align:super}
+.refs{margin:10px 0 0;font-size:14px}.refs summary{cursor:pointer;color:var(--muted);min-height:32px;display:flex;align-items:center}
+.refs ol{padding-left:20px;margin:4px 0}
+.refs button{border:0;background:none;padding:4px 0;text-align:left;color:var(--accent);cursor:pointer;line-height:1.4}
+mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-radius:2px;font-weight:inherit}
+.cita-corpo{margin-top:8px;font-size:15.5px}
+/* computador: conversa à esquerda, norma à direita */
+@media(min-width:1000px){
+  body.lado .conversa{right:calc(100% - var(--split))}
+  body.lado .leitor{left:var(--split)}
+  body.lado .lateral{display:block}
+  body.lado .divisor{display:block}
+  body.lado .conversa .wrap,body.lado .leitor .wrap,body.lado .lateral .wrap{max-width:none;padding-left:28px;padding-right:28px}
+  .wrap{max-width:860px}
+}
+:root{--split:44%}
+.entrada{display:grid;grid-template-columns:minmax(0,1fr) var(--h);gap:8px;align-items:start}
+.area-ini{height:auto;min-height:76px;max-height:30vh;border-radius:var(--r-in);padding:12px var(--inset);resize:none;line-height:1.45;display:block;overflow-y:auto;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);background:var(--surface);box-shadow:0 4px 16px color-mix(in srgb,var(--accent) 12%,transparent)}
+.lupa[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.lateral{display:none;position:fixed;top:0;bottom:0;right:0;left:var(--split);z-index:17;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding-top:18px}
+.divisor{display:none;position:fixed;top:0;bottom:0;left:calc(var(--split) - 5px);width:10px;cursor:col-resize;z-index:26;touch-action:none}
+.divisor::after{content:"";position:absolute;top:0;bottom:0;left:4px;width:2px;background:var(--line);transition:background .2s}
+.divisor:hover::after,.divisor:focus-visible::after,.arrastando .divisor::after{background:var(--accent)}
+.arrastando{cursor:col-resize;user-select:none}.arrastando .leitor,.arrastando .conversa,.arrastando .lateral{pointer-events:none}
+.achados{margin:2px 0 10px;font-size:14px}.achados summary{cursor:pointer;color:var(--muted);min-height:32px;display:flex;align-items:center}
+.resp p.rot{margin:14px 0 4px;font-size:13px;letter-spacing:.02em}
+.resp p.rot strong{color:var(--rc,var(--accent))}
+.resp p.rot-resumo{background:var(--accent-soft);border-radius:12px;padding:10px 12px;font-size:16px;letter-spacing:0;margin-top:4px}
+.resp ul.bloco,.resp ol.bloco{border-left:3px solid var(--rc,var(--accent));padding-left:22px;margin:0 0 6px}
+.rot-determina,.bloco-determina{--rc:var(--accent)}.rot-ressalva,.bloco-ressalva{--rc:var(--warn)}.rot-naodiz,.bloco-naodiz{--rc:var(--muted)}.rot-interpreta,.bloco-interpreta{--rc:#7a4fb3}
+:root[data-tema="escuro"] .rot-interpreta,:root[data-tema="escuro"] .bloco-interpreta{--rc:#c2a3ee}
+.resp li{margin:4px 0}
+*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+*:hover,.rolando{scrollbar-color:color-mix(in srgb,var(--muted) 45%,transparent) transparent}
+::-webkit-scrollbar{width:10px;height:10px;background:transparent}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:transparent;border-radius:10px;border:3px solid transparent;background-clip:content-box}
+:hover::-webkit-scrollbar-thumb,.rolando::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--muted) 45%,transparent)}
+.resp strong.ato{font-weight:650}
+.resp .termo{color:#b3261e;font-weight:650}
+:root[data-tema="escuro"] .resp .termo{color:#ff9a8f}
+.ideia{font-size:14px;color:var(--muted);margin:0 0 6px}
+.termos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.pilula{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:500}.ideia b{color:#b3261e}
+:root[data-tema="escuro"] .ideia b{color:#ff9a8f}
+.seg button[aria-pressed="true"]{background:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:none}
+.alerta{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px var(--inset);margin:12px 0;font-size:15px}
+.alerta a{color:var(--accent)}
+/* janelas */
+.fundo{position:fixed;inset:0;background:rgba(10,16,24,.42);z-index:40}
+.janela{position:fixed;z-index:50;background:var(--surface);display:flex;flex-direction:column;left:0;right:0;bottom:0;max-height:86vh;border-radius:var(--r) var(--r) 0 0;padding:8px 16px 20px}
+@media(min-width:700px){.janela{left:50%;right:auto;bottom:auto;top:10vh;width:560px;margin-left:-280px;max-height:80vh;border-radius:var(--r);padding:16px 20px 20px}}
+.janela .cab{display:flex;align-items:center;gap:12px;padding:6px 0 10px}
+.janela .cab b{flex:1;font-size:17px}
+.janela .rolar{overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;padding:0 8px}
+.alca{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 6px}
+@media(min-width:700px){.alca{display:none}}
+.toc button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:10px 12px;min-height:var(--h);cursor:pointer;line-height:1.35}
+.toc button:hover{background:var(--field-hover)}
+.toc .n1{font-weight:600}.toc .n2{padding-left:24px}.toc .n3{padding-left:36px;font-size:15px;color:var(--muted)}.toc .n4{padding-left:48px;font-size:14px;color:var(--muted)}
+.ir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
+.btn{height:var(--h);border:0;border-radius:999px;padding:0 20px;background:var(--accent);color:var(--accent-ink);font-weight:600;cursor:pointer;white-space:nowrap}
+.ach{font-size:14px;color:var(--muted);margin:4px 4px 10px}
+.visor{position:fixed;inset:0;z-index:70;background:rgba(10,16,24,.92);overflow:auto;display:grid;place-items:center}
+.visor img{max-width:100%;max-height:100vh;background:#fff}
+.visor.cheio{place-items:start}.visor.cheio img{max-width:none;max-height:none}
+.visor .redondo{position:fixed;top:12px;right:12px}
+.visor .redondo.aj{right:68px}
+@media(max-width:600px){h1{font-size:24px}.texto{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <p class="sobre">Biblioteca SES-DF · Acervo</p>
+    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/><path d="M2 21h20"/></svg>Biblioteca</h1>
+  </div>
+  <div class="acoes">
+  <button class="redondo" id="btnTema" aria-label="Aparência" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button></div>
+</header>
+<form id="fBusca" class="entrada" role="search">
+  <textarea class="campo area-ini" id="filtro" rows="2" enterkeyhint="send" autocomplete="off" aria-label="Conversar com a Biblioteca"></textarea>
+  <button type="button" class="redondo lupa" id="lupa" aria-pressed="false" aria-label="Buscar no acervo por nome, número ou palavras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+</form>
+<div class="status" id="status">Carregando o catálogo…</div>
+<div id="aviso"></div>
+<section id="busca" hidden></section>
+<main id="catalogo"></main>
+<footer id="rodape">Versão 1.3 (etapa E2d, conversa com a Biblioteca) · 01/12/2026</footer>
+</div>
+
+<aside class="lateral" id="lateral"><div class="wrap"><p class="sobre">Encontrado no acervo</p><div id="latConteudo"><p class="dica">Enquanto o Claude analisa a pergunta, aparecem aqui os documentos e dispositivos que contêm as palavras dela. Toque num número da resposta para ver o trecho da norma destacado no documento.</p></div></div></aside>
+<div class="divisor" id="divisor" role="separator" aria-orientation="vertical" aria-label="Ajustar a divisão da tela" tabindex="0"></div>
+<div class="conversa" id="conversa" hidden>
+  <div class="topo"><div class="wrap">
+    <button class="redondo" id="fecharConv" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <b>Conversar com a Biblioteca</b>
+    <button class="redondo" id="btnOpcConv" aria-label="Opções da conversa" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+  </div></div>
+  <div class="wrap fala" id="fala"></div>
+  <div class="compor"><div class="wrap">
+    <textarea class="campo area" id="cxConv" rows="4" enterkeyhint="send" placeholder="Pergunte sobre o acervo. Enter envia; Shift+Enter quebra a linha." aria-label="Mensagem"></textarea>
+    <div class="linha"><div class="seg" id="segConv"><button type="button" data-m="resposta">Resposta</button><button type="button" data-m="fundamentado">Texto fundamentado</button></div>
+    <button class="redondo env" id="envConv" aria-label="Enviar"><svg class="i-env" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="i-parar" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button></div>
+  </div></div>
+</div>
+
+<div class="leitor" id="leitor" hidden>
+  <div class="topo"><div class="wrap">
+    <button class="redondo" id="fechar" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <b id="lTit"></b>
+    <button class="redondo" id="btnOpc" aria-label="Opções do documento" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+  </div></div>
+  <div class="wrap">
+    <div class="ficha" id="ficha"></div>
+    <div class="status" id="lStatus"></div>
+    <article class="texto" id="texto"></article>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const E=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const EASE='cubic-bezier(.45,0,.2,1)';
+const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const celular=()=>innerWidth<700;
+const ms=t=>Math.round(t).toLocaleString('pt-BR')+' ms';
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const guarda={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const SITU={'vigente':'Vigente','parcialmente-revogada':'Parcialmente revogada','revogada':'Revogada','exaurida':'Exaurida','sem-vigencia-normativa':'Sem vigência normativa','nao-verificada':'Situação a conferir'};
+const DIA=7*864e5;
+let CAT=null,G={},DOCS=[],BY={},ACERVO=null,DADOS=null,mcp=null;
+
+/* ---------- animação ---------- */
+function anima(el,quadros,dur,fim){if(reduz){quadros=[{opacity:quadros[0].opacity??0},{opacity:quadros[1].opacity??1}];dur=150}const a=el.animate(quadros,{duration:dur*1000,easing:EASE});if(fim)a.onfinish=fim;return a}
+
+/* ---------- menus ---------- */
+let menuAberto=null;
+function abreMenu(btn,itens){
+  fechaMenu(true);const m=E('div','menu');m.setAttribute('role','menu');
+  for(const it of itens){const b=E('button');b.setAttribute('role',it.chave!=null?'menuitemcheckbox':'menuitem');
+    if(it.cor){const a=E('span','amostra');a.style.background=it.cor;b.append(a)}
+    b.append(E('span',null,it.nome));
+    if(it.chave!=null){b.setAttribute('aria-checked',it.chave);b.append(E('span','chave'))}
+    if(it.marcado)b.append(E('span','ok','✓'));
+    b.onclick=e=>{e.stopPropagation();fechaMenu();it.acao()};m.append(b)}
+  document.body.append(m);const r=btn.getBoundingClientRect();
+  m.style.top=(r.bottom+8)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px';
+  anima(m,[{opacity:0,transform:'translateY(-6px) scale(.97)'},{opacity:1,transform:'none'}],.26);
+  menuAberto=m;
+}
+function fechaMenu(ja){const m=menuAberto;if(!m)return;menuAberto=null;if(ja){m.remove();return}anima(m,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px) scale(.97)'}],.19,()=>m.remove())}
+document.addEventListener('click',e=>{if(menuAberto&&!menuAberto.contains(e.target))fechaMenu()});
+
+/* ---------- tema ---------- */
+const TEMAS=[['claro','Claro','#f4f7fb'],['pastel','Pastel','#f2ebe0'],['escuro','Escuro','#2a303a']];
+let tema=guarda.get('bib-tema','claro');document.documentElement.dataset.tema=tema;
+$('#btnTema').onclick=e=>{e.stopPropagation();if(menuAberto){fechaMenu();return}abreMenu(e.currentTarget,TEMAS.map(([k,n,c])=>({nome:n,cor:c,marcado:k===tema,acao:()=>{tema=k;document.documentElement.dataset.tema=k;guarda.set('bib-tema',k)}})))};
+
+/* ---------- janela (sobe de baixo no celular) ---------- */
+let janela=null;
+function abreJanela(titulo,conteudo){
+  fechaJanela(true);const f=E('div','fundo'),j=E('div','janela');j.setAttribute('role','dialog');j.setAttribute('aria-label',titulo);
+  const cab=E('div','cab');cab.append(E('b',null,titulo));const x=E('button','redondo');x.setAttribute('aria-label','Fechar');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.onclick=()=>fechaJanela();cab.append(x);
+  const rol=E('div','rolar');rol.append(conteudo);j.append(E('div','alca'),cab,rol);f.onclick=()=>fechaJanela();
+  document.body.append(f,j);anima(f,[{opacity:0},{opacity:1}],celular()?.44:.36);
+  anima(j,celular()?[{transform:'translateY(100%)'},{transform:'none'}]:[{opacity:0,transform:'translateY(24px) scale(.97)'},{opacity:1,transform:'none'}],celular()?.44:.36);
+  janela={f,j};
+}
+function fechaJanela(ja){if(!janela)return;const{f,j}=janela;janela=null;if(ja){f.remove();j.remove();return}
+  anima(f,[{opacity:1},{opacity:0}],celular()?.30:.24,()=>f.remove());
+  anima(j,celular()?[{transform:'none'},{transform:'translateY(100%)'}]:[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(24px) scale(.97)'}],celular()?.30:.24,()=>j.remove())}
+
+/* ---------- leitura no GitHub pelo conector do leitor ---------- */
+const MSG={server_not_connected:'O GitHub não está conectado à sua conta do Claude. Conecte em Configurações → Conectores para ler os documentos.',
+  needs_reauth:'A conexão com o GitHub expirou. Reconecte em Configurações → Conectores.',
+  approval_required:'Falta autorizar esta página a ler o GitHub. Toque de novo no documento e permita.',
+  not_in_manifest:'O acesso ao GitHub foi recusado para esta página.',selection_required:'Escolha qual conexão do GitHub usar.',
+  blocked_by_policy:'A organização bloqueou o acesso ao GitHub.',server_unavailable:'O GitHub não respondeu agora. Tente de novo em instantes.',
+  tool_error:'O GitHub recusou a leitura deste arquivo.'};
+const lidos=new Map();
+function b64bytes(s){const bin=atob(s.replace(/\s/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+function le(repo,commit,path,binario){
+  const chave=repo+'@'+commit+':'+path;
+  if(!lidos.has(chave)){
+    const[owner,name]=repo.split('/');
+    const pr=mcp.callTool('github','get_file_contents',{owner,repo:name,path,sha:commit},{cache:{staleTime:DIA,gcTime:DIA}}).then(res=>{
+      for(const b of res.content||[]){
+        if(b.type==='resource'&&b.resource){
+          if(!binario&&typeof b.resource.text==='string')return b.resource.text;
+          if(b.resource.blob){const u=b64bytes(b.resource.blob);return binario?new Blob([u],{type:b.resource.mimeType||'image/png'}):new TextDecoder().decode(u)}
+          if(binario&&typeof b.resource.text==='string')return new Blob([b.resource.text]);
+        }
+        if(b.type==='image'&&b.data)return new Blob([b64bytes(b.data)],{type:b.mimeType});
+      }
+      const e=new Error('sem conteúdo');e.code='sem_conteudo';throw e});
+    pr.catch(()=>lidos.delete(chave));lidos.set(chave,pr);
+    if(lidos.size>60)lidos.delete(lidos.keys().next().value);
+  }
+  return lidos.get(chave);
+}
+const doAcervo=(p,bin)=>le(ACERVO.repo,ACERVO.commit,p,bin);
+const dosDados=p=>le(DADOS.repo,DADOS.commit,'leve/'+p).then(t=>JSON.parse(t));
+const noGitHub=d=>`https://github.com/${ACERVO.repo}/blob/${ACERVO.commit}/${d.arq.split('/').map(encodeURIComponent).join('/')}`;
+function explica(e){return MSG[e&&e.code]||'Não foi possível ler o documento agora'+(e&&e.code?` (${e.code})`:'')+'.'}
+
+/* ---------- catálogo ---------- */
+const t0=performance.now();
+function cartao(d){const b=E('button','doc');b.append(E('b',null,d.curto));if(d.ementa)b.append(E('span','em',d.ementa));
+  const m=E('span','meta');m.append(E('span',null,[d.tipo,d.ano].filter(Boolean).join(' · ')));m.append(E('span','sel '+d.vig,SITU[d.vig]||d.vig));
+  if(d.partes)m.append(E('span',null,`${d.partes.length} partes`));b.append(m);b.onclick=()=>abreDoc(d.id);return b}
+function alterna(sec,abrir){
+  const corpo=sec.querySelector('.corpo'),aberta=sec.classList.contains('aberta');if(abrir===aberta)return;
+  const h0=corpo.offsetHeight;sec.classList.toggle('aberta',abrir);corpo.hidden=false;
+  if(reduz){corpo.hidden=!abrir;return}
+  const h1=abrir?corpo.scrollHeight:0;const dur=Math.min(.48,.26+corpo.scrollHeight/6000);
+  corpo.animate([{height:h0+'px'},{height:h1+'px'}],{duration:dur*1000,easing:EASE}).onfinish=()=>{corpo.hidden=!abrir};
+}
+function montaCatalogo(lista,abrirTudo){
+  const C=$('#catalogo');C.textContent='';let i=0;
+  for(const[g,nome]of Object.entries(G)){
+    const ds=lista.filter(d=>d.grupo===g);if(!ds.length)continue;i++;
+    const sec=E('section','secao'),bt=E('button');bt.setAttribute('aria-expanded','false');
+    bt.append(E('span','num',String(i).padStart(2,'0')),E('span',null,nome),E('span','qt',String(ds.length)));
+    bt.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>');
+    const corpo=E('div','corpo'),l=E('div','lista');corpo.append(l);for(const d of ds)l.append(cartao(d));
+    corpo.hidden=!abrirTudo;if(abrirTudo){sec.classList.add('aberta');bt.setAttribute('aria-expanded','true')}
+    bt.onclick=()=>{const ab=!sec.classList.contains('aberta');alterna(sec,ab);bt.setAttribute('aria-expanded',ab)};
+    sec.append(bt,corpo);C.append(sec);
+  }
+  if(!C.children.length)C.append(E('p','vazio','Nenhum documento com esse nome ou número. A busca no texto integral chega na etapa E2c.'));
+}
+function filtra(q){
+  const qn=norm(q).trim();if(!qn){montaCatalogo(DOCS,false);status(`${DOCS.length} documentos · digite um assunto e toque em Buscar para procurar no texto integral`);return}
+  const num=qn.replace(/\s+/g,'').replace(/^n[ºo°]/,'');
+  const termos=qn.split(/\s+/).filter(Boolean);
+  const r=DOCS.filter(d=>d.nums.some(n=>n===num||norm(n).replace(/\./g,'')===num.replace(/\./g,''))||termos.every(t=>d.chave.includes(t)||d.nums.includes(t)));
+  montaCatalogo(r,true);status(`${r.length} de ${DOCS.length} documentos pelo nome · toque em Buscar para procurar no texto integral`);
+}
+/* campo principal: conversa (padrão) ou busca (lupa) */
+const F=$('#filtro');let modoCampo='conversa';
+const PH={conversa:'Converse com a Biblioteca: pergunte em linguagem comum. Ex.: como funciona o bandeiramento das unidades hospitalares?',busca:'Buscar no acervo: nome ou número do ato (386/2017) ou palavras do texto'};
+function poeModo(m){modoCampo=m;F.placeholder=PH[m];F.setAttribute('aria-label',m==='conversa'?'Conversar com a Biblioteca':'Buscar no acervo');$('#lupa').setAttribute('aria-pressed',String(m==='busca'));
+  if(m==='busca')filtra(F.value);else{limpaBusca();filtra('')}}
+F.placeholder=PH.conversa;
+$('#lupa').onclick=()=>{poeModo(modoCampo==='busca'&&sample?'conversa':'busca');F.focus()};
+let tf;F.addEventListener('input',()=>{F.style.height='auto';F.style.height=Math.min(F.scrollHeight,innerHeight*.3)+'px';if(modoCampo!=='busca')return;clearTimeout(tf);tf=setTimeout(()=>{filtra(F.value);if(!F.value.trim())limpaBusca()},120)});
+F.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;e.preventDefault();const q=F.value.trim();if(!q)return;
+  if(modoCampo==='conversa'&&/^\s*(?:n[ºo°.]?\s*)?\d[\d.]*\/\d{2,4}\s*$/i.test(q)){poeModo('busca');return}
+  if(modoCampo==='busca'){F.blur();buscaTexto(q)}else{F.value='';F.style.height='auto';iniciaConversa(q)}});
+$('#fBusca').addEventListener('submit',e=>e.preventDefault());
+const status=t=>{$('#status').textContent=t};
+fetch('catalogo.json').then(r=>r.json()).then(c=>{CAT=c;for(const p of c.paradas||[])PARADAS.add(p);G=c.grupos;DOCS=c.documentos;ACERVO=c.acervo;DADOS=c.dados;for(const d of DOCS)BY[d.id]=d;montaCatalogo(DOCS,false);
+  status(`${DOCS.length} documentos · catálogo em ${ms(performance.now()-t0)}`);rotaInicial()}).catch(()=>status('Não foi possível ler o catálogo.'));
+if(window.claude&&claude.use)claude.use('mcp').then(m=>{mcp=m;if(!m)semConector()});else semConector();
+function semConector(){const a=$('#aviso');a.textContent='';const p=E('div','alerta');p.append('Esta visualização não tem acesso ao GitHub. O catálogo e as fichas funcionam; para ler o texto, abra a página no app ou no site do Claude com sua conta e o GitHub conectado, ou siga o link do documento no GitHub.');a.append(p)}
+
+
+/* ---------- busca no texto integral (E2c) ---------- */
+const PARADAS=new Set();
+function termosQ(q){return(norm(q).match(/[a-z0-9]+/g)||[]).filter(t=>(t.length>1||/^\d+$/.test(t))&&!PARADAS.has(t))}
+function fatiasDe(t){return CAT.indice.filter(([a,b])=>t<=b&&(a<=t||a.startsWith(t)))}
+const SUFIXOS=new Set(['s','es','is','a','as','o','os','oes','aes','ais','eis','ns']);
+async function idsDe(t){
+  const fs=fatiasDe(t);const out=new Set();let usados=[];
+  for(const[, ,f]of fs){const fat=await dosDados(f);
+    const chaves=t.length>=4?Object.keys(fat).filter(k=>k===t||(k.startsWith(t)&&SUFIXOS.has(k.slice(t.length)))).sort((a,b)=>a.length-b.length).slice(0,25):(fat[t]?[t]:[]);
+    for(const k of chaves){let acc=0;for(const x of fat[k]){acc+=x;out.add(acc)}usados.push(k)}}
+  return{ids:out,usados}}
+const U0=()=>DOCS.map(d=>d.u0);
+function docDe(g){const u=U0();let lo=0,hi=u.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(u[m]<=g)lo=m;else hi=m-1}return DOCS[lo]}
+const ORDV={'vigente':0,'parcialmente-revogada':1,'nao-verificada':2,'sem-vigencia-normativa':3,'exaurida':4,'revogada':5};
+const gPrin={n:0},gLat={n:0};
+function limpaBusca(){gPrin.n++;const B=$('#busca');B.hidden=true;B.textContent=''}
+function trechoCom(texto,termos){
+  const plano=texto.replace(/<!--[\s\S]*?-->/g,' ').replace(/!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[*_`>#|~]+/g,' ').replace(/-{3,}/g,' ').replace(/\s+/g,' ').trim();
+  let mapa=[],n='';for(let i=0;i<plano.length;i++){const c=norm(plano[i]);for(const ch of c){n+=ch;mapa.push(i)}}
+  let pos=-1;for(const t of termos){const re=new RegExp('(^|[^a-z0-9])'+t);const m=re.exec(n);if(m){const p=m.index+m[1].length;if(pos<0||p<pos)pos=p}}
+  const ini=pos<0?0:Math.max(0,mapa[pos]-90),fim=Math.min(plano.length,ini+260);
+  let frag=plano.slice(ini,fim);const nf=norm(frag);let html='',ult=0;const marcas=[];
+  for(const t of termos){const re=new RegExp('(^|[^a-z0-9])('+t+'[a-z0-9]*)','g');let m;while((m=re.exec(nf))){marcas.push([m.index+m[1].length,m.index+m[1].length+m[2].length])}}
+  marcas.sort((a,b)=>a[0]-b[0]);for(const[a,b]of marcas){if(a<ult)continue;html+=esc(frag.slice(ult,a))+'<mark>'+esc(frag.slice(a,b))+'</mark>';ult=b}
+  html+=esc(frag.slice(ult));return(ini>0?'… ':'')+html+(fim<plano.length?' …':'')}
+/* pontuação: soma do peso (raridade) dos termos achados no dispositivo; termo raro pesa mais que termo comum */
+function pontua(ts,res){
+  const N=CAT.dispositivos||1;const idf=res.map(r=>Math.log((N+1)/(r.ids.size+1)));
+  const sc=new Map();res.forEach((r,j)=>{for(const i of r.ids)sc.set(i,(sc.get(i)||0)+idf[j])});
+  const pts=[];for(const[gid,v]of sc){const d=docDe(gid);let tit=0;ts.forEach((t,j)=>{if(d.chave.includes(t))tit+=idf[j]});pts.push({gid,d,s:v+tit*.35-(ORDV[d.vig]??2)*.15})}
+  return pts}
+function buscaTexto(q){return montaBusca(q,$('#busca'),gPrin)}
+async function montaBusca(q,B,G){
+  const g=++G.n;const ts=[...new Set(termosQ(q))];
+  if(!ts.length){B.textContent='';if(B.id==='busca')B.hidden=true;return}
+  B.hidden=false;B.textContent='';const cab=E('div','status','Procurando no texto integral…');B.append(cab);
+  if(!mcp){cab.textContent='A busca no texto integral precisa do GitHub conectado à sua conta do Claude.';return}
+  const t0=performance.now();
+  try{
+    const res=await Promise.all(ts.map(idsDe));if(g!==G.n)return;
+    const pontos=pontua(ts,res);
+    const porDoc=new Map();for(const p of pontos){const a=porDoc.get(p.d.id)||{d:p.d,itens:[],s:0};a.itens.push(p);porDoc.set(p.d.id,a)}
+    const grupos=[...porDoc.values()];for(const a of grupos){a.itens.sort((x,y)=>y.s-x.s||x.gid-y.gid);a.s=a.itens[0].s+Math.log1p(a.itens.filter(p=>p.s>=a.itens[0].s*.8).length)*.6}
+    grupos.sort((x,y)=>y.s-x.s);
+    cab.textContent=`${grupos.length} documentos · ${pontos.length} dispositivos · ${ms(performance.now()-t0)} · os termos mais raros pesam mais`;
+    if(!grupos.length){B.append(E('p','vazio','Nada encontrado no texto integral. Tente outras palavras.'));return}
+    const lista=E('div');B.append(lista);
+    const mostra=(ini,fim)=>{for(const a of grupos.slice(ini,fim))lista.append(cartaoBusca(a,ts,G,g))};
+    mostra(0,10);
+    if(grupos.length>10){const mais=E('button','btn mais',`Mostrar mais ${Math.min(10,grupos.length-10)} documentos`);let n=10;mais.onclick=()=>{mostra(n,n+10);n+=10;if(n>=grupos.length)mais.remove();else mais.textContent=`Mostrar mais ${Math.min(10,grupos.length-n)} documentos`};B.append(mais)}
+  }catch(e){if(g===G.n)cab.textContent=explica(e)}
+}
+function cartaoBusca(a,ts,G,g){
+  const d=a.d;const c=E('div','res');const t=E('button','doc');t.append(E('b',null,d.curto));if(d.ementa)t.append(E('span','em',d.ementa));
+  const m=E('span','meta');m.append(E('span',null,[d.tipo,d.ano].filter(Boolean).join(' · ')));m.append(E('span','sel '+d.vig,SITU[d.vig]||d.vig));m.append(E('span',null,`${a.itens.length} ${a.itens.length===1?'dispositivo':'dispositivos'}`));t.append(m);
+  t.onclick=()=>abreDoc(d.id,a.itens[0].gid-d.u0);c.append(t);
+  const ul=E('div','disps');for(const p of a.itens.slice(0,3)){const b=E('button','disp');const r=E('b',null,'…');const tr=E('span','tr','');b.append(r,tr);b.onclick=()=>abreDoc(d.id,p.gid-d.u0);ul.append(b);
+    mapaDe(d).then(mapa=>{if(g!==G.n)return;const u=mapa[p.gid-d.u0];if(!u)return;r.textContent=u[0];
+      return doAcervo(u[1]===0?d.arq:d.partes[u[1]-1].arq).then(txt=>{if(g!==G.n)return;tr.innerHTML=trechoCom(txt.slice(u[2],u[3]),ts)})}).catch(()=>{tr.textContent=''})}
+  if(a.itens.length>3){const x=E('p','ach',`e mais ${a.itens.length-3} neste documento`);ul.append(x)}
+  c.append(ul);return c}
+
+/* ---------- conversa com a Biblioteca (E2d) ---------- */
+let sample=null;
+if(window.claude&&claude.use)claude.use('sample').then(async sm=>{if(!sm)return;const lim=await sm.limits().catch(()=>null);if(!lim||!lim.tools)return;sample=sm});
+setTimeout(()=>{if(!sample&&modoCampo==='conversa'){poeModo('busca');$('#lupa').hidden=true}},12000);
+const MSGS={not_granted:'O uso do Claude não foi autorizado para esta página.',sampling_disabled:'O Claude não está disponível nesta conta.',rate_limited:'Muitas perguntas seguidas ou limite de uso atingido. Tente de novo mais tarde.',session_expired:'Entre de novo na sua conta do Claude.',refused:'O Claude não respondeu a esta pergunta. Reformule.',empty_completion:'O Claude não produziu resposta. Tente uma pergunta mais específica.',prompt_too_large:'A conversa ficou longa demais. Comece uma nova conversa.',tools_unavailable:'Esta visualização não permite que o Claude consulte o acervo.'};
+const idDisp=(d,n)=>`${d.id}#${n}`;
+function deId(id){const m=/^(.+)#(\d+)$/.exec(String(id||'').trim());if(!m||!BY[m[1]])return null;return{d:BY[m[1]],n:+m[2]}}
+function plano(t){return t.replace(/<!--[\s\S]*?-->/g,' ').replace(/!\[[^\]]*\]\([^)]*\)/g,'[figura]').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\n{3,}/g,'\n\n').trim()}
+async function brutoDisp(d,n){const mapa=await mapaDe(d);const u=mapa[n];if(!u)throw new Error('dispositivo inexistente');const txt=await doAcervo(u[1]===0?d.arq:d.partes[u[1]-1].arq);return{u,md:txt.slice(u[2],u[3])}}
+async function textoDisp(d,n){const x=await brutoDisp(d,n);return{u:x.u,texto:plano(x.md)}}
+async function buscaDados(q,max){
+  const ts=[...new Set(termosQ(q))];if(!ts.length)return{pts:[]};
+  const res=await Promise.all(ts.map(idsDe));const pts=pontua(ts,res);
+  pts.sort((a,b)=>b.s-a.s||a.gid-b.gid);return{ts,pts:pts.slice(0,max)}}
+function rotuloDoc(d){return d.curto+(d.ementa?' — '+d.ementa:'')}
+const vistos=new Map();
+function ferramentas(prog){
+  return[
+  {name:'catalogo',description:'Procura documentos do acervo pelo nome, número ou ano do ato (ex.: "386/2017", "Lei 8.080"). Devolve até 10 documentos com documento_id, título, situação de vigência e o id do primeiro dispositivo. Use quando a pergunta cita um ato específico.',
+   inputSchema:{type:'object',properties:{consulta:{type:'string'}},required:['consulta']},
+   execute:async({consulta})=>{prog('Procurando no catálogo: '+consulta);const qn=norm(String(consulta||'')).trim();const num=qn.replace(/\s+/g,'').replace(/^n[ºo°]/,'');const ts=qn.split(/\s+/).filter(Boolean);
+     const r=DOCS.filter(d=>d.nums.some(n=>n===num||norm(n).replace(/\./g,'')===num.replace(/\./g,''))||ts.every(t=>d.chave.includes(t)||d.nums.includes(t))).slice(0,10);
+     return r.map(d=>({documento_id:d.id,titulo:rotuloDoc(d),situacao:SITU[d.vig]||d.vig,detalhe:d.status,primeiro_dispositivo:idDisp(d,0),dispositivos:d.nu}))}},
+  {name:'buscar',description:'Busca palavras no texto integral de todo o acervo. Devolve até 12 dispositivos (artigos, títulos, anexos) com id, documento, situação de vigência, rótulo e um trecho. Use palavras-chave do assunto, não a frase inteira; faça mais de uma busca com sinônimos se preciso.',
+   inputSchema:{type:'object',properties:{palavras:{type:'string'}},required:['palavras']},
+   execute:async({palavras})=>{prog('Buscando: '+palavras);const r=await buscaDados(String(palavras||''),12);if(!r.pts.length)return'Nenhum dispositivo encontrado.';
+     return Promise.all(r.pts.map(async p=>{const n=p.gid-p.d.u0;const id=idDisp(p.d,n);let rot='',tr='';try{const x=await textoDisp(p.d,n);rot=x.u[0];tr=x.texto.slice(0,420)}catch(e){}
+       vistos.set(id,{d:p.d,n,rot});return{id,documento:rotuloDoc(p.d),situacao:SITU[p.d.vig]||p.d.vig,dispositivo:rot,trecho:tr}}))}},
+  {name:'ler',description:'Lê o texto integral, literal, de até 8 dispositivos pelos ids (formato DOCUMENTO#n, como vieram de buscar ou catalogo). Devolve documento, situação, rótulo, texto e os ids do dispositivo anterior e do seguinte. Use para ler o artigo inteiro e os dispositivos vizinhos que o condicionam (parágrafos, artigos seguintes do mesmo capítulo).',
+   inputSchema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}}},required:['ids']},
+   execute:async({ids})=>{const lista=(Array.isArray(ids)?ids:[ids]).slice(0,8);
+     return Promise.all(lista.map(async id=>{const x=deId(id);if(!x)return{id,erro:'id inexistente'};const{d,n}=x;try{const t=await textoDisp(d,n);prog('Lendo: '+d.curto+', '+t.u[0]);vistos.set(id,{d,n,rot:t.u[0]});
+       return{id,documento:rotuloDoc(d),situacao:SITU[d.vig]||d.vig,dispositivo:t.u[0],texto:t.texto.slice(0,4500)+(t.texto.length>4500?' […continua no próximo id]':''),anterior:n>0?idDisp(d,n-1):null,seguinte:n+1<d.nu?idDisp(d,n+1):null}}catch(e){return{id,erro:explica(e)}}}))}},
+  {name:'ficha',description:'Devolve a ficha de um documento pelo documento_id: título, tipo, publicação, situação de vigência com o detalhe, fonte oficial, temas e se foi dividido em partes.',
+   inputSchema:{type:'object',properties:{documento_id:{type:'string'}},required:['documento_id']},
+   execute:async({documento_id})=>{const d=BY[String(documento_id||'').split('#')[0]];if(!d)throw new Error('documento inexistente');prog('Consultando a ficha: '+d.curto);
+     return{documento_id:d.id,titulo:d.titulo,tipo:d.tipo,publicacao:d.publicacao,situacao:SITU[d.vig]||d.vig,detalhe:d.status,fonte:d.fonte,temas:d.temas.map(t=>t[1]),esfera:d.esfera,especie:d.especie,dispositivos:d.nu,dividido_em_partes:d.partes?d.partes.length:0}}}]}
+const REGRAS=`Você conversa com um gestor da Secretaria de Saúde do Distrito Federal sobre o acervo normativo transcrito da Biblioteca SES-DF, que você consulta pelas ferramentas catalogo, buscar, ler e ficha. Escreva sempre em português do Brasil.
+Regras:
+1. Nada de memória própria: toda afirmação vem de um dispositivo que você leu pelas ferramentas. Antes de afirmar o que um artigo determina, leia-o com ler.
+2. Leia o dispositivo inteiro e os que o condicionam: caput, incisos, alíneas, parágrafos e os artigos vizinhos do mesmo capítulo (use os ids anterior e seguinte). Reproduza as ressalvas do próprio texto ("sem prejuízo de", "em nenhuma hipótese", "exceto", "respeitado o disposto"); um resumo nunca pode ampliar nem reduzir o alcance da norma.
+3. Separe o que o texto diz literalmente do que é interpretação. Quando a redação admitir leituras diferentes, ou quando a prática divergir do texto, diga isso e mostre os dispositivos de cada lado, sem escolher por conta própria.
+4. Cite cada afirmação logo depois dela com o id exato do dispositivo e o trecho literal curto que a sustenta, no formato [[ID | trecho literal de até 15 palavras]], por exemplo [[PORTARIA-SESDF-386-2017-COMPONENTE-HOSPITALAR-RUE#5 | em nenhuma hipótese haverá restrição ao atendimento]]. O trecho tem de ser cópia exata do texto lido. Use só ids devolvidos pelas ferramentas. Não escreva lista de referências: a página monta.
+5. Diga a situação de vigência quando importar. Norma revogada, redação tachada (revogada) ou documento sem vigência normativa nunca sustenta obrigação atual; havendo normas de níveis diferentes, considere a hierarquia (lei, decreto, portaria) e a mais recente.
+6. Separe obrigação normativa de orientação ou boa prática.
+7. Se o acervo não trouxer a resposta, diga com clareza "Não localizei no acervo" e o que foi procurado. Nunca invente número de norma, artigo, prazo ou valor.
+8. Seja econômico nas consultas: em geral uma ou duas buscas e uma leitura com vários ids bastam.
+9. Use as palavras do próprio texto normativo; não as troque por sinônimos que mudem o sentido técnico (ex.: se a norma diz "referenciar", não escreva "encaminhar"; se diz "preservada a capacidade de atendimento", não escreva "só atende"). Distinga o que o texto descreve (situação, capacidade) do que ele prescreve (deverá, compete, é vedado).
+10. Escreva a resposta final, e só ela, entre <resposta> e </resposta>. Fora dessas marcas não escreva nada.`;
+const FORMATO={
+  resposta:`FORMATO OBRIGATÓRIO desta resposta (Markdown), para um gestor com pouco tempo. Não escreva parágrafos corridos. Siga este esqueleto, mantendo só os blocos que se aplicarem:
+
+**Em resumo:** uma ou duas frases com a resposta direta.
+
+**O que a norma determina**
+- **termo ou condição decisiva:** o que o texto manda, em uma ou duas frases [[ID | trecho literal]]
+  - subtópicos para etapas, níveis ou condições
+
+**Ressalvas e limites do texto**
+- ...
+
+**O que a norma não diz**
+- ...
+
+**Pontos de interpretação**
+- leitura A, com os dispositivos que a apoiam; leitura B, idem
+
+Regras do formato: cada tópico com no máximo duas frases e a citação; marque em **negrito** de 1 a 3 termos ou condições decisivos por tópico; sem títulos com #, sem introdução, sem conclusão genérica.`,
+  fundamentado:`Formato desta resposta: texto fundamentado, pronto para colar num despacho ou na fundamentação de uma resposta oficial. Encadeie os dispositivos em ordem hierárquica e, dentro de cada nível, cronológica, um parágrafo curto por ato (no máximo 4 linhas); para cada um, a referência por extenso em **negrito** (ato, número, data e dispositivo) e o trecho literal entre aspas, seguido da citação; termine com um parágrafo curto que conclua a partir dos trechos citados. Sem títulos.`};
+const conv=$('#conversa'),fala=$('#fala'),cx=$('#cxConv');
+let turnos=[],ctlConv=null,modo=guarda.get('bib-modo','resposta');
+const largo=()=>innerWidth>=1000;
+function ajustaLado(){document.body.classList.toggle('lado',!conv.hidden&&largo())}
+addEventListener('resize',ajustaLado);
+function abreConversa(){if(!conv.hidden){cx.focus();return}conv.hidden=false;document.body.style.overflow='hidden';ajustaLado();
+  anima(conv,[{opacity:0,transform:'translateY(56px)'},{opacity:1,transform:'none'}],.40);setTimeout(()=>cx.focus(),300);
+  if(!fala.children.length)fala.append(E('p','dica','Pergunte em linguagem comum. As respostas vêm só do acervo, com cada afirmação ligada ao trecho da norma que a sustenta. Você pode continuar a conversa para aprofundar ou corrigir.'))}
+function fechaConversa(){ctlConv?.abort();anima(conv,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(56px)'}],.28,()=>{conv.hidden=true;document.body.classList.remove('lado');if(leitor.hidden)document.body.style.overflow=''})}
+$('#fecharConv').onclick=fechaConversa;
+function iniciaConversa(q){if(!sample){abreConversa();cx.value=q;return}abreConversa();cx.value=q;enviar()}
+for(const b of $('#segConv').children){b.setAttribute('aria-pressed',String(b.dataset.m===modo));b.onclick=()=>{modo=b.dataset.m;guarda.set('bib-modo',modo);for(const x of $('#segConv').children)x.setAttribute('aria-pressed',String(x===b))}}
+cx.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();enviar()}});
+cx.addEventListener('input',()=>{cx.style.height='auto';cx.style.height=Math.min(cx.scrollHeight,innerHeight*.45)+'px'});
+$('#envConv').onclick=()=>{if(ctlConv)ctlConv.abort();else enviar()};
+$('#btnOpcConv').onclick=e=>{e.stopPropagation();if(menuAberto){fechaMenu();return}abreMenu(e.currentTarget,[
+  {nome:'Nova conversa',acao:()=>{ctlConv?.abort();turnos=[];fala.textContent='';abreConversa()}},
+  {nome:'Copiar a conversa',acao:copiaConversa}])};
+function extrai(t){const m=[...t.matchAll(/<resposta>([\s\S]*?)(?:<\/resposta>|$)/gi)];return(m.length?m[m.length-1][1]:t).trim()}
+async function enviar(){
+  const q=cx.value.trim();if(!q||ctlConv)return;cx.value='';cx.style.height='auto';fala.querySelector('.dica')?.remove();
+  const eu=E('div','msg eu',q);fala.append(eu);
+  const ia=E('div','msg ia');const prog=E('div','status','Pensando…');const out=E('div','resp texto');ia.append(prog,out);fala.append(ia);eu.scrollIntoView({block:'start',behavior:'smooth'});
+  const lat=largo()?$('#latConteudo'):null;let box=null;
+  if(lat){if(!leitor.hidden)fechaLeitor();gLat.n++;lat.textContent='';lat.append(E('div','status','Identificando a ideia central da pergunta…'))}
+  else{const det=E('details','achados');const sm=E('summary',null,'Encontrado no acervo');box=E('div');det.append(sm,box);ia.insertBefore(det,out)}
+  prog.textContent='Identificando a ideia central…';
+  const ic=await ideiaCentral(q,turnos);
+  const alvo=lat||box;if(alvo){alvo.textContent='';const ideia=E('div','ideia');ideia.append(E('span',null,'Ideia central: '),E('b',null,ic.conceito||ic.busca||'—'));if(ic.termos&&ic.termos.length){const tl=E('div','termos');tl.append(E('span',null,'Buscando por: '));for(const t of ic.termos)tl.append(E('span','pilula',t));ideia.append(tl)}alvo.append(ideia);const res=E('div');alvo.append(res);montaBusca(ic.busca,res,lat?gLat:{n:0})}
+  prog.textContent='Pensando…';
+  const dica=ic.busca?`\n\nIdeia central identificada na pergunta (use para orientar as buscas, sem se limitar a ela): ${ic.conceito?ic.conceito+' — ':''}termos: ${ic.busca}`:'';
+  const conteudo=(turnos.length?`${FORMATO[modo]}\n\nNova mensagem do usuário: ${q}`:`${REGRAS}\n\n${FORMATO[modo]}\n\nPergunta: ${q}`)+dica;
+  const entrada=[...turnos,{role:'user',content:conteudo}];
+  ctlConv=new AbortController();$('#envConv').classList.add('parar');$('#envConv').setAttribute('aria-label','Parar');const t0=performance.now();let antes=vistos.size;
+  try{
+    const{text}=await sample(entrada,{tools:ferramentas(t=>{prog.textContent=t}),modelTier:'complex',signal:ctlConv.signal,cache:false,onText:()=>{prog.textContent='Escrevendo…'}});
+    const fim=extrai(text);await md();mostraResposta(out,fim,ic.destaques);turnos.push({role:'user',content:conteudo},{role:'assistant',content:fim});
+    if(turnos.length>17)turnos.splice(1,2);
+    prog.textContent=`${Math.round((performance.now()-t0)/1000)} s · ${vistos.size-antes} dispositivos novos consultados · confira na norma antes de usar em documento oficial`;
+  }catch(e){prog.textContent=e.code==='cancelled'?'Interrompido.':(MSGS[e.code]||('Não foi possível responder agora'+(e.code?` (${e.code})`:'')+'.'));if(e.text){await md();mostraResposta(out,extrai(e.text),ic.destaques)}}
+  finally{ctlConv=null;$('#envConv').classList.remove('parar');$('#envConv').setAttribute('aria-label','Enviar')}
+}
+
+/* ideia central da pergunta: termos para a busca e para os destaques (Claude rápido; sem ele, filtro local) */
+const VAZIAS=new Set('quais qual quem principais principal norma normas falam fala falar sobre momento ate hoje atual atualmente brasil como funciona funcionam processo existe existem devo deve devem pode podem posso onde quando porque por que regras regra o que lei leis tema assunto respeito tratam trata dizem diz'.split(' '));
+function ideiaLocal(q){const ts=termosQ(q).filter(t=>!VAZIAS.has(t));return{busca:ts.join(' '),conceito:'',termos:ts,destaques:[]}}
+async function ideiaCentral(q,hist){
+  if(!sample)return ideiaLocal(q);
+  const ctx=hist.length?'\nContexto (pergunta anterior da conversa): '+String(hist[hist.length-2]?.content||'').split('Pergunta: ').pop().slice(0,400):'';
+  try{const r=await sample.json(`Você prepara uma busca por palavras num acervo de normas de saúde do SUS e do Distrito Federal. Identifique o assunto central da pergunta abaixo e traduza-o para o vocabulário que as próprias normas usam. Responda só com JSON no formato {"conceito":"...","termos":["..."],"destaques":["..."]}.
+- conceito: o assunto em até 6 palavras, como um gestor o diria.
+- termos: de 1 a 5 palavras ou expressões curtas como aparecem no texto das normas, incluindo sinônimos técnicos e a forma usada na norma quando o usuário usa uma palavra informal (ex.: "bandeiramento" vira "bandeira" e "contingenciamento"; "regulação de leitos" vira "regulação" e "leito"). Não inclua palavras genéricas de contexto (norma, regras, unidade, hospital, serviço, saúde, paciente, Brasil, processo) a menos que sejam o próprio assunto.
+- destaques: de 1 a 6 termos ou expressões do assunto para destacar na resposta (ex.: "bandeira vermelha", "inteligência artificial").${ctx}
+Pergunta: ${q}`,{modelTier:'quick'});
+    const termos=Array.isArray(r&&r.termos)?r.termos.map(x=>String(x).trim()).filter(Boolean).slice(0,5):[];
+    const busca=termos.join(' ').slice(0,160);const conceito=String(r&&r.conceito||'').slice(0,80).trim();
+    const dest=Array.isArray(r&&r.destaques)?r.destaques.map(x=>String(x).trim()).filter(x=>x.length>2).slice(0,6):[];
+    return busca?{busca,conceito,termos,destaques:dest}:ideiaLocal(q)}catch(e){return ideiaLocal(q)}
+}
+/* destaques automáticos na resposta: atos e dispositivos em negrito; termos da ideia central em negrito vermelho */
+const R_ATO=/\b(?:(?:Lei(?: Complementar| Orgânica)?|Decreto|Resolução|Portaria|Instrução Normativa|RDC|Deliberação|Ordem de Serviço|Nota Técnica|Medida Provisória)(?:\s+(?:d[aeo]s?|[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ú\/-]*|distrital|federal|legislativo|conjunta)){0,7}\s+(?:n[º°o]\.?\s*)?\d[\d.]*(?:\/\d{2,4})?(?:,?\s+de\s+\d{1,2}º?\s+de\s+[a-zç]+\s+de\s+\d{4})?|Constituição Federal(?: de 1988)?)/g;
+const R_DISP=/(?:\barts?\.\s*\d+[º°]?(?:-[A-Z])?(?:\s*(?:,|e|a)\s*\d+[º°]?(?:-[A-Z])?)*|§\s*\d+[º°]?|\bparágrafo único|\binciso [IVXLC]+\b|\bal[íi]nea "?[a-z]\b"?|\bAnexo [IVXLC0-9]+(?:-[A-Z])?\b)/gi;
+function enfatiza(el,termos){
+  const tn=termos.map(t=>norm(t).replace(/\s+/g,' ').trim()).filter(t=>t.length>2);
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('button,a,code,strong.ato,span.termo,summary')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nos=[];let nd;while((nd=w.nextNode()))nos.push(nd);
+  for(const no of nos){const t=no.nodeValue;if(t.trim().length<3)continue;const marcas=[];
+    const dentroForte=!!no.parentElement.closest('strong,b');
+    if(!dentroForte){for(const re of[R_ATO,R_DISP]){re.lastIndex=0;let m;while((m=re.exec(t))){if(m[0].length>2)marcas.push([m.index,m.index+m[0].length,'ato'])}}}
+    if(tn.length){let n='',mp=[];for(let i=0;i<t.length;i++){const c=norm(t[i]);for(const ch of c){n+=ch;mp.push(i)}}
+      for(const q of tn){let i=-1;while((i=n.indexOf(q,i+1))>=0){if(i>0&&/[a-z0-9]/.test(n[i-1]))continue;let f=i+q.length;let x=0;while(f<n.length&&/[a-z]/.test(n[f])&&x<3){f++;x++}if(f<n.length&&/[a-z0-9]/.test(n[f]))continue;marcas.push([mp[i],mp[f-1]+1,'chave'])}}}
+    if(!marcas.length)continue;marcas.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
+    const frag=document.createDocumentFragment();let ult=0;
+    for(const[a,b,k]of marcas){if(a<ult)continue;frag.append(t.slice(ult,a));const e=k==='ato'?E('strong','ato'):E('span','termo');e.textContent=t.slice(a,b);frag.append(e);ult=b}
+    frag.append(t.slice(ult));no.replaceWith(frag)}
+}
+const R_CIT=/\[\[([^\]|]+?)(?:\s*\|\s*([^\]]+?))?\s*\]\]/g;
+function mostraResposta(out,text,destaques){
+  const ordem=[],pos=new Map(),trechos=new Map();
+  const limpo=text.replace(R_CIT,(m,id,tr)=>{id=id.trim();if(!pos.has(id)){ordem.push(id);pos.set(id,ordem.length);trechos.set(id,[])}if(tr)trechos.get(id).push(tr.trim().replace(/^["“'‘]+|["”'’]+$/g,''));return `⟦${pos.get(id)}⟧`});
+  out.innerHTML=renderiza(limpo).replace(/⟦(\d+)⟧/g,(m,k)=>`<sup><button class="cit" data-k="${k}" aria-label="Referência ${k}">${k}</button></sup>`);
+  const ROT=[['em resumo','resumo'],['o que a norma determina','determina'],['ressalvas','ressalva'],['o que a norma nao diz','naodiz'],['pontos de interpretacao','interpreta']];
+  for(const p of out.querySelectorAll(':scope > p')){const st=p.firstElementChild;if(!st||st.tagName!=='STRONG'||p.firstChild!==st)continue;const t=norm(st.textContent).replace(/[:\s]+$/,'');
+    const r=ROT.find(([k])=>t.startsWith(k));if(!r)continue;p.classList.add('rot','rot-'+r[1]);const nx=p.nextElementSibling;if(nx&&(nx.tagName==='UL'||nx.tagName==='OL'))nx.classList.add('bloco','bloco-'+r[1])}
+  enfatiza(out,destaques||[]);
+  const refs=ordem.map((id,i)=>{const x=deId(id);const v=vistos.get(id);if(!x)return{i:i+1,id,txt:'Referência não reconhecida: '+id,ok:false,trechos:[]};
+    return{i:i+1,id,x,trechos:trechos.get(id),txt:`${x.d.curto}${v&&v.rot?', '+v.rot:''} — ${SITU[x.d.vig]||x.d.vig}`,ok:!!v}});
+  for(const b of out.querySelectorAll('button.cit')){const r=refs[+b.dataset.k-1];b.onclick=()=>mostraCitacao(r)}
+  if(refs.length){const det=E('details','refs');det.append(E('summary',null,`Referências (${refs.length})`));const ol=E('ol');
+    for(const r of refs){const li=E('li');const b=E('button',null,r.txt+(r.ok?'':' (não conferida pelas ferramentas)'));b.onclick=()=>mostraCitacao(r);li.append(b);ol.append(li)}det.append(ol);out.append(det)}
+  const cp=E('button','btn suave','Copiar com referências');cp.onclick=async()=>{const corpo=limpo.replace(/⟦(\d+)⟧/g,'[$1]');const txt=corpo+'\n\nReferências:\n'+refs.map(r=>`[${r.i}] ${r.txt}`).join('\n')+'\n\nFonte: Biblioteca SES-DF (acervo transcrito; conferir na publicação oficial).';
+    try{await navigator.clipboard.writeText(txt);cp.textContent='Copiado'}catch(e){cp.textContent='Não foi possível copiar'}setTimeout(()=>cp.textContent='Copiar com referências',1800)};
+  out.append(cp);out._copia=()=>limpo.replace(/⟦(\d+)⟧/g,'[$1]')+'\n'+refs.map(r=>`[${r.i}] ${r.txt}`).join('\n');
+}
+async function copiaConversa(){const partes=[];for(const m of fala.children){if(m.classList.contains('eu'))partes.push('Pergunta: '+m.textContent);else if(m.classList.contains('ia')){const o=m.querySelector('.resp');if(o&&o._copia)partes.push('Resposta: '+o._copia())}}
+  try{await navigator.clipboard.writeText(partes.join('\n\n')+'\n\nFonte: Biblioteca SES-DF (acervo transcrito; conferir na publicação oficial).')}catch(e){}}
+/* trecho citado: no computador, a norma abre ao lado da conversa; no celular, numa janela por cima */
+async function mostraCitacao(r){
+  if(!r||!r.x){abreJanela('Referência',E('p','ach','Esta referência não corresponde a um dispositivo do acervo.'));return}
+  const{d,n}=r.x;
+  if(largo()){abreDoc(d.id,n,r.trechos);return}
+  const c=E('div');const st=E('p','ach','Lendo…');c.append(E('p','em',d.curto+(d.ementa?' — '+d.ementa:'')),E('span','sel '+d.vig,SITU[d.vig]||d.vig),st);
+  const corpo=E('div','texto cita-corpo');c.append(corpo);
+  const ab=E('button','btn largo','Abrir no documento');ab.onclick=()=>{fechaJanela();abreDoc(d.id,n,r.trechos)};c.append(ab);
+  abreJanela(r.x&&vistos.get(r.id)?.rot||'Dispositivo citado',c);
+  try{const x=await brutoDisp(d,n);await md();st.textContent=x.u[0];corpo.innerHTML=renderiza(x.md);for(const img of corpo.querySelectorAll('img[data-src]'))figObs.observe(img);
+    if(!marcaTrechos(corpo,r.trechos)&&r.trechos.length)st.textContent=x.u[0]+' · o trecho citado não foi achado literalmente; confira o dispositivo inteiro'}
+  catch(e){st.textContent=explica(e)}
+}
+/* destaca no elemento os trechos citados (comparação sem acento e sem diferença de espaços) */
+function marcaTrechos(el,trechos){
+  if(!trechos||!trechos.length)return false;let achou=false;
+  const nos=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let nd;while((nd=w.nextNode()))nos.push(nd);
+  let s='',mapa=[],ultEsp=true;
+  nos.forEach((no,ni)=>{const t=no.nodeValue;for(let i=0;i<t.length;i++){let c=norm(t[i]);if(/\s/.test(c)){if(ultEsp)continue;c=' ';ultEsp=true}else ultEsp=false;for(const ch of c){s+=ch;mapa.push([ni,i])}}});
+  for(const tr of trechos){let q=norm(tr).replace(/\s+/g,' ').trim();if(q.length<4)continue;let p=s.indexOf(q);
+    if(p<0&&q.length>40){q=q.slice(0,40);p=s.indexOf(q)}if(p<0)continue;achou=true;
+    const[i0,o0]=mapa[p],[i1,o1]=mapa[p+q.length-1];
+    for(let ni=i1;ni>=i0;ni--){const no=nos[ni];const a=ni===i0?o0:0,b=ni===i1?o1+1:no.nodeValue.length;if(b<=a)continue;
+      const r=document.createRange();r.setStart(no,a);r.setEnd(no,b);const mk=E('mark','cita');try{r.surroundContents(mk)}catch(e){}}}
+  return achou}
+
+
+/* divisão ajustável da tela (computador) */
+{const dv=$('#divisor');let sp=parseFloat(guarda.get('bib-divisao','44'));const poe=v=>{sp=Math.min(75,Math.max(25,v));document.documentElement.style.setProperty('--split',sp+'%')};poe(sp);
+  dv.addEventListener('pointerdown',e=>{e.preventDefault();dv.setPointerCapture(e.pointerId);document.body.classList.add('arrastando')});
+  dv.addEventListener('pointermove',e=>{if(!dv.hasPointerCapture(e.pointerId))return;poe(e.clientX/innerWidth*100)});
+  const fim=e=>{if(dv.hasPointerCapture?.(e.pointerId))dv.releasePointerCapture(e.pointerId);document.body.classList.remove('arrastando');guarda.set('bib-divisao',String(Math.round(sp)))};
+  dv.addEventListener('pointerup',fim);dv.addEventListener('pointercancel',fim);
+  dv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){poe(sp-2);guarda.set('bib-divisao',String(sp))}if(e.key==='ArrowRight'){poe(sp+2);guarda.set('bib-divisao',String(sp))}})}
+/* barras de rolagem discretas: aparecem ao rolar ou ao passar o mouse */
+document.addEventListener('scroll',e=>{const el=e.target===document?document.documentElement:e.target;if(!el.classList)return;el.classList.add('rolando');clearTimeout(el._rt);el._rt=setTimeout(()=>el.classList.remove('rolando'),1200)},{capture:true,passive:true});
+/* ---------- leitor ---------- */
+const leitor=$('#leitor'),T=$('#texto');let atual=null,geracao=0,obs=null,carregadas=new Set(),pend=new Map(),MAPA=null;
+let semRevogado=guarda.get('bib-sem-revogado','0')==='1';leitor.classList.toggle('sem-revogado',semRevogado);
+function mostraLeitor(){if(!leitor.hidden)return;leitor.hidden=false;document.body.style.overflow='hidden';anima(leitor,[{opacity:0,transform:'translateY(56px)'},{opacity:1,transform:'none'}],.40)}
+function fechaLeitor(){geracao++;obs?.disconnect();fechaJanela(true);fechaMenu(true);anima(leitor,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(56px)'}],.28,()=>{leitor.hidden=true;if(conv.hidden)document.body.style.overflow='';atual=null;T.textContent=''});marcaRota('')}
+$('#fechar').onclick=fechaLeitor;
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(menuAberto)fechaMenu();else if(janela)fechaJanela();else if(!leitor.hidden)fechaLeitor();else if(!conv.hidden)fechaConversa()});
+
+function ficha(d){
+  const F=$('#ficha');F.textContent='';F.append(E('h2',null,d.curto));if(d.ementa)F.append(E('p','em',d.ementa));
+  const dl=E('dl');const add=(k,v,el)=>{if(!v&&!el)return;dl.append(E('dt',null,k));const dd=E('dd');if(el)dd.append(el);else dd.textContent=v;dl.append(dd)};
+  add('Situação',null,E('span','sel '+d.vig,SITU[d.vig]||d.vig));
+  if(d.status&&d.vig!=='sem-vigencia-normativa')add('Detalhe',d.status);
+  add('Tipo',d.tipo);add('Publicação',d.publicacao);
+  if(d.temas.length)add('Temas',d.temas.map(t=>t[1]).join(' · '));
+  if(/^https:\/\//.test(d.fonte)){const a=E('a',null,d.fonte);a.href=d.fonte;a.target='_blank';a.rel='noopener';add('Fonte oficial',null,a)}else if(d.fonte)add('Fonte',d.fonte);
+  add('Transcrição',[d.versao&&'versão '+d.versao,d.transcricao].filter(Boolean).join(' · '));
+  if(d.partes)add('Arquivo',`dividido em ${d.partes.length} partes no acervo; aqui ele aparece inteiro, na ordem`);
+  if(ACERVO){const a=E('a',null,'Abrir no GitHub');a.href=noGitHub(d);a.target='_blank';a.rel='noopener';add('Acervo',null,a)}
+  F.append(dl);
+}
+
+/* Markdown do acervo → HTML, sem HTML cru, links só https ou internos, figuras lidas pelo conector */
+let mdPronto=null;
+function md(){if(mdPronto)return mdPronto;
+  mdPronto=new Promise(r=>{const ok=()=>{if(!window.marked){setTimeout(ok,50);return}
+    marked.use({gfm:true,breaks:false,renderer:{
+      html:h=>esc(typeof h==='string'?h:(h&&h.text)||''),
+      link(href,title,text){if(typeof href==='object'){({href,title,text}=href)}return /^https:\/\//.test(href||'')?`<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>`:text},
+      image(href,title,text){if(typeof href==='object'){({href,title,text}=href)}const m=/assets\/(.+)$/.exec(href||'');if(!m)return esc(text||'');return `<img data-src="assets/${esc(decodeURIComponent(m[1]))}" alt="${esc(text||'')}">`}}});r()};ok()});
+  return mdPronto}
+function renderiza(texto){return marked.parse(texto.replace(/<!--[\s\S]*?-->/g,''))}
+const figObs=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const img=e.target;figObs.unobserve(img);const p=img.dataset.src;img.removeAttribute('data-src');
+  doAcervo(p,true).then(b=>{img.src=URL.createObjectURL(b)}).catch(()=>{const s=E('span','fig-falha','[Figura não carregada: '+p+']');img.replaceWith(s)})}},{rootMargin:'800px 0px'});
+
+function mapaDe(d){return dosDados(d.mapa).then(m=>m[d.id]||[])}
+function rotuloNivel(r){const t=norm(r);if(/^(livro|anexo|titulo)/.test(t))return 1;if(/^capitulo/.test(t))return 2;if(/^secao/.test(t))return 3;if(/^subsecao/.test(t))return 4;return 2}
+
+/* arquivos do documento: 0 = o próprio arquivo; k = parte k */
+function arquivoDe(d,k){return k===0?d.arq:d.partes[k-1].arq}
+function carregaArquivo(d,k,g){
+  if(carregadas.has(k))return Promise.resolve();if(pend.has(k))return pend.get(k);
+  const pr=Promise.all([doAcervo(arquivoDe(d,k)),md()]).then(([txt])=>{
+    if(g!==geracao)return;const alvo=document.getElementById('arq-'+k);const frag=document.createDocumentFragment();
+    MAPA.forEach((u,i)=>{if(u[1]!==k)return;const s=E('div','b');s.id='u'+i;s.innerHTML=renderiza(txt.slice(u[2],u[3]));frag.append(s)});
+    alvo.append(frag);for(const img of alvo.querySelectorAll('img[data-src]'))figObs.observe(img);carregadas.add(k)
+  }).finally(()=>pend.delete(k));
+  pend.set(k,pr);return pr;
+}
+async function abreDoc(id,un,destaques){
+  const d=BY[id];if(!d)return;
+  if(atual===id&&!leitor.hidden){if(un!=null)irPara(un,geracao,destaques);return}
+  const g=++geracao;atual=id;carregadas=new Set();pend=new Map();MAPA=null;const ti=performance.now();
+  $('#lTit').textContent=d.curto;ficha(d);T.textContent='';leitor.scrollTop=0;obs?.disconnect();
+  mostraLeitor();const ls=$('#lStatus');
+  if(!mcp){ls.textContent='Sem acesso ao GitHub nesta visualização: use o link "Abrir no GitHub" da ficha.';return}
+  ls.textContent='Lendo no GitHub…';
+  const nArq=d.partes?d.partes.length:1,k0=d.partes?1:0;
+  for(let k=k0;k<k0+nArq;k++){const s=E('div','parte');s.id='arq-'+k;s.dataset.k=k;if(d.partes&&k>1)s.append(E('p','aviso',`Parte ${k} de ${nArq} no acervo`));T.append(s)}
+  try{
+    MAPA=await mapaDe(d);if(g!==geracao)return;
+    if(un!=null)await irPara(un,g,destaques);else{await carregaArquivo(d,k0,g);marcaRota(id)}
+    if(g!==geracao)return;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    ls.textContent=`${MAPA.length.toLocaleString('pt-BR')} dispositivos · aberto em ${ms(performance.now()-ti)}`+(nArq>1?` · ${nArq} partes, carregadas ao rolar`:'');
+    if(nArq>1){obs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)carregaArquivo(d,+e.target.dataset.k,g).catch(()=>{})},{root:leitor,rootMargin:'1500px 0px'});for(const s of T.children)obs.observe(s)}
+  }catch(e){if(g!==geracao)return;ls.textContent='';const a=E('div','alerta');a.append(explica(e)+' ');const l=E('a',null,'Abrir no GitHub');l.href=noGitHub(d);l.target='_blank';l.rel='noopener';a.append(l);T.prepend(a)}
+}
+async function irPara(i,g=geracao,destaques){
+  const d=BY[atual];if(!d||!MAPA||!MAPA[i])return;await carregaArquivo(d,MAPA[i][1],g);if(g!==geracao)return;
+  const el=document.getElementById('u'+i);if(!el)return;
+  for(const x of T.querySelectorAll('.b.alvo'))x.classList.remove('alvo');el.classList.add('alvo');
+  for(const m of T.querySelectorAll('mark.cita'))m.replaceWith(...m.childNodes);if(destaques&&destaques.length)marcaTrechos(el,destaques);
+  el.scrollIntoView({block:'start'});marcaRota(`${atual}--u${i}`);
+}
+/* endereço do ponto de leitura */
+let ultimaRota='';
+function marcaRota(r){ultimaRota=r;if(location.hash.slice(1)!==r){try{history.replaceState(null,'',r?'#'+r:location.pathname)}catch(e){location.hash=r}}}
+let tr;leitor.addEventListener('scroll',()=>{clearTimeout(tr);tr=setTimeout(()=>{if(!atual)return;const y=leitor.querySelector('.topo').offsetHeight+8;
+  let melhor=null;for(const b of T.querySelectorAll('.b')){if(b.getBoundingClientRect().bottom>y){melhor=b;break}}
+  if(melhor)marcaRota(`${atual}--${melhor.id}`)},400)},{passive:true});
+function rotaInicial(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const m=/^(.+?)(?:--u(\d+))?$/.exec(h);if(m&&BY[m[1]])abreDoc(m[1],m[2]!=null?+m[2]:undefined)}
+addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&h!==ultimaRota)rotaInicial()});
+
+/* ---------- opções e sumário ---------- */
+$('#btnOpc').onclick=e=>{e.stopPropagation();if(menuAberto){fechaMenu();return}abreMenu(e.currentTarget,[
+  {nome:'Ocultar redação revogada',chave:semRevogado,acao:()=>{semRevogado=!semRevogado;guarda.set('bib-sem-revogado',semRevogado?'1':'0');leitor.classList.toggle('sem-revogado',semRevogado)}},
+  {nome:'Sumário e artigos',acao:abreSumario},
+  {nome:'Voltar ao início',acao:()=>{leitor.scrollTo({top:0});marcaRota(atual)}}])};
+function abreSumario(){
+  if(!MAPA){abreJanela('Sumário',E('p','ach','O sumário aparece quando o documento termina de abrir.'));return}
+  const c=E('div');const arts=[];MAPA.forEach((u,i)=>{const m=/(?:^|, )art\. (\d+\S*)$/.exec(u[0]);if(m)arts.push([m[1],u[0].includes(', art.')?u[0].split(', art.')[0]:'',i])});
+  if(arts.length){const f=E('form','ir');const inp=E('input','campo');inp.type='text';inp.inputMode='numeric';inp.placeholder='Número do artigo';inp.setAttribute('aria-label','Número do artigo');const b=E('button','btn','Ir');f.append(inp,b);
+    const res=E('div','toc');f.onsubmit=e=>{e.preventDefault();res.textContent='';const n=inp.value.replace(/\D/g,'');if(!n)return;
+      const ach=arts.filter(a=>a[0].replace(/\D/g,'')===n);
+      if(!ach.length){res.append(E('p','ach','Artigo não encontrado neste documento.'));return}
+      if(ach.length===1){fechaJanela();irPara(ach[0][2]);return}
+      res.append(E('p','ach',`O art. ${n} aparece ${ach.length} vezes (texto principal, anexos ou redação revogada):`));
+      for(const a of ach){const x=E('button',null,`art. ${a[0]} · ${a[1]||'texto principal'}`);x.onclick=()=>{fechaJanela();irPara(a[2])};res.append(x)}};
+    c.append(f,res)}
+  const l=E('div','toc');let n=0;
+  MAPA.forEach((u,i)=>{const r=u[0];if(r==='Preâmbulo'||/\(cont\.\)$/.test(r)||/(?:^|, )art\. /.test(r))return;n++;const b=E('button','n'+rotuloNivel(r),r);b.onclick=()=>{fechaJanela();irPara(i)};l.append(b)});
+  if(!n)l.append(E('p','ach','Este documento não tem títulos marcados.'));
+  c.append(l);abreJanela('Sumário',c);
+}
+
+/* ---------- figuras ampliadas ---------- */
+T.addEventListener('click',e=>{const img=e.target.closest('img');if(!img||!img.src)return;
+  const v=E('div','visor');const i=E('img');i.src=img.src;i.alt=img.alt;
+  const x=E('button','redondo');x.setAttribute('aria-label','Fechar');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#1f2a37" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const aj=E('button','redondo aj');aj.setAttribute('aria-label','Tamanho original ou ajustar à tela');aj.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#1f2a37" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const fecha=()=>anima(v,[{opacity:1},{opacity:0}],.24,()=>v.remove());
+  x.onclick=fecha;aj.onclick=()=>v.classList.toggle('cheio');v.onclick=ev=>{if(ev.target===v)fecha()};
+  v.append(i,x,aj);document.body.append(v);anima(v,[{opacity:0},{opacity:1}],.30)});
+}
+</script>
+</body>
+</html>
