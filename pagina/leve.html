@@ -445,7 +445,10 @@ Regras:
 9. Use as palavras do próprio texto normativo; não as troque por sinônimos que mudem o sentido técnico (ex.: se a norma diz "referenciar", não escreva "encaminhar"; se diz "preservada a capacidade de atendimento", não escreva "só atende"). Distinga o que o texto descreve (situação, capacidade) do que ele prescreve (deverá, compete, é vedado).
 10. Escreva a resposta final, e só ela, entre <resposta> e </resposta>. Fora dessas marcas não escreva nada.`;
 const FORMATO={
-  resposta:`Formato desta resposta: comece pela resposta direta em uma ou duas frases; depois, em parágrafos ou tópicos curtos, os pontos que a sustentam, com as citações e as ressalvas do texto. Sem títulos, sem introdução, sem conclusão genérica.`,
+  resposta:`Formato desta resposta, para um gestor com pouco tempo (Markdown):
+- Primeira linha: **Em resumo:** a resposta direta em uma ou duas frases.
+- Depois, só os blocos que se aplicarem, cada um com o rótulo em negrito numa linha própria e tópicos curtos (marcadores) abaixo, no máximo duas frases por tópico, cada tópico com a citação: **O que a norma determina**; **Ressalvas e limites do texto**; **O que a norma não diz** (quando o texto for silente sobre o ponto perguntado); **Pontos de interpretação** (quando houver leituras possíveis, mostrando os dispositivos de cada lado).
+- Use sublistas para etapas, níveis ou condições; nada de parágrafos longos, títulos com #, introdução ou conclusão genérica.`,
   fundamentado:`Formato desta resposta: texto fundamentado, pronto para colar num despacho ou na fundamentação de uma resposta oficial. Encadeie os dispositivos em ordem hierárquica e, dentro de cada nível, cronológica; para cada um, a referência por extenso (ato, número, data e dispositivo) e o trecho literal entre aspas, seguido da citação; termine com um parágrafo curto que conclua a partir dos trechos citados. Sem títulos.`};
 const conv=$('#conversa'),fala=$('#fala'),cx=$('#cxConv');
 let turnos=[],ctlConv=null,modo=guarda.get('bib-modo','resposta');
