@@ -158,9 +158,10 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 ::-webkit-scrollbar-thumb{background:transparent;border-radius:10px;border:3px solid transparent;background-clip:content-box}
 :hover::-webkit-scrollbar-thumb,.rolando::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--muted) 45%,transparent)}
 .resp strong.ato{font-weight:650}
-.resp .chave{color:#b3261e;font-weight:650}
-:root[data-tema="escuro"] .resp .chave{color:#ff9a8f}
-.ideia{font-size:14px;color:var(--muted);margin:0 0 6px}.ideia b{color:#b3261e}
+.resp .termo{color:#b3261e;font-weight:650}
+:root[data-tema="escuro"] .resp .termo{color:#ff9a8f}
+.ideia{font-size:14px;color:var(--muted);margin:0 0 6px}
+.termos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.pilula{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:500}.ideia b{color:#b3261e}
 :root[data-tema="escuro"] .ideia b{color:#ff9a8f}
 .seg button[aria-pressed="true"]{background:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:none}
 .alerta{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px var(--inset);margin:12px 0;font-size:15px}
@@ -382,10 +383,11 @@ function semConector(){const a=$('#aviso');a.textContent='';const p=E('div','ale
 const PARADAS=new Set();
 function termosQ(q){return(norm(q).match(/[a-z0-9]+/g)||[]).filter(t=>(t.length>1||/^\d+$/.test(t))&&!PARADAS.has(t))}
 function fatiasDe(t){return CAT.indice.filter(([a,b])=>t<=b&&(a<=t||a.startsWith(t)))}
+const SUFIXOS=new Set(['s','es','is','a','as','o','os','oes','aes','ais','eis','ns']);
 async function idsDe(t){
   const fs=fatiasDe(t);const out=new Set();let usados=[];
   for(const[, ,f]of fs){const fat=await dosDados(f);
-    const chaves=t.length>=4?Object.keys(fat).filter(k=>k.startsWith(t)&&k.length<=t.length+3).sort((a,b)=>a.length-b.length).slice(0,25):(fat[t]?[t]:[]);
+    const chaves=t.length>=4?Object.keys(fat).filter(k=>k===t||(k.startsWith(t)&&SUFIXOS.has(k.slice(t.length)))).sort((a,b)=>a.length-b.length).slice(0,25):(fat[t]?[t]:[]);
     for(const k of chaves){let acc=0;for(const x of fat[k]){acc+=x;out.add(acc)}usados.push(k)}}
   return{ids:out,usados}}
 const U0=()=>DOCS.map(d=>d.u0);
@@ -402,6 +404,12 @@ function trechoCom(texto,termos){
   for(const t of termos){const re=new RegExp('(^|[^a-z0-9])('+t+'[a-z0-9]*)','g');let m;while((m=re.exec(nf))){marcas.push([m.index+m[1].length,m.index+m[1].length+m[2].length])}}
   marcas.sort((a,b)=>a[0]-b[0]);for(const[a,b]of marcas){if(a<ult)continue;html+=esc(frag.slice(ult,a))+'<mark>'+esc(frag.slice(a,b))+'</mark>';ult=b}
   html+=esc(frag.slice(ult));return(ini>0?'… ':'')+html+(fim<plano.length?' …':'')}
+/* pontuação: soma do peso (raridade) dos termos achados no dispositivo; termo raro pesa mais que termo comum */
+function pontua(ts,res){
+  const N=CAT.dispositivos||1;const idf=res.map(r=>Math.log((N+1)/(r.ids.size+1)));
+  const sc=new Map();res.forEach((r,j)=>{for(const i of r.ids)sc.set(i,(sc.get(i)||0)+idf[j])});
+  const pts=[];for(const[gid,v]of sc){const d=docDe(gid);let tit=0;ts.forEach((t,j)=>{if(d.chave.includes(t))tit+=idf[j]});pts.push({gid,d,s:v+tit*.35-(ORDV[d.vig]??2)*.15})}
+  return pts}
 function buscaTexto(q){return montaBusca(q,$('#busca'),gPrin)}
 async function montaBusca(q,B,G){
   const g=++G.n;const ts=[...new Set(termosQ(q))];
@@ -411,15 +419,11 @@ async function montaBusca(q,B,G){
   const t0=performance.now();
   try{
     const res=await Promise.all(ts.map(idsDe));if(g!==G.n)return;
-    const cont=new Map();res.forEach(r=>{for(const i of r.ids)cont.set(i,(cont.get(i)||0)+1)});
-    const pontos=[];
-    for(const[gid,k]of cont){const d=docDe(gid);const titulo=ts.filter(t=>d.chave.includes(t)).length;
-      pontos.push({gid,d,k,s:k*10+titulo*3-(ORDV[d.vig]??2)*.5})}
-    const porDoc=new Map();for(const p of pontos){const a=porDoc.get(p.d.id)||{d:p.d,itens:[],s:0,todos:0};a.itens.push(p);if(p.k===ts.length)a.todos++;porDoc.set(p.d.id,a)}
-    const grupos=[...porDoc.values()];for(const a of grupos){a.itens.sort((x,y)=>y.s-x.s||x.gid-y.gid);a.s=a.itens[0].s+Math.min(a.todos,5)*.4}
+    const pontos=pontua(ts,res);
+    const porDoc=new Map();for(const p of pontos){const a=porDoc.get(p.d.id)||{d:p.d,itens:[],s:0};a.itens.push(p);porDoc.set(p.d.id,a)}
+    const grupos=[...porDoc.values()];for(const a of grupos){a.itens.sort((x,y)=>y.s-x.s||x.gid-y.gid);a.s=a.itens[0].s+Math.log1p(a.itens.filter(p=>p.s>=a.itens[0].s*.8).length)*.6}
     grupos.sort((x,y)=>y.s-x.s);
-    const completos=pontos.filter(p=>p.k===ts.length).length;
-    cab.textContent=`${grupos.length} documentos · ${completos} dispositivos com todos os termos · ${ms(performance.now()-t0)}`+(res.some(r=>r.usados.length>1)?' · inclui variações (ex.: plural)':'');
+    cab.textContent=`${grupos.length} documentos · ${pontos.length} dispositivos · ${ms(performance.now()-t0)} · os termos mais raros pesam mais`;
     if(!grupos.length){B.append(E('p','vazio','Nada encontrado no texto integral. Tente outras palavras.'));return}
     const lista=E('div');B.append(lista);
     const mostra=(ini,fim)=>{for(const a of grupos.slice(ini,fim))lista.append(cartaoBusca(a,ts,G,g))};
@@ -449,8 +453,7 @@ async function brutoDisp(d,n){const mapa=await mapaDe(d);const u=mapa[n];if(!u)t
 async function textoDisp(d,n){const x=await brutoDisp(d,n);return{u:x.u,texto:plano(x.md)}}
 async function buscaDados(q,max){
   const ts=[...new Set(termosQ(q))];if(!ts.length)return{pts:[]};
-  const res=await Promise.all(ts.map(idsDe));const cont=new Map();res.forEach(r=>{for(const i of r.ids)cont.set(i,(cont.get(i)||0)+1)});
-  const pts=[];for(const[gid,k]of cont){const d=docDe(gid);pts.push({gid,d,s:k*10+ts.filter(t=>d.chave.includes(t)).length*3-(ORDV[d.vig]??2)*.5})}
+  const res=await Promise.all(ts.map(idsDe));const pts=pontua(ts,res);
   pts.sort((a,b)=>b.s-a.s||a.gid-b.gid);return{ts,pts:pts.slice(0,max)}}
 function rotuloDoc(d){return d.curto+(d.ementa?' — '+d.ementa:'')}
 const vistos=new Map();
@@ -535,9 +538,9 @@ async function enviar(){
   else{const det=E('details','achados');const sm=E('summary',null,'Encontrado no acervo');box=E('div');det.append(sm,box);ia.insertBefore(det,out)}
   prog.textContent='Identificando a ideia central…';
   const ic=await ideiaCentral(q,turnos);
-  const alvo=lat||box;if(alvo){alvo.textContent='';const ideia=E('p','ideia');ideia.append(E('span',null,'Ideia central: '),E('b',null,ic.busca||'—'));alvo.append(ideia);const res=E('div');alvo.append(res);montaBusca(ic.busca,res,lat?gLat:{n:0})}
+  const alvo=lat||box;if(alvo){alvo.textContent='';const ideia=E('div','ideia');ideia.append(E('span',null,'Ideia central: '),E('b',null,ic.conceito||ic.busca||'—'));if(ic.termos&&ic.termos.length){const tl=E('div','termos');tl.append(E('span',null,'Buscando por: '));for(const t of ic.termos)tl.append(E('span','pilula',t));ideia.append(tl)}alvo.append(ideia);const res=E('div');alvo.append(res);montaBusca(ic.busca,res,lat?gLat:{n:0})}
   prog.textContent='Pensando…';
-  const dica=ic.busca?`\n\nIdeia central identificada na pergunta (use para orientar as buscas, sem se limitar a ela): ${ic.busca}`:'';
+  const dica=ic.busca?`\n\nIdeia central identificada na pergunta (use para orientar as buscas, sem se limitar a ela): ${ic.conceito?ic.conceito+' — ':''}termos: ${ic.busca}`:'';
   const conteudo=(turnos.length?`${FORMATO[modo]}\n\nNova mensagem do usuário: ${q}`:`${REGRAS}\n\n${FORMATO[modo]}\n\nPergunta: ${q}`)+dica;
   const entrada=[...turnos,{role:'user',content:conteudo}];
   ctlConv=new AbortController();$('#envConv').classList.add('parar');$('#envConv').setAttribute('aria-label','Parar');const t0=performance.now();let antes=vistos.size;
@@ -552,23 +555,26 @@ async function enviar(){
 
 /* ideia central da pergunta: termos para a busca e para os destaques (Claude rápido; sem ele, filtro local) */
 const VAZIAS=new Set('quais qual quem principais principal norma normas falam fala falar sobre momento ate hoje atual atualmente brasil como funciona funcionam processo existe existem devo deve devem pode podem posso onde quando porque por que regras regra o que lei leis tema assunto respeito tratam trata dizem diz'.split(' '));
-function ideiaLocal(q){const ts=termosQ(q).filter(t=>!VAZIAS.has(t));return{busca:ts.join(' '),destaques:[]}}
+function ideiaLocal(q){const ts=termosQ(q).filter(t=>!VAZIAS.has(t));return{busca:ts.join(' '),conceito:'',termos:ts,destaques:[]}}
 async function ideiaCentral(q,hist){
   if(!sample)return ideiaLocal(q);
   const ctx=hist.length?'\nContexto (pergunta anterior da conversa): '+String(hist[hist.length-2]?.content||'').split('Pergunta: ').pop().slice(0,400):'';
-  try{const r=await sample.json(`Você prepara uma busca por palavras num acervo de normas de saúde (SUS e Distrito Federal). Identifique a ideia central da pergunta abaixo. Responda só com JSON no formato {"busca":"...","destaques":["..."]}.
-- busca: de 1 a 5 palavras-chave do assunto, como apareceriam no texto das normas, sem palavras genéricas (normas, principais, Brasil, como funciona, processo, regras, quais, momento).
-- destaques: de 1 a 6 termos ou expressões do assunto para destacar na resposta (ex.: "inteligência artificial", "bandeira vermelha").${ctx}
+  try{const r=await sample.json(`Você prepara uma busca por palavras num acervo de normas de saúde do SUS e do Distrito Federal. Identifique o assunto central da pergunta abaixo e traduza-o para o vocabulário que as próprias normas usam. Responda só com JSON no formato {"conceito":"...","termos":["..."],"destaques":["..."]}.
+- conceito: o assunto em até 6 palavras, como um gestor o diria.
+- termos: de 1 a 5 palavras ou expressões curtas como aparecem no texto das normas, incluindo sinônimos técnicos e a forma usada na norma quando o usuário usa uma palavra informal (ex.: "bandeiramento" vira "bandeira" e "contingenciamento"; "regulação de leitos" vira "regulação" e "leito"). Não inclua palavras genéricas de contexto (norma, regras, unidade, hospital, serviço, saúde, paciente, Brasil, processo) a menos que sejam o próprio assunto.
+- destaques: de 1 a 6 termos ou expressões do assunto para destacar na resposta (ex.: "bandeira vermelha", "inteligência artificial").${ctx}
 Pergunta: ${q}`,{modelTier:'quick'});
-    const busca=String(r&&r.busca||'').slice(0,120).trim();const dest=Array.isArray(r&&r.destaques)?r.destaques.map(x=>String(x).trim()).filter(x=>x.length>2).slice(0,6):[];
-    return busca?{busca,destaques:dest}:ideiaLocal(q)}catch(e){return ideiaLocal(q)}
+    const termos=Array.isArray(r&&r.termos)?r.termos.map(x=>String(x).trim()).filter(Boolean).slice(0,5):[];
+    const busca=termos.join(' ').slice(0,160);const conceito=String(r&&r.conceito||'').slice(0,80).trim();
+    const dest=Array.isArray(r&&r.destaques)?r.destaques.map(x=>String(x).trim()).filter(x=>x.length>2).slice(0,6):[];
+    return busca?{busca,conceito,termos,destaques:dest}:ideiaLocal(q)}catch(e){return ideiaLocal(q)}
 }
 /* destaques automáticos na resposta: atos e dispositivos em negrito; termos da ideia central em negrito vermelho */
 const R_ATO=/\b(?:(?:Lei(?: Complementar| Orgânica)?|Decreto|Resolução|Portaria|Instrução Normativa|RDC|Deliberação|Ordem de Serviço|Nota Técnica|Medida Provisória)(?:\s+(?:d[aeo]s?|[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ú\/-]*|distrital|federal|legislativo|conjunta)){0,7}\s+(?:n[º°o]\.?\s*)?\d[\d.]*(?:\/\d{2,4})?(?:,?\s+de\s+\d{1,2}º?\s+de\s+[a-zç]+\s+de\s+\d{4})?|Constituição Federal(?: de 1988)?)/g;
 const R_DISP=/(?:\barts?\.\s*\d+[º°]?(?:-[A-Z])?(?:\s*(?:,|e|a)\s*\d+[º°]?(?:-[A-Z])?)*|§\s*\d+[º°]?|\bparágrafo único|\binciso [IVXLC]+\b|\bal[íi]nea "?[a-z]\b"?|\bAnexo [IVXLC0-9]+(?:-[A-Z])?\b)/gi;
 function enfatiza(el,termos){
   const tn=termos.map(t=>norm(t).replace(/\s+/g,' ').trim()).filter(t=>t.length>2);
-  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('button,a,code,strong.ato,span.chave,summary')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('button,a,code,strong.ato,span.termo,summary')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   const nos=[];let nd;while((nd=w.nextNode()))nos.push(nd);
   for(const no of nos){const t=no.nodeValue;if(t.trim().length<3)continue;const marcas=[];
     const dentroForte=!!no.parentElement.closest('strong,b');
@@ -577,7 +583,7 @@ function enfatiza(el,termos){
       for(const q of tn){let i=-1;while((i=n.indexOf(q,i+1))>=0){if(i>0&&/[a-z0-9]/.test(n[i-1]))continue;let f=i+q.length;let x=0;while(f<n.length&&/[a-z]/.test(n[f])&&x<3){f++;x++}if(f<n.length&&/[a-z0-9]/.test(n[f]))continue;marcas.push([mp[i],mp[f-1]+1,'chave'])}}}
     if(!marcas.length)continue;marcas.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
     const frag=document.createDocumentFragment();let ult=0;
-    for(const[a,b,k]of marcas){if(a<ult)continue;frag.append(t.slice(ult,a));const e=k==='ato'?E('strong','ato'):E('span','chave');e.textContent=t.slice(a,b);frag.append(e);ult=b}
+    for(const[a,b,k]of marcas){if(a<ult)continue;frag.append(t.slice(ult,a));const e=k==='ato'?E('strong','ato'):E('span','termo');e.textContent=t.slice(a,b);frag.append(e);ult=b}
     frag.append(t.slice(ult));no.replaceWith(frag)}
 }
 const R_CIT=/\[\[([^\]|]+?)(?:\s*\|\s*([^\]]+?))?\s*\]\]/g;
