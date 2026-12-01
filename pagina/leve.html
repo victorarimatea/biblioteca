@@ -20,7 +20,7 @@
 :root[data-tema="escuro"]{--bg:#2a303a;--surface:#323946;--ink:#d9dee6;--muted:#a3adbb;--line:#444d5c;--accent:#9bbfe8;--accent-ink:#1c2633;--accent-soft:#374155;--field:#2a303b;--field-hover:#2e3541;--ok:#7cc79a;--warn:#e3b65a;--danger:#ef8a7e;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-body);overflow-x:clip}
-button,input{font:inherit;color:inherit}
+button,input,textarea{font:inherit;color:inherit}
 button{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:780px;margin:0 auto;padding:20px 16px 48px}
@@ -95,16 +95,42 @@ mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 1px
 .btn.mais{display:block;margin:6px auto 16px}
 #busca{margin-bottom:18px}
 .acoes{display:flex;gap:8px}
-.perg .area{height:auto;min-height:96px;border-radius:var(--r-in);padding:12px var(--inset);resize:vertical;line-height:1.45}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0;background:var(--field);border-radius:999px;padding:4px}
+.conv-entrada{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:var(--h);margin-top:10px;border:0;border-radius:999px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#7a3fb8));color:var(--accent-ink);font-weight:600;cursor:pointer;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 30%,transparent)}
+.conv-entrada svg{width:20px;height:20px}
+.conversa{position:fixed;inset:0;background:var(--bg);z-index:18;display:flex;flex-direction:column}
+.conversa .topo{position:static}
+.fala{flex:1;overflow-y:auto;overscroll-behavior:contain;width:100%;padding-top:16px;padding-bottom:16px}
+.dica{color:var(--muted);font-size:15px;max-width:60ch}
+.msg{margin:0 0 14px}
+.msg.eu{margin-left:auto;max-width:85%;width:fit-content;background:var(--accent);color:var(--accent-ink);border-radius:18px 18px 4px 18px;padding:10px 14px;white-space:pre-wrap}
+.msg.ia{background:var(--surface);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 16px 14px}
+.msg.ia .status{margin:4px 0 6px}
+.compor{border-top:1px solid var(--line);background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.compor .wrap{padding-top:0;padding-bottom:0}
+.compor .seg{margin:0 0 8px}
+.linha{display:grid;grid-template-columns:minmax(0,1fr) var(--h);gap:8px;align-items:end}
+.area{height:var(--h);min-height:var(--h);border-radius:22px;padding:11px var(--inset);resize:none;line-height:1.4;display:block;overflow-y:auto}
+.env{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.env .i-parar{display:none}.env.parar .i-env{display:none}.env.parar .i-parar{display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--field);border-radius:999px;padding:4px}
 .seg button{height:36px;border:0;border-radius:999px;background:none;cursor:pointer;font-weight:500;font-size:14px}
 .seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--accent)}
-.btn.largo{display:block;width:100%}
-.resp{margin-top:6px}
+.btn.largo{display:block;width:100%;margin-top:12px}
+.btn.suave{background:var(--field);color:var(--ink);margin-top:10px}
 .resp sup{line-height:0}
 .cit{border:0;background:var(--accent-soft);color:var(--accent);font:600 11px var(--font-mono);border-radius:6px;padding:1px 5px;cursor:pointer;vertical-align:super}
-.refs{padding-left:20px;margin:4px 0 14px;font-size:14px}
+.refs{margin:10px 0 0;font-size:14px}.refs summary{cursor:pointer;color:var(--muted);min-height:32px;display:flex;align-items:center}
+.refs ol{padding-left:20px;margin:4px 0}
 .refs button{border:0;background:none;padding:4px 0;text-align:left;color:var(--accent);cursor:pointer;line-height:1.4}
+mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-radius:2px;font-weight:inherit}
+.cita-corpo{margin-top:8px;font-size:15.5px}
+/* computador: conversa à esquerda, norma à direita */
+@media(min-width:1000px){
+  body.lado .conversa{right:56%;border-right:1px solid var(--line)}
+  body.lado .leitor{left:44%}
+  body.lado .conversa .wrap,body.lado .leitor .wrap{max-width:none;padding-left:28px;padding-right:28px}
+  .wrap{max-width:860px}
+}
 .alerta{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px var(--inset);margin:12px 0;font-size:15px}
 .alerta a{color:var(--accent)}
 /* janelas */
@@ -137,15 +163,30 @@ mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 1px
     <p class="sobre">Biblioteca SES-DF · Acervo</p>
     <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/><path d="M2 21h20"/></svg>Biblioteca</h1>
   </div>
-  <div class="acoes"><button class="redondo" id="btnPerg" aria-label="Perguntar ao acervo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M9.5 9.2a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1v.3M12 15.2v.1"/></svg></button>
+  <div class="acoes">
   <button class="redondo" id="btnTema" aria-label="Aparência" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button></div>
 </header>
 <form id="fBusca" role="search"><input class="campo" id="filtro" type="search" enterkeyhint="search" placeholder="Nome, número ou assunto, ex.: classificação de risco" autocomplete="off" aria-label="Buscar no acervo"></form>
+<button class="conv-entrada" id="btnConv" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Conversar com a Biblioteca</span></button>
 <div class="status" id="status">Carregando o catálogo…</div>
 <div id="aviso"></div>
 <section id="busca" hidden></section>
 <main id="catalogo"></main>
-<footer id="rodape">Versão 1.3 (etapa E2d, perguntas ao Claude) · 01/12/2026</footer>
+<footer id="rodape">Versão 1.3 (etapa E2d, conversa com a Biblioteca) · 01/12/2026</footer>
+</div>
+
+<div class="conversa" id="conversa" hidden>
+  <div class="topo"><div class="wrap">
+    <button class="redondo" id="fecharConv" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <b>Conversar com a Biblioteca</b>
+    <button class="redondo" id="btnOpcConv" aria-label="Opções da conversa" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+  </div></div>
+  <div class="wrap fala" id="fala"></div>
+  <div class="compor"><div class="wrap">
+    <div class="seg" id="segConv"><button type="button" data-m="resposta">Resposta</button><button type="button" data-m="fundamentado">Texto fundamentado</button></div>
+    <div class="linha"><textarea class="campo area" id="cxConv" rows="1" enterkeyhint="send" placeholder="Pergunte sobre o acervo…" aria-label="Mensagem"></textarea>
+    <button class="redondo env" id="envConv" aria-label="Enviar"><svg class="i-env" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="i-parar" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button></div>
+  </div></div>
 </div>
 
 <div class="leitor" id="leitor" hidden>
@@ -349,21 +390,22 @@ function cartaoBusca(a,ts,g){
   if(a.itens.length>3){const x=E('p','ach',`e mais ${a.itens.length-3} neste documento`);ul.append(x)}
   c.append(ul);return c}
 
-/* ---------- perguntas ao Claude (E2d) ---------- */
+/* ---------- conversa com a Biblioteca (E2d) ---------- */
 let sample=null;
-if(window.claude&&claude.use)claude.use('sample').then(async sm=>{if(!sm)return;const lim=await sm.limits().catch(()=>null);if(!lim||!lim.tools)return;sample=sm;$('#btnPerg').hidden=false});
-const MSGS={not_granted:'O uso do Claude não foi autorizado para esta página.',sampling_disabled:'O Claude não está disponível nesta conta.',rate_limited:'Muitas perguntas seguidas ou limite de uso atingido. Tente de novo mais tarde.',session_expired:'Entre de novo na sua conta do Claude.',refused:'O Claude não respondeu a esta pergunta. Reformule.',empty_completion:'O Claude não produziu resposta. Tente uma pergunta mais específica.',prompt_too_large:'A pergunta ficou grande demais. Tente algo mais específico.',tools_unavailable:'Esta visualização não permite que o Claude consulte o acervo.'};
+if(window.claude&&claude.use)claude.use('sample').then(async sm=>{if(!sm)return;const lim=await sm.limits().catch(()=>null);if(!lim||!lim.tools)return;sample=sm;$('#btnConv').hidden=false});
+const MSGS={not_granted:'O uso do Claude não foi autorizado para esta página.',sampling_disabled:'O Claude não está disponível nesta conta.',rate_limited:'Muitas perguntas seguidas ou limite de uso atingido. Tente de novo mais tarde.',session_expired:'Entre de novo na sua conta do Claude.',refused:'O Claude não respondeu a esta pergunta. Reformule.',empty_completion:'O Claude não produziu resposta. Tente uma pergunta mais específica.',prompt_too_large:'A conversa ficou longa demais. Comece uma nova conversa.',tools_unavailable:'Esta visualização não permite que o Claude consulte o acervo.'};
 const idDisp=(d,n)=>`${d.id}#${n}`;
-function deId(id){const m=/^(.+)#(\d+)$/.exec(String(id||''));if(!m||!BY[m[1]])return null;return{d:BY[m[1]],n:+m[2]}}
+function deId(id){const m=/^(.+)#(\d+)$/.exec(String(id||'').trim());if(!m||!BY[m[1]])return null;return{d:BY[m[1]],n:+m[2]}}
 function plano(t){return t.replace(/<!--[\s\S]*?-->/g,' ').replace(/!\[[^\]]*\]\([^)]*\)/g,'[figura]').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\n{3,}/g,'\n\n').trim()}
-async function textoDisp(d,n){const mapa=await mapaDe(d);const u=mapa[n];if(!u)throw new Error('dispositivo inexistente');const txt=await doAcervo(u[1]===0?d.arq:d.partes[u[1]-1].arq);return{u,texto:plano(txt.slice(u[2],u[3]))}}
+async function brutoDisp(d,n){const mapa=await mapaDe(d);const u=mapa[n];if(!u)throw new Error('dispositivo inexistente');const txt=await doAcervo(u[1]===0?d.arq:d.partes[u[1]-1].arq);return{u,md:txt.slice(u[2],u[3])}}
+async function textoDisp(d,n){const x=await brutoDisp(d,n);return{u:x.u,texto:plano(x.md)}}
 async function buscaDados(q,max){
-  const ts=[...new Set(termosQ(q))];if(!ts.length)return[];
+  const ts=[...new Set(termosQ(q))];if(!ts.length)return{pts:[]};
   const res=await Promise.all(ts.map(idsDe));const cont=new Map();res.forEach(r=>{for(const i of r.ids)cont.set(i,(cont.get(i)||0)+1)});
   const pts=[];for(const[gid,k]of cont){const d=docDe(gid);pts.push({gid,d,s:k*10+ts.filter(t=>d.chave.includes(t)).length*3-(ORDV[d.vig]??2)*.5})}
   pts.sort((a,b)=>b.s-a.s||a.gid-b.gid);return{ts,pts:pts.slice(0,max)}}
 function rotuloDoc(d){return d.curto+(d.ementa?' — '+d.ementa:'')}
-let vistos=new Map(),ctlPerg=null;
+const vistos=new Map();
 function ferramentas(prog){
   return[
   {name:'catalogo',description:'Procura documentos do acervo pelo nome, número ou ano do ato (ex.: "386/2017", "Lei 8.080"). Devolve até 10 documentos com documento_id, título, situação de vigência e o id do primeiro dispositivo. Use quando a pergunta cita um ato específico.',
@@ -373,71 +415,114 @@ function ferramentas(prog){
      return r.map(d=>({documento_id:d.id,titulo:rotuloDoc(d),situacao:SITU[d.vig]||d.vig,detalhe:d.status,primeiro_dispositivo:idDisp(d,0),dispositivos:d.nu}))}},
   {name:'buscar',description:'Busca palavras no texto integral de todo o acervo. Devolve até 12 dispositivos (artigos, títulos, anexos) com id, documento, situação de vigência, rótulo e um trecho. Use palavras-chave do assunto, não a frase inteira; faça mais de uma busca com sinônimos se preciso.',
    inputSchema:{type:'object',properties:{palavras:{type:'string'}},required:['palavras']},
-   execute:async({palavras})=>{prog('Buscando: '+palavras);const r=await buscaDados(String(palavras||''),12);if(!r.pts||!r.pts.length)return'Nenhum dispositivo encontrado.';
+   execute:async({palavras})=>{prog('Buscando: '+palavras);const r=await buscaDados(String(palavras||''),12);if(!r.pts.length)return'Nenhum dispositivo encontrado.';
      return Promise.all(r.pts.map(async p=>{const n=p.gid-p.d.u0;const id=idDisp(p.d,n);let rot='',tr='';try{const x=await textoDisp(p.d,n);rot=x.u[0];tr=x.texto.slice(0,420)}catch(e){}
        vistos.set(id,{d:p.d,n,rot});return{id,documento:rotuloDoc(p.d),situacao:SITU[p.d.vig]||p.d.vig,dispositivo:rot,trecho:tr}}))}},
-  {name:'ler',description:'Lê o texto integral, literal, de até 6 dispositivos pelos ids (formato DOCUMENTO#n, como vieram de buscar ou catalogo). Devolve documento, situação, rótulo, texto e os ids do dispositivo anterior e do seguinte, para ler o contexto (caput, incisos, parágrafos, artigo seguinte).',
+  {name:'ler',description:'Lê o texto integral, literal, de até 8 dispositivos pelos ids (formato DOCUMENTO#n, como vieram de buscar ou catalogo). Devolve documento, situação, rótulo, texto e os ids do dispositivo anterior e do seguinte. Use para ler o artigo inteiro e os dispositivos vizinhos que o condicionam (parágrafos, artigos seguintes do mesmo capítulo).',
    inputSchema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}}},required:['ids']},
-   execute:async({ids})=>{const lista=(Array.isArray(ids)?ids:[ids]).slice(0,6);
+   execute:async({ids})=>{const lista=(Array.isArray(ids)?ids:[ids]).slice(0,8);
      return Promise.all(lista.map(async id=>{const x=deId(id);if(!x)return{id,erro:'id inexistente'};const{d,n}=x;try{const t=await textoDisp(d,n);prog('Lendo: '+d.curto+', '+t.u[0]);vistos.set(id,{d,n,rot:t.u[0]});
        return{id,documento:rotuloDoc(d),situacao:SITU[d.vig]||d.vig,dispositivo:t.u[0],texto:t.texto.slice(0,4500)+(t.texto.length>4500?' […continua no próximo id]':''),anterior:n>0?idDisp(d,n-1):null,seguinte:n+1<d.nu?idDisp(d,n+1):null}}catch(e){return{id,erro:explica(e)}}}))}},
   {name:'ficha',description:'Devolve a ficha de um documento pelo documento_id: título, tipo, publicação, situação de vigência com o detalhe, fonte oficial, temas e se foi dividido em partes.',
    inputSchema:{type:'object',properties:{documento_id:{type:'string'}},required:['documento_id']},
    execute:async({documento_id})=>{const d=BY[String(documento_id||'').split('#')[0]];if(!d)throw new Error('documento inexistente');prog('Consultando a ficha: '+d.curto);
      return{documento_id:d.id,titulo:d.titulo,tipo:d.tipo,publicacao:d.publicacao,situacao:SITU[d.vig]||d.vig,detalhe:d.status,fonte:d.fonte,temas:d.temas.map(t=>t[1]),esfera:d.esfera,especie:d.especie,dispositivos:d.nu,dividido_em_partes:d.partes?d.partes.length:0}}}]}
-const REGRAS=`Você responde perguntas de um gestor da Secretaria de Saúde do Distrito Federal usando SOMENTE o acervo normativo transcrito da Biblioteca SES-DF, que você consulta pelas ferramentas catalogo, buscar, ler e ficha. Escreva em português do Brasil.
+const REGRAS=`Você conversa com um gestor da Secretaria de Saúde do Distrito Federal sobre o acervo normativo transcrito da Biblioteca SES-DF, que você consulta pelas ferramentas catalogo, buscar, ler e ficha. Escreva sempre em português do Brasil.
 Regras:
-1. Nada de memória própria: toda afirmação vem de um dispositivo que você leu pelas ferramentas (o trecho de buscar ou o texto de ler). Antes de afirmar o que um artigo determina, leia-o com ler.
-2. Cite cada afirmação logo depois dela com o id exato do dispositivo entre colchetes duplos, por exemplo [[PORTARIA-SESDF-386-2017-COMPONENTE-HOSPITALAR-RUE#5]]. Use só ids devolvidos pelas ferramentas. Não escreva lista de referências: a página monta.
-3. Diga a situação de vigência quando ela importar. Norma revogada ou documento sem vigência normativa nunca sustenta obrigação atual; prefira o dispositivo vigente e, havendo normas de níveis diferentes, a hierarquia (lei, decreto, portaria) e a mais recente.
-4. Separe o que é obrigação normativa do que é orientação ou boa prática.
-5. Se o acervo não trouxer a resposta, diga com clareza "Não localizei no acervo" e o que foi procurado. Nunca invente número de norma, artigo, prazo ou valor.
-6. Seja econômico: em geral uma ou duas buscas e uma leitura com vários ids bastam.
-7. Não narre o que vai fazer nem o que buscou: escreva apenas a resposta final.`;
+1. Nada de memória própria: toda afirmação vem de um dispositivo que você leu pelas ferramentas. Antes de afirmar o que um artigo determina, leia-o com ler.
+2. Leia o dispositivo inteiro e os que o condicionam: caput, incisos, alíneas, parágrafos e os artigos vizinhos do mesmo capítulo (use os ids anterior e seguinte). Reproduza as ressalvas do próprio texto ("sem prejuízo de", "em nenhuma hipótese", "exceto", "respeitado o disposto"); um resumo nunca pode ampliar nem reduzir o alcance da norma.
+3. Separe o que o texto diz literalmente do que é interpretação. Quando a redação admitir leituras diferentes, ou quando a prática divergir do texto, diga isso e mostre os dispositivos de cada lado, sem escolher por conta própria.
+4. Cite cada afirmação logo depois dela com o id exato do dispositivo e o trecho literal curto que a sustenta, no formato [[ID | trecho literal de até 15 palavras]], por exemplo [[PORTARIA-SESDF-386-2017-COMPONENTE-HOSPITALAR-RUE#5 | em nenhuma hipótese haverá restrição ao atendimento]]. O trecho tem de ser cópia exata do texto lido. Use só ids devolvidos pelas ferramentas. Não escreva lista de referências: a página monta.
+5. Diga a situação de vigência quando importar. Norma revogada, redação tachada (revogada) ou documento sem vigência normativa nunca sustenta obrigação atual; havendo normas de níveis diferentes, considere a hierarquia (lei, decreto, portaria) e a mais recente.
+6. Separe obrigação normativa de orientação ou boa prática.
+7. Se o acervo não trouxer a resposta, diga com clareza "Não localizei no acervo" e o que foi procurado. Nunca invente número de norma, artigo, prazo ou valor.
+8. Seja econômico nas consultas: em geral uma ou duas buscas e uma leitura com vários ids bastam.
+9. Escreva a resposta final, e só ela, entre <resposta> e </resposta>. Fora dessas marcas não escreva nada.`;
 const FORMATO={
-  resposta:`Formato: comece pela resposta direta em uma ou duas frases; depois, em poucos parágrafos ou tópicos curtos, os pontos que a sustentam, cada um com a citação. Sem títulos, sem introdução, sem conclusão genérica.`,
-  fundamentado:`Formato: texto fundamentado, pronto para colar num despacho ou na fundamentação de uma resposta oficial. Encadeie os dispositivos em ordem hierárquica e, dentro de cada nível, cronológica; para cada um, a referência por extenso (ato, número, data e dispositivo) e o trecho literal entre aspas, seguido da citação [[id]]; termine com um parágrafo curto que conclua a partir dos trechos citados. Sem títulos.`};
-function abrePerguntar(){
-  const c=E('div','perg');
-  const ta=E('textarea','campo area');ta.rows=3;ta.placeholder='Ex.: Quais requisitos para habilitar uma UPA 24h?';ta.setAttribute('aria-label','Pergunta');ta.value=guarda.get('bib-perg','');
-  const seg=E('div','seg');let modo=guarda.get('bib-modo','resposta');
-  const mk=(k,t)=>{const b=E('button',null,t);b.type='button';b.setAttribute('aria-pressed',String(modo===k));b.onclick=()=>{modo=k;guarda.set('bib-modo',k);for(const x of seg.children)x.setAttribute('aria-pressed',String(x===b))};return b};
-  seg.append(mk('resposta','Resposta'),mk('fundamentado','Texto fundamentado'));
-  const go=E('button','btn largo','Perguntar');const prog=E('div','status');const out=E('div','resp texto');
-  c.append(ta,seg,go,prog,out);
-  go.onclick=async()=>{
-    if(ctlPerg){ctlPerg.abort();return}
-    const q=ta.value.trim();if(!q){ta.focus();return}guarda.set('bib-perg',q);
-    vistos=new Map();out.textContent='';ctlPerg=new AbortController();go.textContent='Parar';const t0=performance.now();
-    const passo=t=>{prog.textContent=t};passo('Pensando…');
-    try{
-      const{text}=await sample(`${REGRAS}\n\n${FORMATO[modo]}\n\nPergunta: ${q}`,{tools:ferramentas(passo),modelTier:'complex',signal:ctlPerg.signal,onText:()=>passo('Escrevendo…')});
-      await md();mostraResposta(out,text);passo(`Respondido em ${Math.round((performance.now()-t0)/1000)} s · ${vistos.size} dispositivos consultados · confira sempre na norma antes de usar em documento oficial`);
-    }catch(e){if(e.code==='cancelled')passo('Interrompido.');else passo(MSGS[e.code]||('Não foi possível responder agora'+(e.code?` (${e.code})`:'')+'.'));if(e.text){await md();mostraResposta(out,e.text)}}
-    finally{ctlPerg=null;go.textContent='Perguntar'}};
-  abreJanela('Perguntar ao acervo',c);setTimeout(()=>ta.focus(),350);
+  resposta:`Formato desta resposta: comece pela resposta direta em uma ou duas frases; depois, em parágrafos ou tópicos curtos, os pontos que a sustentam, com as citações e as ressalvas do texto. Sem títulos, sem introdução, sem conclusão genérica.`,
+  fundamentado:`Formato desta resposta: texto fundamentado, pronto para colar num despacho ou na fundamentação de uma resposta oficial. Encadeie os dispositivos em ordem hierárquica e, dentro de cada nível, cronológica; para cada um, a referência por extenso (ato, número, data e dispositivo) e o trecho literal entre aspas, seguido da citação; termine com um parágrafo curto que conclua a partir dos trechos citados. Sem títulos.`};
+const conv=$('#conversa'),fala=$('#fala'),cx=$('#cxConv');
+let turnos=[],ctlConv=null,modo=guarda.get('bib-modo','resposta');
+const largo=()=>innerWidth>=1000;
+function ajustaLado(){document.body.classList.toggle('lado',!conv.hidden&&largo())}
+addEventListener('resize',ajustaLado);
+function abreConversa(){if(!conv.hidden){cx.focus();return}conv.hidden=false;document.body.style.overflow='hidden';ajustaLado();
+  anima(conv,[{opacity:0,transform:'translateY(56px)'},{opacity:1,transform:'none'}],.40);setTimeout(()=>cx.focus(),300);
+  if(!fala.children.length)fala.append(E('p','dica','Pergunte em linguagem comum. As respostas vêm só do acervo, com cada afirmação ligada ao trecho da norma que a sustenta. Você pode continuar a conversa para aprofundar ou corrigir.'))}
+function fechaConversa(){ctlConv?.abort();anima(conv,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(56px)'}],.28,()=>{conv.hidden=true;document.body.classList.remove('lado');if(leitor.hidden)document.body.style.overflow=''})}
+$('#btnConv').onclick=abreConversa;$('#fecharConv').onclick=fechaConversa;
+for(const b of $('#segConv').children){b.setAttribute('aria-pressed',String(b.dataset.m===modo));b.onclick=()=>{modo=b.dataset.m;guarda.set('bib-modo',modo);for(const x of $('#segConv').children)x.setAttribute('aria-pressed',String(x===b))}}
+cx.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();enviar()}});
+cx.addEventListener('input',()=>{cx.style.height='auto';cx.style.height=Math.min(cx.scrollHeight,180)+'px'});
+$('#envConv').onclick=()=>{if(ctlConv)ctlConv.abort();else enviar()};
+$('#btnOpcConv').onclick=e=>{e.stopPropagation();if(menuAberto){fechaMenu();return}abreMenu(e.currentTarget,[
+  {nome:'Nova conversa',acao:()=>{ctlConv?.abort();turnos=[];fala.textContent='';abreConversa()}},
+  {nome:'Copiar a conversa',acao:copiaConversa}])};
+function extrai(t){const m=[...t.matchAll(/<resposta>([\s\S]*?)(?:<\/resposta>|$)/gi)];return(m.length?m[m.length-1][1]:t).trim()}
+async function enviar(){
+  const q=cx.value.trim();if(!q||ctlConv)return;cx.value='';cx.style.height='auto';fala.querySelector('.dica')?.remove();
+  const eu=E('div','msg eu',q);fala.append(eu);
+  const ia=E('div','msg ia');const prog=E('div','status','Pensando…');const out=E('div','resp texto');ia.append(prog,out);fala.append(ia);eu.scrollIntoView({block:'start',behavior:'smooth'});
+  const conteudo=turnos.length?`${FORMATO[modo]}\n\nNova mensagem do usuário: ${q}`:`${REGRAS}\n\n${FORMATO[modo]}\n\nPergunta: ${q}`;
+  const entrada=[...turnos,{role:'user',content:conteudo}];
+  ctlConv=new AbortController();$('#envConv').classList.add('parar');$('#envConv').setAttribute('aria-label','Parar');const t0=performance.now();let antes=vistos.size;
+  try{
+    const{text}=await sample(entrada,{tools:ferramentas(t=>{prog.textContent=t}),modelTier:'complex',signal:ctlConv.signal,cache:false,onText:()=>{prog.textContent='Escrevendo…'}});
+    const fim=extrai(text);await md();mostraResposta(out,fim);turnos.push({role:'user',content:conteudo},{role:'assistant',content:fim});
+    if(turnos.length>17)turnos.splice(1,2);
+    prog.textContent=`${Math.round((performance.now()-t0)/1000)} s · ${vistos.size-antes} dispositivos novos consultados · confira na norma antes de usar em documento oficial`;
+  }catch(e){prog.textContent=e.code==='cancelled'?'Interrompido.':(MSGS[e.code]||('Não foi possível responder agora'+(e.code?` (${e.code})`:'')+'.'));if(e.text){await md();mostraResposta(out,extrai(e.text))}}
+  finally{ctlConv=null;$('#envConv').classList.remove('parar');$('#envConv').setAttribute('aria-label','Enviar')}
 }
-$('#btnPerg').onclick=abrePerguntar;
+const R_CIT=/\[\[([^\]|]+?)(?:\s*\|\s*([^\]]+?))?\s*\]\]/g;
 function mostraResposta(out,text){
-  const ordem=[];const pos=new Map();
-  let limpo=text.replace(/\[\[([^\]]+)\]\]/g,(m,id)=>{id=id.trim();if(!pos.has(id)){ordem.push(id);pos.set(id,ordem.length)}return `⟦${pos.get(id)}⟧`});
-  let html=renderiza(limpo).replace(/⟦(\d+)⟧/g,(m,k)=>`<sup><button class="cit" data-k="${k}">${k}</button></sup>`);
-  out.innerHTML=html;
-  const refs=ordem.map((id,i)=>{const x=deId(id);const v=vistos.get(id);if(!x)return{i:i+1,id,txt:'Referência não reconhecida: '+id,ok:false};
-    const rot=v?v.rot:'';return{i:i+1,id,x,txt:`${x.d.curto}${rot?', '+rot:''} — ${SITU[x.d.vig]||x.d.vig}`,ok:!!v}});
-  if(refs.length){const ol=E('ol','refs');for(const r of refs){const li=E('li');const b=E('button',null,r.txt+(r.ok?'':' (não conferida pelas ferramentas)'));if(r.x)b.onclick=()=>{fechaJanela();abreDoc(r.x.d.id,r.x.n)};li.append(b);ol.append(li)}out.append(E('p','ach','Referências'),ol)}
-  for(const b of out.querySelectorAll('button.cit')){const r=refs[+b.dataset.k-1];if(r&&r.x)b.onclick=()=>{fechaJanela();abreDoc(r.x.d.id,r.x.n)}}
-  const cp=E('button','btn largo','Copiar com referências');cp.onclick=async()=>{const corpo=limpo.replace(/⟦(\d+)⟧/g,'[$1]');const txt=corpo+'\n\nReferências:\n'+refs.map(r=>`[${r.i}] ${r.txt}`).join('\n')+'\n\nFonte: Biblioteca SES-DF (acervo transcrito; conferir na publicação oficial).';
+  const ordem=[],pos=new Map(),trechos=new Map();
+  const limpo=text.replace(R_CIT,(m,id,tr)=>{id=id.trim();if(!pos.has(id)){ordem.push(id);pos.set(id,ordem.length);trechos.set(id,[])}if(tr)trechos.get(id).push(tr.trim().replace(/^["“'‘]+|["”'’]+$/g,''));return `⟦${pos.get(id)}⟧`});
+  out.innerHTML=renderiza(limpo).replace(/⟦(\d+)⟧/g,(m,k)=>`<sup><button class="cit" data-k="${k}" aria-label="Referência ${k}">${k}</button></sup>`);
+  const refs=ordem.map((id,i)=>{const x=deId(id);const v=vistos.get(id);if(!x)return{i:i+1,id,txt:'Referência não reconhecida: '+id,ok:false,trechos:[]};
+    return{i:i+1,id,x,trechos:trechos.get(id),txt:`${x.d.curto}${v&&v.rot?', '+v.rot:''} — ${SITU[x.d.vig]||x.d.vig}`,ok:!!v}});
+  for(const b of out.querySelectorAll('button.cit')){const r=refs[+b.dataset.k-1];b.onclick=()=>mostraCitacao(r)}
+  if(refs.length){const det=E('details','refs');det.append(E('summary',null,`Referências (${refs.length})`));const ol=E('ol');
+    for(const r of refs){const li=E('li');const b=E('button',null,r.txt+(r.ok?'':' (não conferida pelas ferramentas)'));b.onclick=()=>mostraCitacao(r);li.append(b);ol.append(li)}det.append(ol);out.append(det)}
+  const cp=E('button','btn suave','Copiar com referências');cp.onclick=async()=>{const corpo=limpo.replace(/⟦(\d+)⟧/g,'[$1]');const txt=corpo+'\n\nReferências:\n'+refs.map(r=>`[${r.i}] ${r.txt}`).join('\n')+'\n\nFonte: Biblioteca SES-DF (acervo transcrito; conferir na publicação oficial).';
     try{await navigator.clipboard.writeText(txt);cp.textContent='Copiado'}catch(e){cp.textContent='Não foi possível copiar'}setTimeout(()=>cp.textContent='Copiar com referências',1800)};
-  out.append(cp);
+  out.append(cp);out._copia=()=>limpo.replace(/⟦(\d+)⟧/g,'[$1]')+'\n'+refs.map(r=>`[${r.i}] ${r.txt}`).join('\n');
 }
+async function copiaConversa(){const partes=[];for(const m of fala.children){if(m.classList.contains('eu'))partes.push('Pergunta: '+m.textContent);else if(m.classList.contains('ia')){const o=m.querySelector('.resp');if(o&&o._copia)partes.push('Resposta: '+o._copia())}}
+  try{await navigator.clipboard.writeText(partes.join('\n\n')+'\n\nFonte: Biblioteca SES-DF (acervo transcrito; conferir na publicação oficial).')}catch(e){}}
+/* trecho citado: no computador, a norma abre ao lado da conversa; no celular, numa janela por cima */
+async function mostraCitacao(r){
+  if(!r||!r.x){abreJanela('Referência',E('p','ach','Esta referência não corresponde a um dispositivo do acervo.'));return}
+  const{d,n}=r.x;
+  if(largo()){abreDoc(d.id,n,r.trechos);return}
+  const c=E('div');const st=E('p','ach','Lendo…');c.append(E('p','em',d.curto+(d.ementa?' — '+d.ementa:'')),E('span','sel '+d.vig,SITU[d.vig]||d.vig),st);
+  const corpo=E('div','texto cita-corpo');c.append(corpo);
+  const ab=E('button','btn largo','Abrir no documento');ab.onclick=()=>{fechaJanela();abreDoc(d.id,n,r.trechos)};c.append(ab);
+  abreJanela(r.x&&vistos.get(r.id)?.rot||'Dispositivo citado',c);
+  try{const x=await brutoDisp(d,n);await md();st.textContent=x.u[0];corpo.innerHTML=renderiza(x.md);for(const img of corpo.querySelectorAll('img[data-src]'))figObs.observe(img);
+    if(!marcaTrechos(corpo,r.trechos)&&r.trechos.length)st.textContent=x.u[0]+' · o trecho citado não foi achado literalmente; confira o dispositivo inteiro'}
+  catch(e){st.textContent=explica(e)}
+}
+/* destaca no elemento os trechos citados (comparação sem acento e sem diferença de espaços) */
+function marcaTrechos(el,trechos){
+  if(!trechos||!trechos.length)return false;let achou=false;
+  const nos=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let nd;while((nd=w.nextNode()))nos.push(nd);
+  let s='',mapa=[],ultEsp=true;
+  nos.forEach((no,ni)=>{const t=no.nodeValue;for(let i=0;i<t.length;i++){let c=norm(t[i]);if(/\s/.test(c)){if(ultEsp)continue;c=' ';ultEsp=true}else ultEsp=false;for(const ch of c){s+=ch;mapa.push([ni,i])}}});
+  for(const tr of trechos){let q=norm(tr).replace(/\s+/g,' ').trim();if(q.length<4)continue;let p=s.indexOf(q);
+    if(p<0&&q.length>40){q=q.slice(0,40);p=s.indexOf(q)}if(p<0)continue;achou=true;
+    const[i0,o0]=mapa[p],[i1,o1]=mapa[p+q.length-1];
+    for(let ni=i1;ni>=i0;ni--){const no=nos[ni];const a=ni===i0?o0:0,b=ni===i1?o1+1:no.nodeValue.length;if(b<=a)continue;
+      const r=document.createRange();r.setStart(no,a);r.setEnd(no,b);const mk=E('mark','cita');try{r.surroundContents(mk)}catch(e){}}}
+  return achou}
+
 /* ---------- leitor ---------- */
 const leitor=$('#leitor'),T=$('#texto');let atual=null,geracao=0,obs=null,carregadas=new Set(),pend=new Map(),MAPA=null;
 let semRevogado=guarda.get('bib-sem-revogado','0')==='1';leitor.classList.toggle('sem-revogado',semRevogado);
 function mostraLeitor(){if(!leitor.hidden)return;leitor.hidden=false;document.body.style.overflow='hidden';anima(leitor,[{opacity:0,transform:'translateY(56px)'},{opacity:1,transform:'none'}],.40)}
-function fechaLeitor(){geracao++;obs?.disconnect();fechaJanela(true);fechaMenu(true);anima(leitor,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(56px)'}],.28,()=>{leitor.hidden=true;document.body.style.overflow='';atual=null;T.textContent=''});marcaRota('')}
+function fechaLeitor(){geracao++;obs?.disconnect();fechaJanela(true);fechaMenu(true);anima(leitor,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(56px)'}],.28,()=>{leitor.hidden=true;if(conv.hidden)document.body.style.overflow='';atual=null;T.textContent=''});marcaRota('')}
 $('#fechar').onclick=fechaLeitor;
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(menuAberto)fechaMenu();else if(janela)fechaJanela();else if(!leitor.hidden)fechaLeitor()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(menuAberto)fechaMenu();else if(janela)fechaJanela();else if(!leitor.hidden)fechaLeitor();else if(!conv.hidden)fechaConversa()});
 
 function ficha(d){
   const F=$('#ficha');F.textContent='';F.append(E('h2',null,d.curto));if(d.ementa)F.append(E('p','em',d.ementa));
@@ -480,9 +565,9 @@ function carregaArquivo(d,k,g){
   }).finally(()=>pend.delete(k));
   pend.set(k,pr);return pr;
 }
-async function abreDoc(id,un){
+async function abreDoc(id,un,destaques){
   const d=BY[id];if(!d)return;
-  if(atual===id&&!leitor.hidden){if(un!=null)irPara(un);return}
+  if(atual===id&&!leitor.hidden){if(un!=null)irPara(un,geracao,destaques);return}
   const g=++geracao;atual=id;carregadas=new Set();pend=new Map();MAPA=null;const ti=performance.now();
   $('#lTit').textContent=d.curto;ficha(d);T.textContent='';leitor.scrollTop=0;obs?.disconnect();
   mostraLeitor();const ls=$('#lStatus');
@@ -492,16 +577,17 @@ async function abreDoc(id,un){
   for(let k=k0;k<k0+nArq;k++){const s=E('div','parte');s.id='arq-'+k;s.dataset.k=k;if(d.partes&&k>1)s.append(E('p','aviso',`Parte ${k} de ${nArq} no acervo`));T.append(s)}
   try{
     MAPA=await mapaDe(d);if(g!==geracao)return;
-    if(un!=null)await irPara(un,g);else{await carregaArquivo(d,k0,g);marcaRota(id)}
+    if(un!=null)await irPara(un,g,destaques);else{await carregaArquivo(d,k0,g);marcaRota(id)}
     if(g!==geracao)return;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     ls.textContent=`${MAPA.length.toLocaleString('pt-BR')} dispositivos · aberto em ${ms(performance.now()-ti)}`+(nArq>1?` · ${nArq} partes, carregadas ao rolar`:'');
     if(nArq>1){obs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)carregaArquivo(d,+e.target.dataset.k,g).catch(()=>{})},{root:leitor,rootMargin:'1500px 0px'});for(const s of T.children)obs.observe(s)}
   }catch(e){if(g!==geracao)return;ls.textContent='';const a=E('div','alerta');a.append(explica(e)+' ');const l=E('a',null,'Abrir no GitHub');l.href=noGitHub(d);l.target='_blank';l.rel='noopener';a.append(l);T.prepend(a)}
 }
-async function irPara(i,g=geracao){
+async function irPara(i,g=geracao,destaques){
   const d=BY[atual];if(!d||!MAPA||!MAPA[i])return;await carregaArquivo(d,MAPA[i][1],g);if(g!==geracao)return;
   const el=document.getElementById('u'+i);if(!el)return;
   for(const x of T.querySelectorAll('.b.alvo'))x.classList.remove('alvo');el.classList.add('alvo');
+  for(const m of T.querySelectorAll('mark.cita'))m.replaceWith(...m.childNodes);if(destaques&&destaques.length)marcaTrechos(el,destaques);
   el.scrollIntoView({block:'start'});marcaRota(`${atual}--u${i}`);
 }
 /* endereço do ponto de leitura */
