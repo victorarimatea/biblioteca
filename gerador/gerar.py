@@ -77,12 +77,18 @@ md = markdown.Markdown(extensions=['tables', 'sane_lists'])
 meta = []
 unidades = []  # (chave, conteúdo) na ordem dos documentos
 k = 0
+# Documentos divididos em partes (AGENTS.md do acervo): as partes não são documentos; o índice é reintegrado.
+sys.path.insert(0, os.path.join(ACERVO, 'ferramentas'))
+try:
+    from reintegrar import reintegrar
+except ImportError:
+    reintegrar = None
 arquivos = sorted(f for f in glob.glob(os.path.join(ACERVO, '0*', '**', '*.md'), recursive=True)
-                  if not f.endswith('README.md'))
+                  if not f.endswith('README.md') and '--PARTE-' not in os.path.basename(f))
 for path in arquivos:
     rel = os.path.relpath(path, ACERVO)
     pasta = rel.split(os.sep)[0]
-    s = open(path, encoding='utf-8').read()
+    s = reintegrar(path) if reintegrar else open(path, encoding='utf-8').read()
     if not s.startswith('---'):
         continue
     fm = yaml.safe_load(s.split('---', 2)[1]) or {}
