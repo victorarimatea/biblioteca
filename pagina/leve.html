@@ -19,6 +19,7 @@
 :root[data-tema="pastel"]{--bg:#f2ebe0;--surface:#fcf9f4;--ink:#3a2f26;--muted:#6c5d4f;--line:#e0d5c6;--accent:#8a5a33;--accent-ink:#fff;--accent-soft:#f1e5d6;--field:#f1eadf;--field-hover:#ebe2d4}
 :root[data-tema="escuro"]{--bg:#2a303a;--surface:#323946;--ink:#d9dee6;--muted:#a3adbb;--line:#444d5c;--accent:#9bbfe8;--accent-ink:#1c2633;--accent-soft:#374155;--field:#2a303b;--field-hover:#2e3541;--ok:#7cc79a;--warn:#e3b65a;--danger:#ef8a7e;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-body);overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
 button{-webkit-tap-highlight-color:transparent}
@@ -96,8 +97,10 @@ mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 1px
 #busca{margin-bottom:18px}
 .acoes{display:flex;gap:8px}
 .conv-entrada{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:var(--h);margin-top:10px;border:0;border-radius:999px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#7a3fb8));color:var(--accent-ink);font-weight:600;cursor:pointer;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 30%,transparent)}
+.conv-entrada[hidden]{display:none}
 .conv-entrada svg{width:20px;height:20px}
 .conversa{position:fixed;inset:0;background:var(--bg);z-index:18;display:flex;flex-direction:column}
+.conversa[hidden]{display:none}
 .conversa .topo{position:static}
 .fala{flex:1;overflow-y:auto;overscroll-behavior:contain;width:100%;padding-top:16px;padding-bottom:16px}
 .dica{color:var(--muted);font-size:15px;max-width:60ch}
@@ -107,9 +110,10 @@ mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 1px
 .msg.ia .status{margin:4px 0 6px}
 .compor{border-top:1px solid var(--line);background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
 .compor .wrap{padding-top:0;padding-bottom:0}
-.compor .seg{margin:0 0 8px}
-.linha{display:grid;grid-template-columns:minmax(0,1fr) var(--h);gap:8px;align-items:end}
-.area{height:var(--h);min-height:var(--h);border-radius:22px;padding:11px var(--inset);resize:none;line-height:1.4;display:block;overflow-y:auto}
+.compor .seg{margin:0}
+.compor .area{width:100%;height:auto;min-height:120px;max-height:45vh;border-radius:var(--r-in);padding:12px var(--inset);resize:none;line-height:1.45;display:block;overflow-y:auto;margin-bottom:8px}
+.linha{display:grid;grid-template-columns:minmax(0,1fr) var(--h);gap:8px;align-items:center}
+@media(min-width:1000px){.compor .area{min-height:150px}}
 .env{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .env .i-parar{display:none}.env.parar .i-env{display:none}.env.parar .i-parar{display:block}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--field);border-radius:999px;padding:4px}
@@ -128,6 +132,7 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 @media(min-width:1000px){
   body.lado .conversa{right:56%;border-right:1px solid var(--line)}
   body.lado .leitor{left:44%}
+  body.lado::before{content:"Toque num número da resposta para ver aqui o trecho da norma, destacado no documento.";position:fixed;left:44%;right:0;top:0;bottom:0;display:grid;place-items:center;padding:48px;text-align:center;color:var(--muted);font-size:15px;z-index:17;background:var(--bg)}
   body.lado .conversa .wrap,body.lado .leitor .wrap{max-width:none;padding-left:28px;padding-right:28px}
   .wrap{max-width:860px}
 }
@@ -183,8 +188,8 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
   </div></div>
   <div class="wrap fala" id="fala"></div>
   <div class="compor"><div class="wrap">
-    <div class="seg" id="segConv"><button type="button" data-m="resposta">Resposta</button><button type="button" data-m="fundamentado">Texto fundamentado</button></div>
-    <div class="linha"><textarea class="campo area" id="cxConv" rows="1" enterkeyhint="send" placeholder="Pergunte sobre o acervo…" aria-label="Mensagem"></textarea>
+    <textarea class="campo area" id="cxConv" rows="4" enterkeyhint="send" placeholder="Pergunte sobre o acervo. Enter envia; Shift+Enter quebra a linha." aria-label="Mensagem"></textarea>
+    <div class="linha"><div class="seg" id="segConv"><button type="button" data-m="resposta">Resposta</button><button type="button" data-m="fundamentado">Texto fundamentado</button></div>
     <button class="redondo env" id="envConv" aria-label="Enviar"><svg class="i-env" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="i-parar" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button></div>
   </div></div>
 </div>
@@ -437,7 +442,8 @@ Regras:
 6. Separe obrigação normativa de orientação ou boa prática.
 7. Se o acervo não trouxer a resposta, diga com clareza "Não localizei no acervo" e o que foi procurado. Nunca invente número de norma, artigo, prazo ou valor.
 8. Seja econômico nas consultas: em geral uma ou duas buscas e uma leitura com vários ids bastam.
-9. Escreva a resposta final, e só ela, entre <resposta> e </resposta>. Fora dessas marcas não escreva nada.`;
+9. Use as palavras do próprio texto normativo; não as troque por sinônimos que mudem o sentido técnico (ex.: se a norma diz "referenciar", não escreva "encaminhar"; se diz "preservada a capacidade de atendimento", não escreva "só atende"). Distinga o que o texto descreve (situação, capacidade) do que ele prescreve (deverá, compete, é vedado).
+10. Escreva a resposta final, e só ela, entre <resposta> e </resposta>. Fora dessas marcas não escreva nada.`;
 const FORMATO={
   resposta:`Formato desta resposta: comece pela resposta direta em uma ou duas frases; depois, em parágrafos ou tópicos curtos, os pontos que a sustentam, com as citações e as ressalvas do texto. Sem títulos, sem introdução, sem conclusão genérica.`,
   fundamentado:`Formato desta resposta: texto fundamentado, pronto para colar num despacho ou na fundamentação de uma resposta oficial. Encadeie os dispositivos em ordem hierárquica e, dentro de cada nível, cronológica; para cada um, a referência por extenso (ato, número, data e dispositivo) e o trecho literal entre aspas, seguido da citação; termine com um parágrafo curto que conclua a partir dos trechos citados. Sem títulos.`};
@@ -453,7 +459,7 @@ function fechaConversa(){ctlConv?.abort();anima(conv,[{opacity:1,transform:'none
 $('#btnConv').onclick=abreConversa;$('#fecharConv').onclick=fechaConversa;
 for(const b of $('#segConv').children){b.setAttribute('aria-pressed',String(b.dataset.m===modo));b.onclick=()=>{modo=b.dataset.m;guarda.set('bib-modo',modo);for(const x of $('#segConv').children)x.setAttribute('aria-pressed',String(x===b))}}
 cx.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();enviar()}});
-cx.addEventListener('input',()=>{cx.style.height='auto';cx.style.height=Math.min(cx.scrollHeight,180)+'px'});
+cx.addEventListener('input',()=>{cx.style.height='auto';cx.style.height=Math.min(cx.scrollHeight,innerHeight*.45)+'px'});
 $('#envConv').onclick=()=>{if(ctlConv)ctlConv.abort();else enviar()};
 $('#btnOpcConv').onclick=e=>{e.stopPropagation();if(menuAberto){fechaMenu();return}abreMenu(e.currentTarget,[
   {nome:'Nova conversa',acao:()=>{ctlConv?.abort();turnos=[];fala.textContent='';abreConversa()}},
