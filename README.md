@@ -6,6 +6,7 @@ e lido pela página sob demanda, pelo conector do GitHub do leitor. Nenhum arqui
 
 - `leve/catalogo.json`: fichas dos documentos, commit do acervo usado, fatias do índice e dos mapas.
 - `leve/indice/f<N>.json`: termo normalizado → ids globais de dispositivo, codificados por diferença.
+- `leve/diretrizes.md`: diretrizes de leitura normativa do agente (cópia de `agente/DIRETRIZES.md`, versão aprovada).
 - `leve/mapas/m<N>.json`: por documento, dispositivos `[rótulo, arquivo, início, fim]` (posições UTF-16).
 
-Geração atual: acervo `a3f09853d0a3e47d35f44d98da16a8a1ac451a91`, gerador `2899bc0aee1b1749c473cc4cc7092e5aa223b9a2`.
+Geração atual: acervo `a825fa075c9e58a7fdd9bff4f1ed5a4608f3fba8`, gerador `41e21698d61069e43bb30a4ca5569536e871c01b`.
