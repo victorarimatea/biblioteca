@@ -8,4 +8,4 @@ e lido pela página sob demanda, pelo conector do GitHub do leitor. Nenhum arqui
 - `leve/indice/f<N>.json`: termo normalizado → ids globais de dispositivo, codificados por diferença.
 - `leve/mapas/m<N>.json`: por documento, dispositivos `[rótulo, arquivo, início, fim]` (posições UTF-16).
 
-Geração atual: acervo `a3f09853d0a3e47d35f44d98da16a8a1ac451a91`, gerador `f6b094a1b5f6a5ae1d05034eba6d69045aaaea93`.
+Geração atual: acervo `a3f09853d0a3e47d35f44d98da16a8a1ac451a91`, gerador `2899bc0aee1b1749c473cc4cc7092e5aa223b9a2`.
