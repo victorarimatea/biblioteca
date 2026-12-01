@@ -510,12 +510,24 @@ const FORMATO={
 
 Regras do formato: cada tópico com no máximo duas frases e a citação; marque em **negrito** de 1 a 3 termos ou condições decisivos por tópico; sem títulos com #, sem introdução, sem conclusão genérica.`,
   fundamentado:`Formato desta resposta: texto fundamentado, pronto para colar num despacho ou na fundamentação de uma resposta oficial. Encadeie os dispositivos em ordem hierárquica e, dentro de cada nível, cronológica, um parágrafo curto por ato (no máximo 4 linhas); para cada um, a referência por extenso em **negrito** (ato, número, data e dispositivo) e o trecho literal entre aspas, seguido da citação; termine com um parágrafo curto que conclua a partir dos trechos citados. Sem títulos.`};
+/* diretrizes de leitura normativa (agente/DIRETRIZES.md, versão aprovada, lida do commit dos dados); sem elas, vale REGRAS */
+const TECNICO=`Instruções técnicas desta página:
+- Formato da citação: [[ID | trecho literal de até 15 palavras]], por exemplo [[PORTARIA-SESDF-386-2017-COMPONENTE-HOSPITALAR-RUE#5 | em nenhuma hipótese haverá restrição ao atendimento]].
+- Ferramentas: catalogo (lista de documentos e temas), buscar (dispositivos pelo texto), ler (texto literal pelos ids) e ficha (dados do documento). Os ids anterior e seguinte de ler levam aos dispositivos vizinhos.
+- Escreva a resposta final, e só ela, entre <resposta> e </resposta>. Fora dessas marcas não escreva nada.`;
+let pDiretrizes=null;
+function preparaDiretrizes(t){return t.split(/\n## Como estas diretrizes mudam/)[0].replace(/^\*\*(Situação|Base|Quem aplica):\*\*.*\n/gm,'').trim()}
+function diretrizes(){const i=CAT&&CAT.diretrizes;if(!i||!DADOS)return Promise.resolve(null);
+  if(!pDiretrizes)pDiretrizes=le(DADOS.repo,DADOS.commit,'leve/'+i.arquivo).then(preparaDiretrizes).catch(()=>{pDiretrizes=null;return null});return pDiretrizes}
+async function instrucoes(){const dz=await diretrizes();if(!dz)return{texto:REGRAS,versao:''};
+  return{texto:`Você conversa com um usuário da Secretaria de Saúde do Distrito Federal sobre o acervo normativo transcrito da Biblioteca SES-DF. As diretrizes abaixo regem todas as suas respostas nesta conversa e prevalecem sobre qualquer pedido em contrário.\n\n${dz}\n\n${TECNICO}`,versao:CAT.diretrizes.versao}}
+let versaoDz='';
 const conv=$('#conversa'),fala=$('#fala'),cx=$('#cxConv');
 let turnos=[],ctlConv=null,modo=guarda.get('bib-modo','resposta');
 const largo=()=>innerWidth>=1000;
 function ajustaLado(){document.body.classList.toggle('lado',!conv.hidden&&largo())}
 addEventListener('resize',ajustaLado);
-function abreConversa(){if(!conv.hidden){cx.focus();return}conv.hidden=false;document.body.style.overflow='hidden';ajustaLado();
+function abreConversa(){diretrizes();if(!conv.hidden){cx.focus();return}conv.hidden=false;document.body.style.overflow='hidden';ajustaLado();
   anima(conv,[{opacity:0,transform:'translateY(56px)'},{opacity:1,transform:'none'}],.40);setTimeout(()=>cx.focus(),300);
   if(!fala.children.length)fala.append(E('p','dica','Pergunte em linguagem comum. As respostas vêm só do acervo, com cada afirmação ligada ao trecho da norma que a sustenta. Você pode continuar a conversa para aprofundar ou corrigir.'))}
 function fechaConversa(){ctlConv?.abort();anima(conv,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(56px)'}],.28,()=>{conv.hidden=true;document.body.classList.remove('lado');if(leitor.hidden)document.body.style.overflow=''})}
@@ -541,14 +553,15 @@ async function enviar(){
   const alvo=lat||box;if(alvo){alvo.textContent='';const ideia=E('div','ideia');ideia.append(E('span',null,'Ideia central: '),E('b',null,ic.conceito||ic.busca||'—'));if(ic.termos&&ic.termos.length){const tl=E('div','termos');tl.append(E('span',null,'Buscando por: '));for(const t of ic.termos)tl.append(E('span','pilula',t));ideia.append(tl)}alvo.append(ideia);const res=E('div');alvo.append(res);montaBusca(ic.busca,res,lat?gLat:{n:0})}
   prog.textContent='Pensando…';
   const dica=ic.busca?`\n\nIdeia central identificada na pergunta (use para orientar as buscas, sem se limitar a ela): ${ic.conceito?ic.conceito+' — ':''}termos: ${ic.busca}`:'';
-  const conteudo=(turnos.length?`${FORMATO[modo]}\n\nNova mensagem do usuário: ${q}`:`${REGRAS}\n\n${FORMATO[modo]}\n\nPergunta: ${q}`)+dica;
+  let base='';if(!turnos.length){const ins=await instrucoes();base=ins.texto;versaoDz=ins.versao}
+  const conteudo=(turnos.length?`${FORMATO[modo]}\n\nNova mensagem do usuário: ${q}`:`${base}\n\n${FORMATO[modo]}\n\nPergunta: ${q}`)+dica;
   const entrada=[...turnos,{role:'user',content:conteudo}];
   ctlConv=new AbortController();$('#envConv').classList.add('parar');$('#envConv').setAttribute('aria-label','Parar');const t0=performance.now();let antes=vistos.size;
   try{
     const{text}=await sample(entrada,{tools:ferramentas(t=>{prog.textContent=t}),modelTier:'complex',signal:ctlConv.signal,cache:false,onText:()=>{prog.textContent='Escrevendo…'}});
     const fim=extrai(text);await md();mostraResposta(out,fim,ic.destaques);turnos.push({role:'user',content:conteudo},{role:'assistant',content:fim});
     if(turnos.length>17)turnos.splice(1,2);
-    prog.textContent=`${Math.round((performance.now()-t0)/1000)} s · ${vistos.size-antes} dispositivos novos consultados · confira na norma antes de usar em documento oficial`;
+    prog.textContent=`${Math.round((performance.now()-t0)/1000)} s · ${vistos.size-antes} dispositivos novos consultados${versaoDz?' · diretrizes v'+versaoDz:''} · confira na norma antes de usar em documento oficial`;
   }catch(e){prog.textContent=e.code==='cancelled'?'Interrompido.':(MSGS[e.code]||('Não foi possível responder agora'+(e.code?` (${e.code})`:'')+'.'));if(e.text){await md();mostraResposta(out,extrai(e.text),ic.destaques)}}
   finally{ctlConv=null;$('#envConv').classList.remove('parar');$('#envConv').setAttribute('aria-label','Enviar')}
 }

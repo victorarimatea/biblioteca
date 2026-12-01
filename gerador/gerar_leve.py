@@ -8,6 +8,7 @@ dispositivos são lidos do GitHub sob demanda, pelo conector do leitor, em arqui
 
 Saída (gravada no ramo `dados` do repositório biblioteca, pasta `leve/`):
   catalogo.json      fichas dos documentos, fatias do índice e dos mapas, commit do acervo
+  diretrizes.md      cópia de agente/DIRETRIZES.md (regras do agente da conversa, versão aprovada)
   mapas/m<N>.json    por documento: dispositivos [rótulo, arquivo, início, fim]
   indice/f<N>.json   termo -> lista de dispositivos (ids globais, codificados por diferença)
 
@@ -15,7 +16,7 @@ Posições em unidades UTF-16 (as de uma string JavaScript) dentro do arquivo do
 conector o entrega; `arquivo` 0 é o próprio documento e k >= 1 é a parte k de um documento dividido.
 Normalização dos termos: igual à função `termos` da página (sem acento, minúsculas, [a-z0-9]).
 """
-import glob, json, os, re, subprocess, sys, unicodedata
+import glob, hashlib, json, os, re, subprocess, sys, unicodedata
 from datetime import datetime, timezone
 import yaml
 
@@ -248,6 +249,14 @@ def main():
         'grupos': GRUPOS, 'documentos': docs, 'dispositivos': len(todos), 'termos': len(inv),
         'indice': fatias, 'paradas': sorted(PARADAS),
     }
+    # diretrizes de leitura normativa do agente: a página as lê do mesmo commit dos dados
+    dz = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'agente', 'DIRETRIZES.md')
+    if os.path.exists(dz):
+        txt = open(dz, encoding='utf-8').read()
+        open(os.path.join(SAIDA, 'diretrizes.md'), 'w', encoding='utf-8').write(txt)
+        v = re.search(r'\*\*Versão:\*\*\s*([0-9.]+)', txt)
+        cat['diretrizes'] = {'arquivo': 'diretrizes.md', 'versao': v.group(1) if v else '',
+                             'sha256': hashlib.sha256(txt.encode()).hexdigest()}
     json.dump(cat, open(os.path.join(SAIDA, 'catalogo.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     maior = max(os.path.getsize(os.path.join(dp, x)) for dp, _, fs in os.walk(SAIDA) for x in fs)
     tot = sum(os.path.getsize(os.path.join(dp, x)) for dp, _, fs in os.walk(SAIDA) for x in fs)
