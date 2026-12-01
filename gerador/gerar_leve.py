@@ -20,7 +20,8 @@ from datetime import datetime, timezone
 import yaml
 
 ACERVO, SAIDA = sys.argv[1], sys.argv[2]
-FATIA = 900_000          # bytes por arquivo de índice ou de mapa (limite do GitHub: 1 MB)
+FATIA = 900_000          # bytes por arquivo de índice (limite do GitHub: 1 MB)
+MAPA = 200_000           # bytes por arquivo de mapas: menor, porque é lido a cada documento aberto
 BLOCO = 3_500            # tamanho máximo de um dispositivo antes de ser dividido em continuações
 TRECHO_INI, TRECHO_FIM = '<!-- >>> trecho -->\n', '<!-- <<< trecho -->\n'
 
@@ -191,6 +192,7 @@ def main():
             'fonte': str(fm.get('fonte_externa') or ''),
             'temas': [[x, temas_nome.get(x, x)] for x in (fm.get('temas') or [])],
             'idioma': str(fm.get('idioma') or ''), 'versao': str(fm.get('versao_transcricao') or ''),
+            'transcricao': str(fm.get('data_transcricao') or ''),
             'nums': numeros(curto, ano, ano_t.group(1) if ano_t else None),
             'chave': sem_acento(f"{titulo} {did} {fm.get('tipo_documental', '')}"),
             'u0': u0, 'nu': len(lista),
@@ -233,7 +235,7 @@ def main():
     for i, d in enumerate(docs):
         m = [x[:4] for x in todos[d['u0']:d['u0'] + d['nu']]]
         tamanho = len(json.dumps(m, ensure_ascii=False).encode())
-        if atual and tam + tamanho > FATIA:
+        if atual and tam + tamanho > MAPA:
             grava_m()
         atual[d['id']] = m
         d['mapa'] = f'mapas/m{n}.json'
