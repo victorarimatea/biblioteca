@@ -94,6 +94,17 @@ footer{margin-top:28px;font:12px var(--font-mono);color:var(--muted);text-align:
 mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 1px;font-weight:600}
 .btn.mais{display:block;margin:6px auto 16px}
 #busca{margin-bottom:18px}
+.acoes{display:flex;gap:8px}
+.perg .area{height:auto;min-height:96px;border-radius:var(--r-in);padding:12px var(--inset);resize:vertical;line-height:1.45}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0;background:var(--field);border-radius:999px;padding:4px}
+.seg button{height:36px;border:0;border-radius:999px;background:none;cursor:pointer;font-weight:500;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--accent)}
+.btn.largo{display:block;width:100%}
+.resp{margin-top:6px}
+.resp sup{line-height:0}
+.cit{border:0;background:var(--accent-soft);color:var(--accent);font:600 11px var(--font-mono);border-radius:6px;padding:1px 5px;cursor:pointer;vertical-align:super}
+.refs{padding-left:20px;margin:4px 0 14px;font-size:14px}
+.refs button{border:0;background:none;padding:4px 0;text-align:left;color:var(--accent);cursor:pointer;line-height:1.4}
 .alerta{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px var(--inset);margin:12px 0;font-size:15px}
 .alerta a{color:var(--accent)}
 /* janelas */
@@ -126,14 +137,15 @@ mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 1px
     <p class="sobre">Biblioteca SES-DF · Acervo</p>
     <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/><path d="M2 21h20"/></svg>Biblioteca</h1>
   </div>
-  <button class="redondo" id="btnTema" aria-label="Aparência" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
+  <div class="acoes"><button class="redondo" id="btnPerg" aria-label="Perguntar ao acervo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M9.5 9.2a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1v.3M12 15.2v.1"/></svg></button>
+  <button class="redondo" id="btnTema" aria-label="Aparência" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button></div>
 </header>
 <form id="fBusca" role="search"><input class="campo" id="filtro" type="search" enterkeyhint="search" placeholder="Nome, número ou assunto, ex.: classificação de risco" autocomplete="off" aria-label="Buscar no acervo"></form>
 <div class="status" id="status">Carregando o catálogo…</div>
 <div id="aviso"></div>
 <section id="busca" hidden></section>
 <main id="catalogo"></main>
-<footer id="rodape">Versão 1.2 (etapa E2c, busca no texto integral) · 01/12/2026</footer>
+<footer id="rodape">Versão 1.3 (etapa E2d, perguntas ao Claude) · 01/12/2026</footer>
 </div>
 
 <div class="leitor" id="leitor" hidden>
@@ -336,6 +348,89 @@ function cartaoBusca(a,ts,g){
       return doAcervo(u[1]===0?d.arq:d.partes[u[1]-1].arq).then(txt=>{if(g!==geraBusca)return;tr.innerHTML=trechoCom(txt.slice(u[2],u[3]),ts)})}).catch(()=>{tr.textContent=''})}
   if(a.itens.length>3){const x=E('p','ach',`e mais ${a.itens.length-3} neste documento`);ul.append(x)}
   c.append(ul);return c}
+
+/* ---------- perguntas ao Claude (E2d) ---------- */
+let sample=null;
+if(window.claude&&claude.use)claude.use('sample').then(async sm=>{if(!sm)return;const lim=await sm.limits().catch(()=>null);if(!lim||!lim.tools)return;sample=sm;$('#btnPerg').hidden=false});
+const MSGS={not_granted:'O uso do Claude não foi autorizado para esta página.',sampling_disabled:'O Claude não está disponível nesta conta.',rate_limited:'Muitas perguntas seguidas ou limite de uso atingido. Tente de novo mais tarde.',session_expired:'Entre de novo na sua conta do Claude.',refused:'O Claude não respondeu a esta pergunta. Reformule.',empty_completion:'O Claude não produziu resposta. Tente uma pergunta mais específica.',prompt_too_large:'A pergunta ficou grande demais. Tente algo mais específico.',tools_unavailable:'Esta visualização não permite que o Claude consulte o acervo.'};
+const idDisp=(d,n)=>`${d.id}#${n}`;
+function deId(id){const m=/^(.+)#(\d+)$/.exec(String(id||''));if(!m||!BY[m[1]])return null;return{d:BY[m[1]],n:+m[2]}}
+function plano(t){return t.replace(/<!--[\s\S]*?-->/g,' ').replace(/!\[[^\]]*\]\([^)]*\)/g,'[figura]').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\n{3,}/g,'\n\n').trim()}
+async function textoDisp(d,n){const mapa=await mapaDe(d);const u=mapa[n];if(!u)throw new Error('dispositivo inexistente');const txt=await doAcervo(u[1]===0?d.arq:d.partes[u[1]-1].arq);return{u,texto:plano(txt.slice(u[2],u[3]))}}
+async function buscaDados(q,max){
+  const ts=[...new Set(termosQ(q))];if(!ts.length)return[];
+  const res=await Promise.all(ts.map(idsDe));const cont=new Map();res.forEach(r=>{for(const i of r.ids)cont.set(i,(cont.get(i)||0)+1)});
+  const pts=[];for(const[gid,k]of cont){const d=docDe(gid);pts.push({gid,d,s:k*10+ts.filter(t=>d.chave.includes(t)).length*3-(ORDV[d.vig]??2)*.5})}
+  pts.sort((a,b)=>b.s-a.s||a.gid-b.gid);return{ts,pts:pts.slice(0,max)}}
+function rotuloDoc(d){return d.curto+(d.ementa?' — '+d.ementa:'')}
+let vistos=new Map(),ctlPerg=null;
+function ferramentas(prog){
+  return[
+  {name:'catalogo',description:'Procura documentos do acervo pelo nome, número ou ano do ato (ex.: "386/2017", "Lei 8.080"). Devolve até 10 documentos com documento_id, título, situação de vigência e o id do primeiro dispositivo. Use quando a pergunta cita um ato específico.',
+   inputSchema:{type:'object',properties:{consulta:{type:'string'}},required:['consulta']},
+   execute:async({consulta})=>{prog('Procurando no catálogo: '+consulta);const qn=norm(String(consulta||'')).trim();const num=qn.replace(/\s+/g,'').replace(/^n[ºo°]/,'');const ts=qn.split(/\s+/).filter(Boolean);
+     const r=DOCS.filter(d=>d.nums.some(n=>n===num||norm(n).replace(/\./g,'')===num.replace(/\./g,''))||ts.every(t=>d.chave.includes(t)||d.nums.includes(t))).slice(0,10);
+     return r.map(d=>({documento_id:d.id,titulo:rotuloDoc(d),situacao:SITU[d.vig]||d.vig,detalhe:d.status,primeiro_dispositivo:idDisp(d,0),dispositivos:d.nu}))}},
+  {name:'buscar',description:'Busca palavras no texto integral de todo o acervo. Devolve até 12 dispositivos (artigos, títulos, anexos) com id, documento, situação de vigência, rótulo e um trecho. Use palavras-chave do assunto, não a frase inteira; faça mais de uma busca com sinônimos se preciso.',
+   inputSchema:{type:'object',properties:{palavras:{type:'string'}},required:['palavras']},
+   execute:async({palavras})=>{prog('Buscando: '+palavras);const r=await buscaDados(String(palavras||''),12);if(!r.pts||!r.pts.length)return'Nenhum dispositivo encontrado.';
+     return Promise.all(r.pts.map(async p=>{const n=p.gid-p.d.u0;const id=idDisp(p.d,n);let rot='',tr='';try{const x=await textoDisp(p.d,n);rot=x.u[0];tr=x.texto.slice(0,420)}catch(e){}
+       vistos.set(id,{d:p.d,n,rot});return{id,documento:rotuloDoc(p.d),situacao:SITU[p.d.vig]||p.d.vig,dispositivo:rot,trecho:tr}}))}},
+  {name:'ler',description:'Lê o texto integral, literal, de até 6 dispositivos pelos ids (formato DOCUMENTO#n, como vieram de buscar ou catalogo). Devolve documento, situação, rótulo, texto e os ids do dispositivo anterior e do seguinte, para ler o contexto (caput, incisos, parágrafos, artigo seguinte).',
+   inputSchema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}}},required:['ids']},
+   execute:async({ids})=>{const lista=(Array.isArray(ids)?ids:[ids]).slice(0,6);
+     return Promise.all(lista.map(async id=>{const x=deId(id);if(!x)return{id,erro:'id inexistente'};const{d,n}=x;try{const t=await textoDisp(d,n);prog('Lendo: '+d.curto+', '+t.u[0]);vistos.set(id,{d,n,rot:t.u[0]});
+       return{id,documento:rotuloDoc(d),situacao:SITU[d.vig]||d.vig,dispositivo:t.u[0],texto:t.texto.slice(0,4500)+(t.texto.length>4500?' […continua no próximo id]':''),anterior:n>0?idDisp(d,n-1):null,seguinte:n+1<d.nu?idDisp(d,n+1):null}}catch(e){return{id,erro:explica(e)}}}))}},
+  {name:'ficha',description:'Devolve a ficha de um documento pelo documento_id: título, tipo, publicação, situação de vigência com o detalhe, fonte oficial, temas e se foi dividido em partes.',
+   inputSchema:{type:'object',properties:{documento_id:{type:'string'}},required:['documento_id']},
+   execute:async({documento_id})=>{const d=BY[String(documento_id||'').split('#')[0]];if(!d)throw new Error('documento inexistente');prog('Consultando a ficha: '+d.curto);
+     return{documento_id:d.id,titulo:d.titulo,tipo:d.tipo,publicacao:d.publicacao,situacao:SITU[d.vig]||d.vig,detalhe:d.status,fonte:d.fonte,temas:d.temas.map(t=>t[1]),esfera:d.esfera,especie:d.especie,dispositivos:d.nu,dividido_em_partes:d.partes?d.partes.length:0}}}]}
+const REGRAS=`Você responde perguntas de um gestor da Secretaria de Saúde do Distrito Federal usando SOMENTE o acervo normativo transcrito da Biblioteca SES-DF, que você consulta pelas ferramentas catalogo, buscar, ler e ficha. Escreva em português do Brasil.
+Regras:
+1. Nada de memória própria: toda afirmação vem de um dispositivo que você leu pelas ferramentas (o trecho de buscar ou o texto de ler). Antes de afirmar o que um artigo determina, leia-o com ler.
+2. Cite cada afirmação logo depois dela com o id exato do dispositivo entre colchetes duplos, por exemplo [[PORTARIA-SESDF-386-2017-COMPONENTE-HOSPITALAR-RUE#5]]. Use só ids devolvidos pelas ferramentas. Não escreva lista de referências: a página monta.
+3. Diga a situação de vigência quando ela importar. Norma revogada ou documento sem vigência normativa nunca sustenta obrigação atual; prefira o dispositivo vigente e, havendo normas de níveis diferentes, a hierarquia (lei, decreto, portaria) e a mais recente.
+4. Separe o que é obrigação normativa do que é orientação ou boa prática.
+5. Se o acervo não trouxer a resposta, diga com clareza "Não localizei no acervo" e o que foi procurado. Nunca invente número de norma, artigo, prazo ou valor.
+6. Seja econômico: em geral uma ou duas buscas e uma leitura com vários ids bastam.
+7. Não narre o que vai fazer nem o que buscou: escreva apenas a resposta final.`;
+const FORMATO={
+  resposta:`Formato: comece pela resposta direta em uma ou duas frases; depois, em poucos parágrafos ou tópicos curtos, os pontos que a sustentam, cada um com a citação. Sem títulos, sem introdução, sem conclusão genérica.`,
+  fundamentado:`Formato: texto fundamentado, pronto para colar num despacho ou na fundamentação de uma resposta oficial. Encadeie os dispositivos em ordem hierárquica e, dentro de cada nível, cronológica; para cada um, a referência por extenso (ato, número, data e dispositivo) e o trecho literal entre aspas, seguido da citação [[id]]; termine com um parágrafo curto que conclua a partir dos trechos citados. Sem títulos.`};
+function abrePerguntar(){
+  const c=E('div','perg');
+  const ta=E('textarea','campo area');ta.rows=3;ta.placeholder='Ex.: Quais requisitos para habilitar uma UPA 24h?';ta.setAttribute('aria-label','Pergunta');ta.value=guarda.get('bib-perg','');
+  const seg=E('div','seg');let modo=guarda.get('bib-modo','resposta');
+  const mk=(k,t)=>{const b=E('button',null,t);b.type='button';b.setAttribute('aria-pressed',String(modo===k));b.onclick=()=>{modo=k;guarda.set('bib-modo',k);for(const x of seg.children)x.setAttribute('aria-pressed',String(x===b))};return b};
+  seg.append(mk('resposta','Resposta'),mk('fundamentado','Texto fundamentado'));
+  const go=E('button','btn largo','Perguntar');const prog=E('div','status');const out=E('div','resp texto');
+  c.append(ta,seg,go,prog,out);
+  go.onclick=async()=>{
+    if(ctlPerg){ctlPerg.abort();return}
+    const q=ta.value.trim();if(!q){ta.focus();return}guarda.set('bib-perg',q);
+    vistos=new Map();out.textContent='';ctlPerg=new AbortController();go.textContent='Parar';const t0=performance.now();
+    const passo=t=>{prog.textContent=t};passo('Pensando…');
+    try{
+      const{text}=await sample(`${REGRAS}\n\n${FORMATO[modo]}\n\nPergunta: ${q}`,{tools:ferramentas(passo),modelTier:'complex',signal:ctlPerg.signal,onText:()=>passo('Escrevendo…')});
+      await md();mostraResposta(out,text);passo(`Respondido em ${Math.round((performance.now()-t0)/1000)} s · ${vistos.size} dispositivos consultados · confira sempre na norma antes de usar em documento oficial`);
+    }catch(e){if(e.code==='cancelled')passo('Interrompido.');else passo(MSGS[e.code]||('Não foi possível responder agora'+(e.code?` (${e.code})`:'')+'.'));if(e.text){await md();mostraResposta(out,e.text)}}
+    finally{ctlPerg=null;go.textContent='Perguntar'}};
+  abreJanela('Perguntar ao acervo',c);setTimeout(()=>ta.focus(),350);
+}
+$('#btnPerg').onclick=abrePerguntar;
+function mostraResposta(out,text){
+  const ordem=[];const pos=new Map();
+  let limpo=text.replace(/\[\[([^\]]+)\]\]/g,(m,id)=>{id=id.trim();if(!pos.has(id)){ordem.push(id);pos.set(id,ordem.length)}return `⟦${pos.get(id)}⟧`});
+  let html=renderiza(limpo).replace(/⟦(\d+)⟧/g,(m,k)=>`<sup><button class="cit" data-k="${k}">${k}</button></sup>`);
+  out.innerHTML=html;
+  const refs=ordem.map((id,i)=>{const x=deId(id);const v=vistos.get(id);if(!x)return{i:i+1,id,txt:'Referência não reconhecida: '+id,ok:false};
+    const rot=v?v.rot:'';return{i:i+1,id,x,txt:`${x.d.curto}${rot?', '+rot:''} — ${SITU[x.d.vig]||x.d.vig}`,ok:!!v}});
+  if(refs.length){const ol=E('ol','refs');for(const r of refs){const li=E('li');const b=E('button',null,r.txt+(r.ok?'':' (não conferida pelas ferramentas)'));if(r.x)b.onclick=()=>{fechaJanela();abreDoc(r.x.d.id,r.x.n)};li.append(b);ol.append(li)}out.append(E('p','ach','Referências'),ol)}
+  for(const b of out.querySelectorAll('button.cit')){const r=refs[+b.dataset.k-1];if(r&&r.x)b.onclick=()=>{fechaJanela();abreDoc(r.x.d.id,r.x.n)}}
+  const cp=E('button','btn largo','Copiar com referências');cp.onclick=async()=>{const corpo=limpo.replace(/⟦(\d+)⟧/g,'[$1]');const txt=corpo+'\n\nReferências:\n'+refs.map(r=>`[${r.i}] ${r.txt}`).join('\n')+'\n\nFonte: Biblioteca SES-DF (acervo transcrito; conferir na publicação oficial).';
+    try{await navigator.clipboard.writeText(txt);cp.textContent='Copiado'}catch(e){cp.textContent='Não foi possível copiar'}setTimeout(()=>cp.textContent='Copiar com referências',1800)};
+  out.append(cp);
+}
 /* ---------- leitor ---------- */
 const leitor=$('#leitor'),T=$('#texto');let atual=null,geracao=0,obs=null,carregadas=new Set(),pend=new Map(),MAPA=null;
 let semRevogado=guarda.get('bib-sem-revogado','0')==='1';leitor.classList.toggle('sem-revogado',semRevogado);
