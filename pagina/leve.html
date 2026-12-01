@@ -85,6 +85,15 @@ footer{margin-top:28px;font:12px var(--font-mono);color:var(--muted);text-align:
 .parte .aviso{font:12px/1.4 var(--font-mono);color:var(--muted);margin:18px 0 8px;padding-top:12px;border-top:1px dashed var(--line)}
 .texto img[data-src]{min-height:80px;background:var(--field)}
 .texto .fig-falha{font-size:14px;color:var(--muted)}
+.res{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;padding:4px}
+.disps{padding:0 8px 8px}
+.disp{display:block;width:100%;text-align:left;border:0;background:var(--field);border-radius:var(--r-in);padding:10px 12px;margin-top:6px;cursor:pointer;line-height:1.45}
+.disp:hover{background:var(--field-hover)}
+.disp b{display:block;font-size:13px;font-weight:600;color:var(--accent);margin-bottom:2px}
+.disp .tr{font-size:14px;color:var(--ink)}
+mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 1px;font-weight:600}
+.btn.mais{display:block;margin:6px auto 16px}
+#busca{margin-bottom:18px}
 .alerta{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px var(--inset);margin:12px 0;font-size:15px}
 .alerta a{color:var(--accent)}
 /* janelas */
@@ -119,11 +128,12 @@ footer{margin-top:28px;font:12px var(--font-mono);color:var(--muted);text-align:
   </div>
   <button class="redondo" id="btnTema" aria-label="Aparência" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
 </header>
-<input class="campo" id="filtro" type="search" placeholder="Nome ou número do ato, ex.: 386/2017" autocomplete="off" aria-label="Buscar no catálogo">
+<form id="fBusca" role="search"><input class="campo" id="filtro" type="search" enterkeyhint="search" placeholder="Nome, número ou assunto, ex.: classificação de risco" autocomplete="off" aria-label="Buscar no acervo"></form>
 <div class="status" id="status">Carregando o catálogo…</div>
 <div id="aviso"></div>
+<section id="busca" hidden></section>
 <main id="catalogo"></main>
-<footer id="rodape">Versão 1.1 (etapa E2b, página leve) · 01/12/2026</footer>
+<footer id="rodape">Versão 1.2 (etapa E2c, busca no texto integral) · 01/12/2026</footer>
 </div>
 
 <div class="leitor" id="leitor" hidden>
@@ -254,19 +264,78 @@ function montaCatalogo(lista,abrirTudo){
   if(!C.children.length)C.append(E('p','vazio','Nenhum documento com esse nome ou número. A busca no texto integral chega na etapa E2c.'));
 }
 function filtra(q){
-  const qn=norm(q).trim();if(!qn){montaCatalogo(DOCS,false);status(`${DOCS.length} documentos`);return}
+  const qn=norm(q).trim();if(!qn){montaCatalogo(DOCS,false);status(`${DOCS.length} documentos · digite um assunto e toque em Buscar para procurar no texto integral`);return}
   const num=qn.replace(/\s+/g,'').replace(/^n[ºo°]/,'');
   const termos=qn.split(/\s+/).filter(Boolean);
   const r=DOCS.filter(d=>d.nums.some(n=>n===num||norm(n).replace(/\./g,'')===num.replace(/\./g,''))||termos.every(t=>d.chave.includes(t)||d.nums.includes(t)));
-  montaCatalogo(r,true);status(`${r.length} de ${DOCS.length} documentos`);
+  montaCatalogo(r,true);status(`${r.length} de ${DOCS.length} documentos pelo nome · toque em Buscar para procurar no texto integral`);
 }
-let tf;$('#filtro').addEventListener('input',e=>{clearTimeout(tf);tf=setTimeout(()=>filtra(e.target.value),120)});
+let tf;$('#filtro').addEventListener('input',e=>{clearTimeout(tf);tf=setTimeout(()=>{filtra(e.target.value);if(!e.target.value.trim())limpaBusca()},120)});
+$('#fBusca').addEventListener('submit',e=>{e.preventDefault();$('#filtro').blur();buscaTexto($('#filtro').value)});
 const status=t=>{$('#status').textContent=t};
-fetch('catalogo.json').then(r=>r.json()).then(c=>{CAT=c;G=c.grupos;DOCS=c.documentos;ACERVO=c.acervo;DADOS=c.dados;for(const d of DOCS)BY[d.id]=d;montaCatalogo(DOCS,false);
+fetch('catalogo.json').then(r=>r.json()).then(c=>{CAT=c;for(const p of c.paradas||[])PARADAS.add(p);G=c.grupos;DOCS=c.documentos;ACERVO=c.acervo;DADOS=c.dados;for(const d of DOCS)BY[d.id]=d;montaCatalogo(DOCS,false);
   status(`${DOCS.length} documentos · catálogo em ${ms(performance.now()-t0)}`);rotaInicial()}).catch(()=>status('Não foi possível ler o catálogo.'));
 if(window.claude&&claude.use)claude.use('mcp').then(m=>{mcp=m;if(!m)semConector()});else semConector();
 function semConector(){const a=$('#aviso');a.textContent='';const p=E('div','alerta');p.append('Esta visualização não tem acesso ao GitHub. O catálogo e as fichas funcionam; para ler o texto, abra a página no app ou no site do Claude com sua conta e o GitHub conectado, ou siga o link do documento no GitHub.');a.append(p)}
 
+
+/* ---------- busca no texto integral (E2c) ---------- */
+const PARADAS=new Set();
+function termosQ(q){return(norm(q).match(/[a-z0-9]+/g)||[]).filter(t=>(t.length>1||/^\d+$/.test(t))&&!PARADAS.has(t))}
+function fatiasDe(t){return CAT.indice.filter(([a,b])=>t<=b&&(a<=t||a.startsWith(t)))}
+async function idsDe(t){
+  const fs=fatiasDe(t);const out=new Set();let usados=[];
+  for(const[, ,f]of fs){const fat=await dosDados(f);
+    const chaves=t.length>=4?Object.keys(fat).filter(k=>k.startsWith(t)&&k.length<=t.length+3).sort((a,b)=>a.length-b.length).slice(0,25):(fat[t]?[t]:[]);
+    for(const k of chaves){let acc=0;for(const x of fat[k]){acc+=x;out.add(acc)}usados.push(k)}}
+  return{ids:out,usados}}
+const U0=()=>DOCS.map(d=>d.u0);
+function docDe(g){const u=U0();let lo=0,hi=u.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(u[m]<=g)lo=m;else hi=m-1}return DOCS[lo]}
+const ORDV={'vigente':0,'parcialmente-revogada':1,'nao-verificada':2,'sem-vigencia-normativa':3,'exaurida':4,'revogada':5};
+let geraBusca=0;
+function limpaBusca(){geraBusca++;const B=$('#busca');B.hidden=true;B.textContent=''}
+function trechoCom(texto,termos){
+  const plano=texto.replace(/<!--[\s\S]*?-->/g,' ').replace(/!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[*_`>#|~]+/g,' ').replace(/-{3,}/g,' ').replace(/\s+/g,' ').trim();
+  let mapa=[],n='';for(let i=0;i<plano.length;i++){const c=norm(plano[i]);for(const ch of c){n+=ch;mapa.push(i)}}
+  let pos=-1;for(const t of termos){const re=new RegExp('(^|[^a-z0-9])'+t);const m=re.exec(n);if(m){const p=m.index+m[1].length;if(pos<0||p<pos)pos=p}}
+  const ini=pos<0?0:Math.max(0,mapa[pos]-90),fim=Math.min(plano.length,ini+260);
+  let frag=plano.slice(ini,fim);const nf=norm(frag);let html='',ult=0;const marcas=[];
+  for(const t of termos){const re=new RegExp('(^|[^a-z0-9])('+t+'[a-z0-9]*)','g');let m;while((m=re.exec(nf))){marcas.push([m.index+m[1].length,m.index+m[1].length+m[2].length])}}
+  marcas.sort((a,b)=>a[0]-b[0]);for(const[a,b]of marcas){if(a<ult)continue;html+=esc(frag.slice(ult,a))+'<mark>'+esc(frag.slice(a,b))+'</mark>';ult=b}
+  html+=esc(frag.slice(ult));return(ini>0?'… ':'')+html+(fim<plano.length?' …':'')}
+async function buscaTexto(q){
+  const B=$('#busca');const g=++geraBusca;const ts=[...new Set(termosQ(q))];
+  if(!ts.length){limpaBusca();return}
+  B.hidden=false;B.textContent='';const cab=E('div','status','Procurando no texto integral…');B.append(cab);
+  if(!mcp){cab.textContent='A busca no texto integral precisa do GitHub conectado à sua conta do Claude.';return}
+  const t0=performance.now();
+  try{
+    const res=await Promise.all(ts.map(idsDe));if(g!==geraBusca)return;
+    const cont=new Map();res.forEach(r=>{for(const i of r.ids)cont.set(i,(cont.get(i)||0)+1)});
+    const qn=ts;const pontos=[];
+    for(const[gid,k]of cont){const d=docDe(gid);const titulo=qn.filter(t=>d.chave.includes(t)).length;
+      pontos.push({gid,d,k,s:k*10+titulo*3-(ORDV[d.vig]??2)*.5})}
+    const porDoc=new Map();for(const p of pontos){const a=porDoc.get(p.d.id)||{d:p.d,itens:[],s:0,todos:0};a.itens.push(p);if(p.k===ts.length)a.todos++;porDoc.set(p.d.id,a)}
+    const grupos=[...porDoc.values()];for(const a of grupos){a.itens.sort((x,y)=>y.s-x.s||x.gid-y.gid);a.s=a.itens[0].s+Math.min(a.todos,5)*.4}
+    grupos.sort((x,y)=>y.s-x.s);
+    const completos=pontos.filter(p=>p.k===ts.length).length;
+    cab.textContent=`${grupos.length} documentos · ${completos} dispositivos com todos os termos · ${ms(performance.now()-t0)}`+(res.some(r=>r.usados.length>1)?' · inclui variações (ex.: plural)':'');
+    if(!grupos.length){B.append(E('p','vazio','Nada encontrado no texto integral. Tente outras palavras.'));return}
+    const lista=E('div');B.append(lista);
+    const mostra=(ini,fim)=>{for(const a of grupos.slice(ini,fim))lista.append(cartaoBusca(a,ts,g))};
+    mostra(0,10);
+    if(grupos.length>10){const mais=E('button','btn mais',`Mostrar mais ${Math.min(10,grupos.length-10)} documentos`);let n=10;mais.onclick=()=>{mostra(n,n+10);n+=10;if(n>=grupos.length)mais.remove();else mais.textContent=`Mostrar mais ${Math.min(10,grupos.length-n)} documentos`;lista.after(mais)};B.append(mais)}
+  }catch(e){if(g===geraBusca)cab.textContent=explica(e)}
+}
+function cartaoBusca(a,ts,g){
+  const d=a.d;const c=E('div','res');const t=E('button','doc');t.append(E('b',null,d.curto));if(d.ementa)t.append(E('span','em',d.ementa));
+  const m=E('span','meta');m.append(E('span',null,[d.tipo,d.ano].filter(Boolean).join(' · ')));m.append(E('span','sel '+d.vig,SITU[d.vig]||d.vig));m.append(E('span',null,`${a.itens.length} ${a.itens.length===1?'dispositivo':'dispositivos'}`));t.append(m);
+  t.onclick=()=>abreDoc(d.id,a.itens[0].gid-d.u0);c.append(t);
+  const ul=E('div','disps');for(const p of a.itens.slice(0,3)){const b=E('button','disp');const r=E('b',null,'…');const tr=E('span','tr','');b.append(r,tr);b.onclick=()=>abreDoc(d.id,p.gid-d.u0);ul.append(b);
+    mapaDe(d).then(mapa=>{if(g!==geraBusca)return;const u=mapa[p.gid-d.u0];if(!u)return;r.textContent=u[0];
+      return doAcervo(u[1]===0?d.arq:d.partes[u[1]-1].arq).then(txt=>{if(g!==geraBusca)return;tr.innerHTML=trechoCom(txt.slice(u[2],u[3]),ts)})}).catch(()=>{tr.textContent=''})}
+  if(a.itens.length>3){const x=E('p','ach',`e mais ${a.itens.length-3} neste documento`);ul.append(x)}
+  c.append(ul);return c}
 /* ---------- leitor ---------- */
 const leitor=$('#leitor'),T=$('#texto');let atual=null,geracao=0,obs=null,carregadas=new Set(),pend=new Map(),MAPA=null;
 let semRevogado=guarda.get('bib-sem-revogado','0')==='1';leitor.classList.toggle('sem-revogado',semRevogado);
