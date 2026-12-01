@@ -1,7 +1,7 @@
 # Diretrizes de leitura normativa do agente da Biblioteca SES-DF
 
 **Versão:** 0.1 — 2026-12-01
-**Situação:** proposta, aguardando aprovação do Victor (pendência B047)
+**Situação:** aprovada pelo Victor em 01/12/2026 (PR #6; decisão D035)
 **Base:** decisões D026, D031, D032 e D033 do painel da Biblioteca; testes de 01/12/2026
 **Quem aplica:** o agente da conversa com a Biblioteca, que recebe este texto como instrução a cada pergunta
 
