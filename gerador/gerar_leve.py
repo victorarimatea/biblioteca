@@ -40,6 +40,8 @@ GRUPOS = {
     '10-protocolos-e-notas-tecnicas': 'Protocolos, manuais e notas técnicas da SES-DF',
 }
 SEM_VIGENCIA, GESTAO = ('05-', '09-'), ('07-', '08-')
+# títulos de capa que se repetem entre documentos: no catálogo, o nome curto passa a ser o que vem depois do travessão
+GENERICOS = {'Protocolo de Atenção à Saúde', 'Manual Assistencial', 'Anexo III.A', 'Resolução de Diretoria Colegiada'}
 PARADAS = set('''de da do das dos e em no na nos nas a o as os um uma uns umas por pelo pela pelos pelas para com sem
 que se ao aos ou ser sua seu suas seus este esta estes estas esse essa isso nao mais como sobre entre ate apos sob
 the of and to in for on is are be by with an or at from as this that it'''.split())
@@ -180,6 +182,8 @@ def main():
         todos += lista
         titulo = str(fm.get('titulo') or did)
         curto, _, ementa = titulo.partition(' — ')
+        if curto.strip() in GENERICOS and ementa.strip():   # rótulo genérico da capa: o nome está depois do travessão
+            curto, ementa = ementa, curto
         pub = str(fm.get('data_publicacao') or '')
         ano = (re.search(r'(\d{4})', pub) or [None, None])[1] if re.search(r'(\d{4})', pub) else None
         ano_t = re.search(r'(\d{4})\s*$', curto.strip())
