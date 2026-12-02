@@ -20,6 +20,7 @@ autor:
     Biblioteca nasce dessa ideia, estendida a toda a saúde pública do DF.
 
 versoes:
+  - [ "2.6", "02/12/2026", "Filtros aninhados no menu: tipo de filtro, depois temas, depois subtemas" ]
   - [ "2.5", "02/12/2026", "Menu lateral com filtros, sobre a ferramenta, metodologia, skill de transcrição e rotinas automáticas" ]
   - [ "2.4", "02/12/2026", "Índice de temas e subtemas; temas sem subtemas divididos pelos outros temas dos documentos" ]
   - [ "2.3", "02/12/2026", "Linha do tempo no catálogo" ]
