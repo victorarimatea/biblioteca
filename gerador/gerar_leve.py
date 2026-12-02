@@ -197,6 +197,7 @@ def main():
             'publicado': po.get('publicado') if po else None,
             'fonte': str(fm.get('fonte_externa') or ''),
             'temas': [[x, temas_nome.get(x, x)] for x in (fm.get('temas') or [])],
+            'subtemas': list(fm.get('subtemas') or []),
             'idioma': str(fm.get('idioma') or ''), 'versao': str(fm.get('versao_transcricao') or ''),
             'transcricao': str(fm.get('data_transcricao') or ''),
             'nums': numeros(curto, ano, ano_t.group(1) if ano_t else None),
@@ -256,7 +257,9 @@ def main():
         # taxonomia: eixos e temas na ordem do acervo (filtros e página do tema, etapa E3)
         'taxonomia': {'versao': str(tax.get('versao') or ''),
                       'eixos': [{'codigo': e.get('codigo'), 'nome': e.get('nome'),
-                                 'temas': [[t['slug'], t['nome'], t.get('codigo', '')] for t in e['temas']]}
+                                 'temas': [[t['slug'], t['nome'], t.get('codigo', ''),
+                                            [[u['slug'], u['nome'], u.get('codigo', '')] for u in t.get('subtemas') or []]]
+                                           for t in e['temas']]}
                                 for e in tax['eixos']]},
     }
     # diretrizes de leitura normativa do agente: a página as lê do mesmo commit dos dados
