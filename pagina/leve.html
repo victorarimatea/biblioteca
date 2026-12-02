@@ -87,7 +87,11 @@ h1 svg{width:26px;height:26px;color:var(--accent);flex:none}
 .cabtema>div>span{font:13px var(--font-mono);color:var(--muted)}
 .doc .sit{display:block;font-size:13px;color:var(--muted);margin-top:5px;line-height:1.4}
 .temas-ficha{display:flex;flex-wrap:wrap;gap:6px}
-.temas-ficha button{height:36px;border-radius:999px;border:0;background:var(--accent-soft);color:var(--accent);padding:0 14px;cursor:pointer;font-size:14px;font-weight:500}
+.ligacao{display:flex;align-items:center;gap:8px;width:100%;min-height:var(--h);border:0;background:none;border-radius:var(--r-in);padding:4px 11px;cursor:pointer;text-align:left;color:var(--accent);font-size:14px;font-weight:500;line-height:1.35}
+.ligacao:hover{background:var(--field-hover)}.ligacao svg{width:16px;height:16px;flex:none}
+.doc-lig .ligacao{margin-top:-6px;padding-left:11px}
+.rels{display:flex;flex-direction:column;gap:2px}.rels .ligacao{padding-left:0}.rels span{font-size:15px;line-height:1.4}
+.temas-ficha button{height:var(--h);max-width:100%;border-radius:999px;border:0;background:var(--accent-soft);color:var(--accent);padding:0 14px;cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 footer{margin-top:28px;font:12px var(--font-mono);color:var(--muted);text-align:center}
 /* leitor */
 .leitor{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;overscroll-behavior:contain}
@@ -256,7 +260,7 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 <div id="cabTema" hidden></div>
 <section id="busca" hidden></section>
 <main id="catalogo"></main>
-<footer id="rodape">Versão 1.8 (subtemas na página do tema) · 02/12/2026</footer>
+<footer id="rodape">Versão 1.9 (relações entre normas) · 02/12/2026</footer>
 </div>
 
 <aside class="lateral" id="lateral"><div class="wrap"><p class="sobre">Encontrado no acervo</p><div id="latConteudo"><p class="dica">Enquanto o Claude analisa a pergunta, aparecem aqui os documentos e dispositivos que contêm as palavras dela. Toque num número da resposta para ver o trecho da norma destacado no documento.</p></div></div></aside>
@@ -383,7 +387,12 @@ function cartao(d,modo){const b=E('button','doc');b.append(E('b',null,d.curto));
   if(d.publicado===false&&d.natureza==='normativa')m.append(E('span',null,'Não publicado'));
   if(d.partes)m.append(E('span',null,`${d.partes.length} partes`));b.append(m);
   if(modo==='tema'&&d.status&&!['vigente','sem-vigencia-normativa'].includes(d.vig))b.append(E('span','sit',d.status));
-  b.onclick=()=>abreDoc(d.id);return b}
+  b.onclick=()=>abreDoc(d.id);
+  if(modo==='tema'){const rv=(d.rel||[]).filter(r=>r[0]==='revogada-por'&&r[2]&&BY[r[2]]);if(rv.length){const w=E('div','doc-lig');w.append(b);for(const r of rv)w.append(ligacao(`${r[3]?'Revogação de '+r[3]:'Revogada'} pela ${r[1]}`,r[2]));return w}}
+  return b}
+const SETA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+function ligacao(texto,id){const l=E('button','ligacao');l.type='button';l.innerHTML=SETA;l.append(E('span',null,texto));l.onclick=e=>{e.stopPropagation();abreDoc(id)};return l}
+const RELN={altera:'Altera','alterada-por':'Alterada por',revoga:'Revoga','revogada-por':'Revogada por',regulamenta:'Regulamenta','regulamentada-por':'Regulamentada por','fundamenta-se-em':'Fundamenta-se em'};
 function alterna(sec,abrir){
   const corpo=sec.querySelector('.corpo'),aberta=sec.classList.contains('aberta');if(abrir===aberta)return;
   const h0=corpo.offsetHeight;sec.classList.toggle('aberta',abrir);corpo.hidden=false;
@@ -807,6 +816,8 @@ function ficha(d){
   const dl=E('dl');const add=(k,v,el)=>{if(!v&&!el)return;dl.append(E('dt',null,k));const dd=E('dd');if(el)dd.append(el);else dd.textContent=v;dl.append(dd)};
   add('Situação',null,E('span','sel '+d.vig,SITU[d.vig]||d.vig));
   if(d.status&&d.vig!=='sem-vigencia-normativa')add('Detalhe',d.status);
+  if(d.conf&&d.conf[0]&&d.vig!=='sem-vigencia-normativa')add('Conferida em',[d.conf[0].split('-').reverse().join('/'),d.conf[1]].filter(Boolean).join(' · '));
+  if(d.rel&&d.rel.length){const w=E('div','rels');for(const[t,ref,alvo,disp]of d.rel){const txt=`${RELN[t]||t} ${ref}${disp?' — '+disp:''}`;w.append(alvo&&BY[alvo]&&alvo!==d.id?ligacao(txt,alvo):E('span',null,txt))}add('Relações',null,w)}
   add('Tipo',d.tipo);add('Publicação',d.publicacao);
   if(d.temas.length){const w=E('div','temas-ficha');for(const[slug,nome]of d.temas){const b=E('button',null,nome);b.type='button';b.title='Abrir a página do tema';b.onclick=()=>{fechaLeitor();abreTema(slug)};w.append(b)}add('Temas',null,w)}
   if(/^https:\/\//.test(d.fonte)){const a=E('a',null,d.fonte);a.href=d.fonte;a.target='_blank';a.rel='noopener';add('Fonte oficial',null,a)}else if(d.fonte)add('Fonte',d.fonte);

@@ -198,6 +198,10 @@ def main():
             'fonte': str(fm.get('fonte_externa') or ''),
             'temas': [[x, temas_nome.get(x, x)] for x in (fm.get('temas') or [])],
             'subtemas': list(fm.get('subtemas') or []),
+            'rel': [[r.get('tipo'), r.get('referencia'), r.get('alvo'), r.get('dispositivo')]
+                    for r in (fm.get('relacoes') or []) if isinstance(r, dict)],
+            'conf': ([str((fm.get('vigencia') or {}).get('verificada_em') or ''), str((fm.get('vigencia') or {}).get('fonte_verificacao') or '')]
+                     if isinstance(fm.get('vigencia'), dict) else None),
             'idioma': str(fm.get('idioma') or ''), 'versao': str(fm.get('versao_transcricao') or ''),
             'transcricao': str(fm.get('data_transcricao') or ''),
             'nums': numeros(curto, ano, ano_t.group(1) if ano_t else None),
