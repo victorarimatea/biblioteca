@@ -277,7 +277,7 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 <div id="cabTema" hidden></div>
 <section id="busca" hidden></section>
 <main id="catalogo"></main>
-<footer id="rodape">Versão 2.0 (anotações, copiar com referência e baixar) · 02/12/2026</footer>
+<footer id="rodape">Versão 2.1 (leitores convidados) · 02/12/2026</footer>
 </div>
 
 <aside class="lateral" id="lateral"><div class="wrap"><p class="sobre">Encontrado no acervo</p><div id="latConteudo"><p class="dica">Enquanto o Claude analisa a pergunta, aparecem aqui os documentos e dispositivos que contêm as palavras dela. Toque num número da resposta para ver o trecho da norma destacado no documento.</p></div></div></aside>
@@ -909,7 +909,7 @@ addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slic
 $('#btnOpc').onclick=e=>{e.stopPropagation();if(menuAberto){fechaMenu();return}abreMenu(e.currentTarget,[
   {nome:'Ocultar redação revogada',chave:semRevogado,acao:()=>{semRevogado=!semRevogado;guarda.set('bib-sem-revogado',semRevogado?'1':'0');leitor.classList.toggle('sem-revogado',semRevogado)}},
   {nome:'Sumário e artigos',acao:abreSumario},
-  {nome:'Minhas anotações',acao:abreListaAnot},
+  ...(dono!==false&&DB?[{nome:'Minhas anotações',acao:abreListaAnot}]:[]),
   ...(DOWN?[{nome:'Baixar para ler sem internet',acao:baixaDoc}]:[]),
   {nome:'Voltar ao início',acao:()=>{leitor.scrollTo({top:0});marcaRota(atual)}}])};
 function abreSumario(){
@@ -931,7 +931,7 @@ function abreSumario(){
 
 
 /* ---------- anotações por dispositivo (E4, D039: RF14, RF15, RF19) ---------- */
-let DB=null,DOWN=null,anotSub=null,anotPronto=false,anotEscreve=true;
+let DB=null,DOWN=null,anotSub=null,anotPronto=false,anotEscreve=true,dono=null;
 const ANOT=new Map(),filaAnot=new Map();
 const RXD=[[/^Art\.?\s*\d+(?:\.\d+)*\s*[ºo°]?(?:-[A-Z])?\.?/,'art'],[/^Par[áa]grafo [úu]nico\.?/i,'pu'],[/^§\s*\d+\s*[ºo°]?\.?/,'par'],[/^[IVXLC]+\s*[-–—]/,'inc'],[/^[a-z]\)/,'ali']];
 const ORG=[['PORTARIA-CONSOLIDACAO-GMMS','Portaria de Consolidação GM/MS'],['PORTARIA-CONSOLIDACAO-SAESMS','Portaria de Consolidação SAES/MS'],['PORTARIA-CONJUNTA-SESDF','Portaria Conjunta SES-DF'],['PORTARIA-SESDF','Portaria SES-DF'],['PORTARIA-GMMS','Portaria GM/MS'],['PORTARIA-SASMS','Portaria SAS/MS'],['PORTARIA-SAESMS','Portaria SAES/MS'],['LEI-COMPLEMENTAR-DISTRITAL','Lei Complementar distrital'],['LEI-DISTRITAL','Lei distrital'],['LEI-FEDERAL','Lei'],['DECRETO-DISTRITAL','Decreto distrital'],['DECRETO-FEDERAL','Decreto'],['RDC-ANVISA','RDC Anvisa']];
@@ -952,7 +952,7 @@ function marcaDispositivos(s,u){
     else if(tipo==='inc'){inc='inciso '+tok.replace(/\s*[-–—]$/,'');ref=[par,inc].filter(Boolean).join(', ')}
     else if(tipo==='ali'){ref=[par,inc,'alínea '+tok.replace(')','')].filter(Boolean).join(', ')}
     el.dataset.ref=ref;el.dataset.tipo=tipo;el.classList.add('disp');
-    const sp=E('span','dn');sp.setAttribute('role','button');sp.tabIndex=0;sp.title='Anotar ou copiar este dispositivo';
+    const sp=E('span','dn');sp.setAttribute('role','button');sp.tabIndex=0;sp.title=dono===false?'Copiar este dispositivo com referência':'Anotar ou copiar este dispositivo';
     if(tit){sp.append(...el.childNodes);el.append(sp)}
     else{const n=primeiroTexto(el);if(!n)continue;const i=n.nodeValue.indexOf(tok.trim().slice(0,2));
       if(i<0||n.nodeValue.slice(i).trimEnd().length<Math.min(tok.trim().length,2)){continue}
@@ -989,7 +989,7 @@ function abreAnot(el,s,u,rot){
       b.onclick=()=>{a[campo]=!a[campo];b.setAttribute('aria-checked',String(a[campo]));grava()};c.append(b)}
     const ta=E('textarea','campo area');ta.rows=3;ta.placeholder='Comentário';ta.setAttribute('aria-label','Comentário');ta.value=a.nota||'';let tm;
     const salva=()=>{clearTimeout(tm);const v=ta.value.trim();if(v===(a.nota||''))return;a.nota=v;grava()};ta.oninput=()=>{clearTimeout(tm);tm=setTimeout(salva,900)};ta.onblur=salva;c.append(ta);
-  }else c.append(E('p','ach',DB?'As anotações ficam disponíveis só para o dono da Biblioteca.':'Anotações indisponíveis nesta visualização.'));
+  }else if(dono!==false)c.append(E('p','ach','Anotações indisponíveis nesta visualização.'));
   const cp=E('button','btn largo',el.dataset.tipo==='art'?'Copiar artigo com referência':'Copiar com referência');cp.type='button';
   cp.onclick=async()=>{const txt=`${textoDe(el,s)}\n(${referencia(d,rot,ref)})`;try{await navigator.clipboard.writeText(txt);cp.textContent='Copiado'}catch(e){cp.textContent='Não foi possível copiar'}setTimeout(()=>cp.textContent=el.dataset.tipo==='art'?'Copiar artigo com referência':'Copiar com referência',1800)};
   c.append(cp);abreJanela(titulo,c);
@@ -1023,7 +1023,8 @@ async function baixaDoc(){
 if(window.claude&&claude.use){
   claude.use('downloads').then(x=>{DOWN=x});
   Promise.all([claude.use('db'),claude.use('user')]).then(async([db,user])=>{
-    if(!db)return;if(user&&user.isOwner){try{if(await user.isOwner()===false){DB=db;anotEscreve=false;return}}catch(e){}}
+    if(user&&user.isOwner){try{dono=await user.isOwner()}catch(e){}}
+    if(!db||dono===false){anotEscreve=false;return}
     DB=db;const tm=setTimeout(()=>{anotPronto=true},10000);
     anotSub=db.collection('anotacoes').onSnapshot(sn=>{clearTimeout(tm);anotPronto=true;ANOT.clear();for(const x of sn.docs){const v=x.data();if(v&&v.doc)ANOT.set(x.id,{...v})}pintaAnot(T);atualizaBtnAnot()},
       e=>{clearTimeout(tm);anotPronto=true;if(e&&e.code==='revoked')anotEscreve=false});
