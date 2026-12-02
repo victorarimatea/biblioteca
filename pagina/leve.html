@@ -151,7 +151,8 @@ h1 svg{width:26px;height:26px;color:var(--accent);flex:none}
 .cabtema{flex-wrap:wrap}.cabtema>div{flex:1}
 .cabtema .subsel{flex-basis:100%;display:flex;align-items:center;gap:10px;min-height:var(--h);background:var(--field);border-radius:999px;padding:0 0 0 var(--inset);margin:2px 0}
 .cabtema .subsel .nm{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 15px var(--font-body)}
-.cabtema .subsel small{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.cabtema .subsel .nm>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cabtema .subsel small{flex:none;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
 .cabtema .subsel .redondo{background:none;border-color:transparent}
 .ix-link{border:0;background:none;padding:0;color:var(--accent);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .indice .ix-ln{display:grid;grid-template-columns:minmax(0,1fr) var(--h);align-items:center}
@@ -160,6 +161,7 @@ h1 svg{width:26px;height:26px;color:var(--accent);flex:none}
 .indice .ix-seta[aria-expanded="true"]{color:var(--accent)}.indice .ix-seta[aria-expanded="true"] svg{transform:rotate(180deg)}
 .indice .ix-subs{overflow:hidden;margin:0 var(--h) 4px 18px;border-left:2px solid var(--line)}
 .indice .ix-subs button{padding-left:14px}
+.indice .ix-subs.cruz .gr{margin:6px 14px 2px}
 .indice button[role=option] .nm{white-space:normal;line-height:1.3;padding:8px 0}.indice .ix-subs .outros .nm{color:var(--muted)}
 .cabtema small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .cabtema b{display:block;font-size:19px;line-height:1.3}
@@ -580,12 +582,13 @@ const valores=(d,f)=>f==='tema'?d.temas.map(t=>t[0]):[d[f]];
 let subSel=guarda.get('bib-subtema','')||null;
 const SUBCURTO={'organizacao-da-rede-de-urgencias':'Organização da RUE','upa-e-portas-hospitalares-de-urgencia':'UPA e portas de urgência','condutas-assistenciais-em-urgencia':'Condutas em urgência','politica-e-organizacao-da-regulacao':'Política e organização','acesso-em-urgencia-e-internacao':'Urgência e internação','escalonamento-operacional-e-centros-de-comando':'Escalonamento e comando','transferencias-inter-hospitalares':'Transferências','gestao-de-leitos-e-fluxo-interno':'Leitos e fluxo interno','_outros':'Outros do tema'};
 function subsDoTema(t){for(const e of(CAT&&CAT.taxonomia?CAT.taxonomia.eixos:[]))for(const x of e.temas)if(x[0]===t)return x[3]||[];return[]}
-function noSub(d,t,sub){const subs=subsDoTema(t).map(x=>x[0]);const ds=(d.subtemas||[]).filter(x=>subs.includes(x));return sub==='_outros'?!ds.length:ds.includes(sub)}
+function noSub(d,t,sub){if(sub&&sub.startsWith('x:')){const r=sub.slice(2);if(r!=='_resto')return d.temas.some(x=>x[0]===r);const vs=cruzados(t).map(x=>x[0].slice(2));return!d.temas.some(x=>vs.includes(x[0]))}
+  const subs=subsDoTema(t).map(x=>x[0]);const ds=(d.subtemas||[]).filter(x=>subs.includes(x));return sub==='_outros'?!ds.length:ds.includes(sub)}
 function passa(d,exceto){for(const[f]of FACETAS){if(f===exceto||!filtro[f].size)continue;if(!valores(d,f).some(v=>filtro[f].has(v)))return false}
   const t=temaUnico();if(t&&subSel&&exceto!=='sub'&&!noSub(d,t,subSel))return false;return true}
 const nFiltros=()=>FACETAS.reduce((n,[f])=>n+filtro[f].size,0);
 let temaVisto;
-function temaUnico(){const t=filtro.tema.size===1?[...filtro.tema][0]:null;if(t!==temaVisto){const inicio=temaVisto===undefined;temaVisto=t;if(!t||!inicio||(subSel!=='_outros'&&!subsDoTema(t).some(x=>x[0]===subSel)))subSel=null}return t}
+function temaUnico(){const t=filtro.tema.size===1?[...filtro.tema][0]:null;if(t!==temaVisto){const inicio=temaVisto===undefined;temaVisto=t;if(!t||!inicio||(subSel!=='_outros'&&!String(subSel).startsWith('x:')&&!subsDoTema(t).some(x=>x[0]===subSel)))subSel=null}return t}
 function temaInfo(slug){for(const e of(CAT&&CAT.taxonomia?CAT.taxonomia.eixos:[]))for(const t of e.temas)if(t[0]===slug)return{eixo:e.nome,nome:t[1]};
   for(const d of DOCS)for(const t of d.temas)if(t[0]===slug)return{eixo:'',nome:t[1]};return{eixo:'',nome:slug}}
 function cabecalhoTema(lista){const C=$('#cabTema'),t=temaUnico();C.textContent='';C.hidden=!t;if(!t)return;
@@ -593,8 +596,8 @@ function cabecalhoTema(lista){const C=$('#cabTema'),t=temaUnico();C.textContent=
   const x=E('button','redondo');x.type='button';x.setAttribute('aria-label','Sair da página do tema');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   x.onclick=()=>{filtro.tema.clear();subSel=null;aplicaFiltros()};w.append(tx,x);
   const subs=subsAZ(t);
-  if(subs.length&&!subSel){const a=E('button','ix-link');a.type='button';a.textContent=`${subs.length-(subs.some(x=>x[0]==='_outros')?1:0)} subtemas`;a.onclick=e=>{e.stopPropagation();abreIndiceDoTopo()};tx.lastChild.append(' · ',a)}
-  if(subSel){const v=subs.find(x=>x[0]===subSel);const p=E('div','subsel');const r=E('span','nm');r.append(E('small',null,'Subtema'),E('span',null,v?v[1]:(SUBCURTO[subSel]||subSel)));
+  if(subs.length&&!subSel){const a=E('button','ix-link');a.type='button';const cz=subs[0][0].startsWith('x:'),nq=subs.filter(x=>x[0]!=='_outros'&&x[0]!=='x:_resto').length;a.textContent=cz?`também em ${nq} temas`:`${nq} subtemas`;a.onclick=e=>{e.stopPropagation();abreIndiceDoTopo()};tx.lastChild.append(' · ',a)}
+  if(subSel){const v=subs.find(x=>x[0]===subSel);const p=E('div','subsel');const r=E('span','nm');if(subSel!=='x:_resto'&&subSel!=='_outros')r.append(E('small',null,subSel.startsWith('x:')?'Com':'Subtema'));r.append(E('span',null,v?v[1]:(SUBCURTO[subSel]||subSel)));
     const x2=E('button','redondo');x2.type='button';x2.setAttribute('aria-label','Voltar ao tema inteiro');x2.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     x2.onclick=()=>{subSel=null;aplicaFiltros()};p.append(r,x2);w.append(p)}
   C.append(w)}
@@ -656,7 +659,12 @@ function abreLista(btn,f){
 const AZ=(a,b)=>a.localeCompare(b,'pt',{sensitivity:'base'});
 const temDoc=(d,t)=>d.temas.some(x=>x[0]===t);
 function temasAZ(){const v=[];for(const e of(CAT&&CAT.taxonomia?CAT.taxonomia.eixos:[]))for(const t of e.temas){const q=DOCS.filter(d=>temDoc(d,t[0])).length;if(q)v.push([t[0],t[1],q,t[3]||[]])}return v.sort((a,b)=>AZ(a[1],b[1]))}
-function subsAZ(t){const v=[];for(const[s,nome]of subsDoTema(t)){const q=DOCS.filter(d=>temDoc(d,t)&&noSub(d,t,s)).length;if(q)v.push([s,nome,q])}v.sort((a,b)=>AZ(a[1],b[1]));
+/* tema sem subtemas: divisão pelos outros temas dos documentos (D043), grupos com 3 ou mais */
+const cruzCache=new Map();
+function cruzados(t){if(cruzCache.has(t))return cruzCache.get(t);const c=new Map();for(const d of DOCS){if(!temDoc(d,t))continue;for(const x of d.temas)if(x[0]!==t)c.set(x[0],(c.get(x[0])||0)+1)}
+  const v=[...c].filter(([,q])=>q>=3).map(([r,q])=>['x:'+r,temaInfo(r).nome,q]).sort((a,b)=>AZ(a[1],b[1]));const res=v.length>=2?v:[];cruzCache.set(t,res);return res}
+function subsAZ(t){if(!subsDoTema(t).length){const v=cruzados(t);if(!v.length)return[];const o=DOCS.filter(d=>temDoc(d,t)&&noSub(d,t,'x:_resto')).length;return o?[...v,['x:_resto','Outros do tema',o]]:v.slice()}
+  const v=[];for(const[s,nome]of subsDoTema(t)){const q=DOCS.filter(d=>temDoc(d,t)&&noSub(d,t,s)).length;if(q)v.push([s,nome,q])}v.sort((a,b)=>AZ(a[1],b[1]));
   const o=DOCS.filter(d=>temDoc(d,t)&&noSub(d,t,'_outros')).length;if(o&&v.length)v.push(['_outros','Outros do tema',o]);return v}
 function escolheTema(t,s){for(const[f]of FACETAS)filtro[f].clear();if(t){filtro.tema.add(t);temaUnico();subSel=s||null}else subSel=null;
   aplicaFiltros();if(t)scrollTo({top:0,behavior:reduz?'auto':'smooth'})}
@@ -665,9 +673,9 @@ function indiceTemas(m){const atual=temaUnico();m.classList.add('indice');
     b.onclick=e=>{e.stopPropagation();fechaMenu();fn()};return b};
   const ln0=E('div','ix-ln');ln0.append(opc('Todos os temas',null,!filtro.tema.size,()=>escolheTema(null)),E('span'));m.append(ln0);
   for(const[t,nome,q,ss]of temasAZ()){const ln=E('div','ix-ln');const on=atual===t;ln.append(opc(nome,q,on&&!subSel,()=>escolheTema(t,null)));m.append(ln);
-    const subs=ss.length?subsAZ(t):[];if(!subs.length){ln.append(E('span'));continue}
-    const sb=E('button','ix-seta');sb.type='button';sb.setAttribute('aria-label','Subtemas de '+nome);sb.innerHTML=CHEV;ln.append(sb);
-    const l=E('div','ix-subs');for(const[s,sn,sq]of subs)l.append(opc(sn,sq,on&&subSel===s,()=>escolheTema(t,s),s==='_outros'?'outros':null));m.append(l);
+    const subs=subsAZ(t);if(!subs.length){ln.append(E('span'));continue}
+    const cruz=!ss.length;const sb=E('button','ix-seta');sb.type='button';sb.setAttribute('aria-label',(cruz?'Outros temas em ':'Subtemas de ')+nome);sb.innerHTML=CHEV;ln.append(sb);
+    const l=E('div','ix-subs'+(cruz?' cruz':''));if(cruz)l.append(E('p','gr','Também em'));for(const[s,sn,sq]of subs)l.append(opc(sn,sq,on&&subSel===s,()=>escolheTema(t,s),s==='_outros'||s==='x:_resto'?'outros':null));m.append(l);
     const ab=on;l.hidden=!ab;sb.setAttribute('aria-expanded',String(ab));
     sb.onclick=e=>{e.stopPropagation();const abre=l.hidden||sb.getAttribute('aria-expanded')!=='true';sb.setAttribute('aria-expanded',String(abre));
       if(reduz){l.hidden=!abre;return}const h0=l.hidden?0:l.offsetHeight;l.hidden=false;const h1=abre?l.scrollHeight:0;
