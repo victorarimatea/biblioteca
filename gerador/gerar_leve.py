@@ -37,6 +37,7 @@ GRUPOS = {
     '07-instrumentos-planejamento': 'Instrumentos de planejamento',
     '08-documentos-tecnicos': 'Documentos técnicos',
     '09-artigos': 'Artigos',
+    '10-protocolos-e-notas-tecnicas': 'Protocolos, manuais e notas técnicas da SES-DF',
 }
 SEM_VIGENCIA, GESTAO = ('05-', '09-'), ('07-', '08-')
 PARADAS = set('''de da do das dos e em no na nos nas a o as os um uma uns umas por pelo pela pelos pelas para com sem
@@ -139,7 +140,7 @@ def main():
     commit = subprocess.run(['git', '-C', ACERVO, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
     tax = yaml.safe_load(open(os.path.join(ACERVO, 'taxonomia-temas.yml'), encoding='utf-8'))
     temas_nome = {t['slug']: t['nome'] for e in tax['eixos'] for t in e['temas']}
-    arquivos = sorted(f for f in glob.glob(os.path.join(ACERVO, '0*', '**', '*.md'), recursive=True)
+    arquivos = sorted(f for f in glob.glob(os.path.join(ACERVO, '[0-9][0-9]-*', '**', '*.md'), recursive=True)
                       if not f.endswith('README.md') and '--PARTE-' not in os.path.basename(f))
     docs, todos = [], []          # todos: dispositivos de todos os documentos, em ordem (id global = posição)
     for path in arquivos:
