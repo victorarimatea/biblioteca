@@ -1,0 +1,12 @@
+{
+  "situacao_em": "2026-12-02T14:50:00Z",
+  "nota": "Situação das tarefas agendadas (list_triggers). Atualizar quando uma tarefa mudar ou a cada republicação feita em conversa.",
+  "tarefas": {
+    "trig_014JKGeFgFCk4JCvDQjHLbeL": {"ativa": true, "proxima": "2026-12-03T02:17:00Z", "ultima": {"em": "2026-12-02T02:18:15Z", "status": "concluida"}},
+    "trig_01MvsE1Dsu3zLaW5ZBzPJngq": {"ativa": true, "proxima": "2026-12-03T10:23:00Z", "ultima": {"em": "2026-12-02T10:23:36Z", "status": "concluida"}},
+    "trig_019mVyWu9QUE9rXQDUE4WCCw": {"ativa": true, "proxima": "2026-12-07T01:47:00Z", "ultima": {"em": "2026-11-30T01:47:22Z", "status": "concluida"}},
+    "trig_016kKXQsDh6Dq2AgLfcJ1huF": {"ativa": true, "proxima": "2027-01-02T00:37:00Z", "ultima": {"em": "2026-12-02T00:37:34Z", "status": "concluida"}},
+    "trig_01YYnwxcxScAjxM9RKfAwbBL": {"ativa": true, "proxima": "2026-12-07T08:43:00Z", "ultima": null},
+    "trig_01LLHugxF6gPMTYp7caGWLLC": {"ativa": true, "proxima": "2026-12-05T23:13:00Z", "ultima": null}
+  }
+}

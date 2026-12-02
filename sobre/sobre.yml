@@ -1,0 +1,82 @@
+# Conteúdo do menu lateral da Biblioteca (decisão D044 do painel).
+# O gerador (gerador/gerar_leve.py) junta este arquivo aos dados do acervo e grava em catalogo.json, chave "sobre".
+# Versões da página: acrescentar uma linha a cada versão publicada.
+
+proposta: >-
+  A Biblioteca SES-DF reúne num só lugar as normas e os documentos técnicos que orientam a saúde
+  pública do Distrito Federal: leis, decretos, portarias, resoluções, protocolos e notas técnicas,
+  federais e distritais. O objetivo é sustentar pesquisa, elaboração de documentos, respostas técnicas
+  e projetos de gestão em saúde. Cada documento é transcrito na íntegra a partir da fonte oficial,
+  conferido palavra a palavra, classificado por tema e acompanhado da situação de vigência e das
+  relações com outras normas.
+
+autor:
+  nome: Victor Leonardo Arimatea Queiroz
+  texto: >-
+    Victor Leonardo Arimatea Queiroz é médico, professor de medicina e Diretor Executivo do Centro
+    Integrado de Comando em Saúde (CICS) da SES-DF. Criou e dirigiu a Diretoria de Transformação
+    Digital da SETIS/SES-DF e foi, por cinco anos, Diretor do SAMU 192 DF. No SAMU, montou à mão um
+    índice das normas do serviço, em ordem de hierarquia e de data, com ementa, vigência e link. A
+    Biblioteca nasce dessa ideia, estendida a toda a saúde pública do DF.
+
+versoes:
+  - [ "2.5", "02/12/2026", "Menu lateral com filtros, sobre a ferramenta, metodologia, skill de transcrição e rotinas automáticas" ]
+  - [ "2.4", "02/12/2026", "Índice de temas e subtemas; temas sem subtemas divididos pelos outros temas dos documentos" ]
+  - [ "2.3", "02/12/2026", "Linha do tempo no catálogo" ]
+  - [ "2.2", "02/12/2026", "Caixas de filtro, campo de conversa em uma linha e lateral do leitor" ]
+  - [ "2.1", "02/12/2026", "Leitores convidados" ]
+  - [ "2.0", "02/12/2026", "Anotações por dispositivo, copiar com referência e baixar" ]
+  - [ "1.9", "02/12/2026", "Relações entre normas na página do tema e na ficha" ]
+  - [ "1.8", "02/12/2026", "Subtemas na página do tema" ]
+  - [ "1.7", "02/12/2026", "Filtros do catálogo e página do tema" ]
+  - [ "1.6", "01/12/2026", "Tela do computador aproveitada" ]
+  - [ "1.3", "01/12/2026", "Conversa com a Biblioteca: perguntas ao Claude com resposta fundamentada" ]
+  - [ "1.2", "01/12/2026", "Busca no texto integral" ]
+  - [ "1.1", "01/12/2026", "Página leve: texto lido do GitHub sob demanda" ]
+  - [ "1.0", "30/11/2026", "Catálogo e leitor com os 173 documentos do acervo" ]
+
+metodologia:
+  - [ "Seleção", "Entra primeiro a norma citada por documentos do acervo, a que preenche uma camada vazia de um tema e a pedida por um projeto ativo." ]
+  - [ "Fonte oficial", "O texto vem da primeira fonte que existir: Planalto ou DOU, Saúde Legis, SINJ-DF ou DODF, site do conselho ou da ANVISA. O PDF fica guardado para auditoria." ]
+  - [ "Transcrição", "A skill de transcrição converte o documento inteiro em Markdown, com ficha técnica, observações e controle de integridade." ]
+  - [ "Conferência", "O texto transcrito é comparado palavra a palavra com o original; toda diferença fica explicada nas observações." ]
+  - [ "Classificação", "Cada documento recebe temas da taxonomia, esfera, espécie, natureza, vigência e as relações com outras normas." ]
+  - [ "Publicação", "A entrega vai para o repositório depois das checagens automáticas, e esta página é republicada com os dados novos." ]
+  - [ "Revisão", "A vigência é conferida de novo na fonte compilada: a cada 3 meses nas consolidações e normas muito alteradas, a cada 6 meses nas demais." ]
+
+skill_passos:
+  - [ "Contexto", "Identifica o documento, a fila de trabalho e o tipo de fonte." ]
+  - [ "Extração", "Lê o texto do PDF ou da página oficial, com regras próprias para cada fonte: SINJ-DF, DODF, página da internet, Word e tabelas orçamentárias." ]
+  - [ "Limpeza", "Retira cabeçalhos, rodapés e marcas de impressão e refaz os parágrafos." ]
+  - [ "Estrutura jurídica", "Separa artigos, parágrafos, incisos e alíneas, cada um no seu lugar." ]
+  - [ "Montagem", "Monta o arquivo em cinco seções: dados do documento, ficha técnica, observações, texto integral e controle de integridade." ]
+  - [ "Verificação", "Confere o resultado com regras automáticas e palavra a palavra com o original." ]
+  - [ "Nome e publicação", "Dá ao arquivo o nome padronizado e o publica no acervo." ]
+  - [ "Aprendizado", "Registra o que foi aprendido na transcrição como proposta de melhoria da própria skill." ]
+  - [ "Revisão", "Refaz ou corrige transcrições antigas quando a skill ou a norma mudam." ]
+
+rotinas:
+  - id: trig_014JKGeFgFCk4JCvDQjHLbeL
+    nome: Lote noturno da Onda 6
+    quando: Segunda a sábado, 23h17
+    texto: Transcreve até 50 protocolos e notas técnicas da SES-DF já baixados, com cinco agentes em paralelo, confere cada um e publica no acervo. Depende do computador do responsável ligado, onde ficam os PDFs.
+  - id: trig_01MvsE1Dsu3zLaW5ZBzPJngq
+    nome: Relatório da manhã da Onda 6
+    quando: Domingo e terça a sábado, 7h23
+    texto: Confere por amostragem três documentos do lote da noite e envia ao responsável o resumo, com o que entrou e quanto falta.
+  - id: trig_019mVyWu9QUE9rXQDUE4WCCw
+    nome: Revisão semanal do acervo
+    quando: Domingo, 22h47
+    texto: Revisa de 5 a 10 documentos com a revisão mais antiga, confere a vigência na fonte oficial, refaz pela skill atual o que for preciso e publica um relatório.
+  - id: trig_016kKXQsDh6Dq2AgLfcJ1huF
+    nome: Busca temática mensal
+    quando: Dia 1 de cada mês, 21h37
+    texto: Procura atos novos para cada tema em fontes oficiais e de referência e põe os de prioridade alta na fila de transcrição.
+  - id: trig_01YYnwxcxScAjxM9RKfAwbBL
+    nome: Republicação da Biblioteca
+    quando: Segunda, 5h43
+    texto: Gera de novo os dados a partir do acervo e republica esta página quando o acervo ou o código mudaram.
+  - id: trig_01LLHugxF6gPMTYp7caGWLLC
+    nome: Cópia das anotações
+    quando: Sábado, 20h13
+    texto: Guarda no Google Drive uma cópia das anotações feitas pelo responsável nesta página.

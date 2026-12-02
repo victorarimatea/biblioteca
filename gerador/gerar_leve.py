@@ -9,6 +9,7 @@ dispositivos são lidos do GitHub sob demanda, pelo conector do leitor, em arqui
 Saída (gravada no ramo `dados` do repositório biblioteca, pasta `leve/`):
   catalogo.json      fichas dos documentos, fatias do índice e dos mapas, commit do acervo
   diretrizes.md      cópia de agente/DIRETRIZES.md (regras do agente da conversa, versão aprovada)
+  sobre/*.md         metodologia e skill de transcrição do menu lateral (pasta sobre/, decisão D044)
   mapas/m<N>.json    por documento: dispositivos [rótulo, arquivo, início, fim]
   indice/f<N>.json   termo -> lista de dispositivos (ids globais, codificados por diferença)
 
@@ -136,6 +137,100 @@ def dispositivos(texto, base, arq, estado):
             atual = [atual[0].split(' (cont.)')[0] + ' (cont.)', arq, pos, '']
     fecha(pos)
     return out  # [rótulo, arquivo, início, fim, texto]
+
+
+LOTES6 = {'1': 'Regulação e urgência', '2': 'Protocolos assistenciais vigentes', '3': 'Vigentes em atualização',
+          '4': 'Demais notas da SES-DF', '5': 'Revogados', '6': 'Referências da CPPAS'}
+
+
+def sem_md(t):
+    t = re.sub(r'`([^`]*)`', r'\1', t)
+    t = re.sub(r'\*\*([^*]*)\*\*', r'\1', t)
+    t = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', t)
+    return t.replace('*', '').strip()
+
+
+def sobre(cat):
+    """Menu lateral (D044): sobre a ferramenta, metodologia, skill de transcrição, rotinas e relatórios."""
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sobre')
+    if not os.path.exists(os.path.join(base, 'sobre.yml')):
+        return
+    y = yaml.safe_load(open(os.path.join(base, 'sobre.yml'), encoding='utf-8'))
+    os.makedirs(os.path.join(SAIDA, 'sobre'), exist_ok=True)
+    out = {'proposta': y['proposta'], 'autor': y['autor'], 'versoes': y['versoes'],
+           'metodologia': y['metodologia'], 'arquivos': {}}
+    for nome in ('metodologia.md', 'skill-transcricao.md'):
+        if os.path.exists(os.path.join(base, nome)):
+            txt = open(os.path.join(base, nome), encoding='utf-8').read()
+            open(os.path.join(SAIDA, 'sobre', nome), 'w', encoding='utf-8').write(txt)
+            out['arquivos'][nome.split('.')[0].split('-')[0]] = 'sobre/' + nome
+    # skill: versão, estrutura pelos títulos, princípios e histórico
+    sk = os.path.join(base, 'skill-transcricao.md')
+    if os.path.exists(sk):
+        linhas = open(sk, encoding='utf-8').read().split('\n')
+        v = next((re.search(r'(v[0-9.]+)\s*—\s*(\d{4}-\d{2}-\d{2})', l) for l in linhas if l.startswith('**Versão:**')), None)
+        est, hist, princ, cerca, sec, i = [], [], [], False, '', 0
+        while i < len(linhas):
+            l = linhas[i]
+            if l.startswith('```'):
+                cerca = not cerca
+            elif not cerca and re.match(r'^#{2,4} ', l):
+                nivel = len(l.split(' ')[0]); tit = sem_md(l[nivel + 1:]); sec = tit if nivel == 2 else sec
+                if sec in ('Instruções de Execução', 'Protocolo de Exceção — Arquivo Original Inutilizável (§3.1)') and nivel >= 3 or nivel == 2 and tit.startswith('Protocolo de Exceção'):
+                    res, j, c2 = '', i + 1, False
+                    while j < len(linhas) and not re.match(r'^#{1,4} ', linhas[j]):
+                        t = linhas[j].strip()
+                        if t.startswith('```'):
+                            c2 = not c2
+                        elif not c2 and t and not t.startswith(('|', '-', '>', '<', '---')) and not re.match(r'^\d+\.', t):
+                            res = sem_md(t); break
+                        j += 1
+                    if len(res) > 220:
+                        res = res[:217].rsplit(' ', 1)[0] + '…'
+                    est.append([nivel, tit, res])
+            elif not cerca and sec == 'Histórico de Versões' and re.match(r'^\| v\d', l):
+                c = [x.strip() for x in l.strip('|').split('|')]
+                hist.append([c[0], '/'.join(c[1].split('-')[::-1]), sem_md(c[2])])
+            elif not cerca and sec == 'Princípios Fundamentais' and l.startswith('| **'):
+                c = [x.strip() for x in l.strip('|').split('|')]
+                princ.append([sem_md(c[0]), sem_md(c[1])])
+            i += 1
+        hist.sort(key=lambda h: [int(x) for x in h[0][1:].split('.')], reverse=True)
+        out['skill'] = {'versao': v.group(1) if v else '', 'data': '/'.join(v.group(2).split('-')[::-1]) if v else '',
+                        'passos': y.get('skill_passos', []), 'estrutura': est, 'historico': hist, 'principios': princ}
+    # rotinas: descrição do sobre.yml e situação da última leitura das tarefas agendadas
+    rj = os.path.join(base, 'rotinas.json')
+    sit = json.load(open(rj, encoding='utf-8')) if os.path.exists(rj) else {'tarefas': {}}
+    out['rotinas'] = [dict(r, **sit['tarefas'].get(r['id'], {})) for r in y.get('rotinas', [])]
+    out['rotinas_em'] = sit.get('situacao_em')
+    # Onda 6: obras baixadas (sem anexos) por lote, transcritas e pendentes
+    mf = os.path.join(ACERVO, 'revisoes', 'ONDA-6-MANIFESTO.tsv')
+    if os.path.exists(mf):
+        import csv
+        lotes = {}
+        for r in csv.DictReader(open(mf, encoding='utf-8'), delimiter='\t'):
+            if r.get('anexo_de') or r.get('situacao') != 'baixado':
+                continue
+            t = r.get('transcricao') or ''
+            k = lotes.setdefault(r.get('lote') or '?', [0, 0, 0])
+            k[0] += 1
+            if t.startswith('ja-no-acervo'):
+                k[2] += 1
+            elif t and t != 'pendente':
+                k[1] += 1
+        out['onda6'] = [[l, LOTES6.get(l, 'Lote ' + l), *lotes[l]] for l in sorted(lotes)]
+    # relatórios de revisão, de busca temática e o inventário da Onda 6
+    rel = []
+    for f in sorted(glob.glob(os.path.join(ACERVO, 'revisoes', '*.md')), reverse=True):
+        nome = os.path.basename(f)
+        if not re.match(r'^(REVISAO-\d|BUSCA-TEMATICA-|INVENTARIO-)', nome):
+            continue
+        tit = next((sem_md(l[2:]) for l in open(f, encoding='utf-8') if l.startswith('# ')), nome)
+        m = re.search(r'(\d{4})-(\d{2})-(\d{2})', nome)
+        rel.append(['revisoes/' + nome, tit, f'{m.group(3)}/{m.group(2)}/{m.group(1)}' if m else ''])
+    rel.sort(key=lambda r: r[2].split('/')[::-1] if r[2] else ['0'], reverse=True)
+    out['relatorios'] = rel
+    cat['sobre'] = out
 
 
 def main():
@@ -274,6 +369,7 @@ def main():
         v = re.search(r'\*\*Versão:\*\*\s*([0-9.]+)', txt)
         cat['diretrizes'] = {'arquivo': 'diretrizes.md', 'versao': v.group(1) if v else '',
                              'sha256': hashlib.sha256(txt.encode()).hexdigest()}
+    sobre(cat)
     json.dump(cat, open(os.path.join(SAIDA, 'catalogo.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     maior = max(os.path.getsize(os.path.join(dp, x)) for dp, _, fs in os.walk(SAIDA) for x in fs)
     tot = sum(os.path.getsize(os.path.join(dp, x)) for dp, _, fs in os.walk(SAIDA) for x in fs)
