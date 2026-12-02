@@ -161,8 +161,10 @@ h1 svg{width:26px;height:26px;color:var(--accent);flex:none}
 .indice .ix-seta[aria-expanded="true"]{color:var(--accent)}.indice .ix-seta[aria-expanded="true"] svg{transform:rotate(180deg)}
 .indice .ix-subs{overflow:hidden;margin:0 var(--h) 4px 18px;border-left:2px solid var(--line)}
 .indice .ix-subs button{padding-left:14px}
+.indice .ix-subs .todo .nm{font-weight:600}
+.indice .ix-ln>button[aria-expanded="true"]{color:var(--accent);font-weight:600}
 .indice .ix-subs.cruz .gr{margin:6px 14px 2px}
-.indice button[role=option] .nm{white-space:normal;line-height:1.3;padding:8px 0}.indice .ix-subs .outros .nm{color:var(--muted)}
+.indice button .nm{white-space:normal;line-height:1.3;padding:8px 0}.indice .ix-subs .outros .nm{color:var(--muted)}
 .cabtema small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .cabtema b{display:block;font-size:19px;line-height:1.3}
 .cabtema>div>span{font:13px var(--font-mono);color:var(--muted)}
@@ -429,7 +431,7 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 <div id="cabTema" hidden></div>
 <section id="busca" hidden></section>
 <main id="catalogo"></main>
-<footer id="rodape">Versão 2.5 (menu lateral) · 02/12/2026</footer>
+<footer id="rodape">Versão 2.6 (filtros aninhados no menu) · 02/12/2026</footer>
 </div>
 
 <aside class="lateral" id="lateral"><div class="wrap"><p class="sobre">Encontrado no acervo</p><div id="latConteudo"><p class="dica">Enquanto o Claude analisa a pergunta, aparecem aqui os documentos e dispositivos que contêm as palavras dela. Toque num número da resposta para ver o trecho da norma destacado no documento.</p></div></div></aside>
@@ -678,8 +680,8 @@ function aplicaFiltros(){temaUnico();guarda.set('bib-subtema',subSel||'');guarda
   if(modoCampo==='busca'&&!$('#busca').hidden&&F.value.trim())buscaTexto(F.value.trim());
   if(janela&&janela.filtros)janela.filtros();menuFiltros()}
 function abreTema(slug){for(const[f]of FACETAS)filtro[f].clear();subSel=null;filtro.tema.add(slug);aplicaFiltros();scrollTo({top:0,behavior:reduz?'auto':'smooth'})}
-function facetas(box,fs,abertos,comPe){
-  function lista(f){const l=E('div','opcoes');for(const[g,it]of opcoesDe(f)){if(g)l.append(E('p','gr',g));
+function facetas(box,fs,abertos,comPe,listaTema){
+  function lista(f){if(f==='tema'&&listaTema)return listaTema();const l=E('div','opcoes');for(const[g,it]of opcoesDe(f)){if(g)l.append(E('p','gr',g));
       for(const[v,nome,q]of it){const b=E('button','opc');b.type='button';b.setAttribute('role','checkbox');b.setAttribute('aria-checked',String(filtro[f].has(v)));
         b.append(E('span','cx'),E('span','nm',nome),E('span','qt',String(q)));b.onclick=()=>{filtro[f].has(v)?filtro[f].delete(v):filtro[f].add(v);if(f==='tema')subSel=null;aplicaFiltros()};l.append(b)}}
     return l}
@@ -740,8 +742,7 @@ function montaMenu(){const A=$('#mlat');if(!A)return;A.textContent='';const S=CA
   }
   menuFiltros();mlAnot()}
 function menuFiltros(){const c=$('#mlFiltros');if(!c||!DOCS.length)return;c.textContent='';
-  c.append(E('h4',null,'Tema'));const ix=E('div','lista-f ml-ix');indiceTemas(ix);c.append(ix);
-  const box=E('div','facetas');c.append(box);mlFiltros=facetas(box,PRIOR.filter(f=>f!=='tema'),mlFacAbertas,true)}
+  const box=E('div','facetas');c.append(box);mlFiltros=facetas(box,PRIOR,mlFacAbertas,true,()=>{const ix=E('div','lista-f ml-ix');indiceTemas(ix);return ix})}
 function mlAnot(){const c=$('#mlAnot');if(!c)return;c.textContent='';if(dono===false||!DB||!ANOT.size)return;const b=E('button','pil',`Minhas anotações (${ANOT.size})`);b.type='button';b.onclick=abreListaAnot;c.append(b)}
 let mlFundo=null;
 function abreMenuLat(){const a=$('#mlat');if(!a||a.classList.contains('aberto'))return;const f=E('div','fundo-ml');f.onclick=()=>fechaMenuLat();document.body.append(f);mlFundo=f;a.classList.add('aberto');
@@ -802,9 +803,10 @@ function indiceTemas(m){const atual=temaUnico();m.classList.add('indice');
   for(const[t,nome,q,ss]of temasAZ()){const ln=E('div','ix-ln');const on=atual===t;ln.append(opc(nome,q,on&&!subSel,()=>escolheTema(t,null)));m.append(ln);
     const subs=subsAZ(t);if(!subs.length){ln.append(E('span'));continue}
     const cruz=!ss.length;const sb=E('button','ix-seta');sb.type='button';sb.setAttribute('aria-label',(cruz?'Outros temas em ':'Subtemas de ')+nome);sb.innerHTML=CHEV;ln.append(sb);
-    const l=E('div','ix-subs'+(cruz?' cruz':''));if(cruz)l.append(E('p','gr','Também em'));for(const[s,sn,sq]of subs)l.append(opc(sn,sq,on&&subSel===s,()=>escolheTema(t,s),s==='_outros'||s==='x:_resto'?'outros':null));m.append(l);
+    const l=E('div','ix-subs'+(cruz?' cruz':''));l.append(opc('Todo o tema',q,on&&!subSel,()=>escolheTema(t,null),'todo'));if(cruz)l.append(E('p','gr','Também em'));for(const[s,sn,sq]of subs)l.append(opc(sn,sq,on&&subSel===s,()=>escolheTema(t,s),s==='_outros'||s==='x:_resto'?'outros':null));m.append(l);
     const ab=on;l.hidden=!ab;sb.setAttribute('aria-expanded',String(ab));
-    sb.onclick=e=>{e.stopPropagation();const abre=l.hidden||sb.getAttribute('aria-expanded')!=='true';sb.setAttribute('aria-expanded',String(abre));
+    const nb=ln.firstChild;nb.setAttribute('aria-expanded',String(ab));nb.removeAttribute('role');nb.onclick=e=>sb.onclick(e);
+    sb.onclick=e=>{e.stopPropagation();nb.setAttribute('aria-expanded',String(l.hidden||sb.getAttribute('aria-expanded')!=='true'));const abre=l.hidden||sb.getAttribute('aria-expanded')!=='true';sb.setAttribute('aria-expanded',String(abre));
       if(reduz){l.hidden=!abre;return}const h0=l.hidden?0:l.offsetHeight;l.hidden=false;const h1=abre?l.scrollHeight:0;
       l.animate([{height:h0+'px',opacity:abre?0:1},{height:h1+'px',opacity:abre?1:0}],{duration:Math.min(.40,.24+l.scrollHeight/3000)*1000,easing:EASE}).onfinish=()=>{if(sb.getAttribute('aria-expanded')!=='true')l.hidden=true}}}}
 function abreIndiceDoTopo(){const cx=document.querySelector('#sels .caixa');if(!cx)return;if(cx.getBoundingClientRect().top<0)scrollTo({top:0});setTimeout(()=>abreLista(cx,'tema'),30)}
