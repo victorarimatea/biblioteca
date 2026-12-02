@@ -26,6 +26,7 @@ GRUPOS = {
     '07-instrumentos-planejamento': 'Instrumentos de planejamento',
     '08-documentos-tecnicos': 'Documentos técnicos',
     '09-artigos': 'Artigos',
+    '10-protocolos-e-notas-tecnicas': 'Protocolos, manuais e notas técnicas da SES-DF',
 }
 SEM_VIGENCIA = ('05-', '09-')
 GESTAO = ('07-', '08-')
@@ -83,7 +84,7 @@ try:
     from reintegrar import reintegrar
 except ImportError:
     reintegrar = None
-arquivos = sorted(f for f in glob.glob(os.path.join(ACERVO, '0*', '**', '*.md'), recursive=True)
+arquivos = sorted(f for f in glob.glob(os.path.join(ACERVO, '[0-9][0-9]-*', '**', '*.md'), recursive=True)
                   if not f.endswith('README.md') and '--PARTE-' not in os.path.basename(f))
 for path in arquivos:
     rel = os.path.relpath(path, ACERVO)
