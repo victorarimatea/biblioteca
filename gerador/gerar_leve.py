@@ -159,6 +159,9 @@ def sobre(cat):
     os.makedirs(os.path.join(SAIDA, 'sobre'), exist_ok=True)
     out = {'proposta': y['proposta'], 'autor': y['autor'], 'versoes': y['versoes'],
            'metodologia': y['metodologia'], 'arquivos': {}}
+    for k in ('caminho', 'fontes', 'camadas', 'revisao', 'autonomia', 'skill_secoes'):
+        if k in y:
+            out[k] = y[k]
     for nome in ('metodologia.md', 'skill-transcricao.md'):
         if os.path.exists(os.path.join(base, nome)):
             txt = open(os.path.join(base, nome), encoding='utf-8').read()

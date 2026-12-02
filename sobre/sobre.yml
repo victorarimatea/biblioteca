@@ -20,6 +20,7 @@ autor:
     Biblioteca nasce dessa ideia, estendida a toda a saúde pública do DF.
 
 versoes:
+  - [ "2.7", "02/12/2026", "Página Conheça a Biblioteca: sobre a ferramenta, metodologia, skill de transcrição e rotinas automáticas, com gráficos" ]
   - [ "2.6", "02/12/2026", "Filtros aninhados no menu: tipo de filtro, depois temas, depois subtemas" ]
   - [ "2.5", "02/12/2026", "Menu lateral com filtros, sobre a ferramenta, metodologia, skill de transcrição e rotinas automáticas" ]
   - [ "2.4", "02/12/2026", "Índice de temas e subtemas; temas sem subtemas divididos pelos outros temas dos documentos" ]
@@ -59,25 +60,81 @@ skill_passos:
 rotinas:
   - id: trig_014JKGeFgFCk4JCvDQjHLbeL
     nome: Lote noturno da Onda 6
+    dias: [1,2,3,4,5,6]
+    hora: "23:17"
     quando: Segunda a sábado, 23h17
     texto: Transcreve até 50 protocolos e notas técnicas da SES-DF já baixados, com cinco agentes em paralelo, confere cada um e publica no acervo. Depende do computador do responsável ligado, onde ficam os PDFs.
   - id: trig_01MvsE1Dsu3zLaW5ZBzPJngq
     nome: Relatório da manhã da Onda 6
+    dias: [0,2,3,4,5,6]
+    hora: "07:23"
     quando: Domingo e terça a sábado, 7h23
     texto: Confere por amostragem três documentos do lote da noite e envia ao responsável o resumo, com o que entrou e quanto falta.
   - id: trig_019mVyWu9QUE9rXQDUE4WCCw
     nome: Revisão semanal do acervo
+    dias: [0]
+    hora: "22:47"
     quando: Domingo, 22h47
     texto: Revisa de 5 a 10 documentos com a revisão mais antiga, confere a vigência na fonte oficial, refaz pela skill atual o que for preciso e publica um relatório.
   - id: trig_016kKXQsDh6Dq2AgLfcJ1huF
     nome: Busca temática mensal
+    dias: []
+    hora: "21:37"
+    mensal: 1
     quando: Dia 1 de cada mês, 21h37
     texto: Procura atos novos para cada tema em fontes oficiais e de referência e põe os de prioridade alta na fila de transcrição.
   - id: trig_01YYnwxcxScAjxM9RKfAwbBL
     nome: Republicação da Biblioteca
+    dias: [1]
+    hora: "05:43"
     quando: Segunda, 5h43
     texto: Gera de novo os dados a partir do acervo e republica esta página quando o acervo ou o código mudaram.
   - id: trig_01LLHugxF6gPMTYp7caGWLLC
     nome: Cópia das anotações
+    dias: [6]
+    hora: "20:13"
     quando: Sábado, 20h13
     texto: Guarda no Google Drive uma cópia das anotações feitas pelo responsável nesta página.
+
+caminho: [ "Identificada", "Fonte localizada", "Baixada", "Transcrita", "Classificada", "Vigência conferida" ]
+
+fontes:
+  - [ "Federais", "Planalto ou Diário Oficial da União" ]
+  - [ "Ministério da Saúde", "Saúde Legis" ]
+  - [ "Distrito Federal", "SINJ-DF ou Diário Oficial do DF" ]
+  - [ "Conselhos e ANVISA", "Site do próprio conselho ou da ANVISA" ]
+
+camadas:
+  - [ "Base legal", "Constituição, leis federais e Lei Orgânica do DF" ]
+  - [ "Regulamentação nacional do SUS", "Decretos, portarias do Ministério da Saúde, resoluções da CIT e do CNS" ]
+  - [ "Normas do DF", "Leis distritais, decretos e portarias da SES-DF" ]
+  - [ "Regulação profissional e sanitária", "CFM, COFEN, ANVISA e demais conselhos" ]
+  - [ "Referências de apoio", "Instrumentos de planejamento, documentos técnicos, artigos e marcos internacionais" ]
+
+revisao:
+  - [ "3 meses", "Consolidações e normas alteradas com frequência" ]
+  - [ "6 meses", "Demais normas" ]
+  - [ "Sem data", "Atos revogados e documentos não normativos" ]
+
+autonomia:
+  sozinho:
+    - Transcrição nova ou refeita, com conferência palavra a palavra sem diferença inexplicada
+    - Revisão de vigência e atualização de texto compilado
+    - Correção de metadados, índices e controles do acervo
+    - Classificação de documentos nos temas que já existem
+    - Inclusão dos candidatos de prioridade alta da busca temática mensal
+    - Guarda das imagens dos documentos
+  responsavel:
+    - Tema novo, divisão, fusão, troca de nome ou exclusão de tema
+    - Mudança nas regras da skill de transcrição
+    - Exclusão de documento do acervo
+    - Gasto, senha, credencial ou acesso a sistema interno
+    - Decisões de rumo da ferramenta e mudança da política de autonomia
+  regra: Decisão sem resposta em 7 dias segue a recomendação registrada, exceto as reservadas ao responsável. Tudo fica no histórico do Git e pode ser desfeito.
+
+skill_secoes:
+  - [ "Dados do documento", "Tipo, número, data, órgão, fonte, temas, vigência e relações, em campos que a ferramenta lê" ]
+  - [ "Ficha técnica", "Tabela com os doze dados de identificação do documento" ]
+  - [ "Observações da conversão", "Método de extração, fonte, conferência palavra a palavra e tudo o que foi feito no texto" ]
+  - [ "Conteúdo integral", "O texto inteiro do documento, com artigos, parágrafos, incisos, tabelas e figuras" ]
+  - [ "Controle de integridade", "Resultado da conversão e situação final" ]
