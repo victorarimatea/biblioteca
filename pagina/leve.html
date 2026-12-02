@@ -134,6 +134,25 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
   body.lado .conversa .wrap,body.lado .leitor .wrap,body.lado .lateral .wrap{max-width:none;padding-left:28px;padding-right:28px}
   .wrap{max-width:860px}
 }
+/* computador largo (B045): página inteira, grupos à esquerda e documentos em colunas */
+@media(min-width:1100px){
+  #inicio{max-width:1320px;padding:28px 36px 56px}
+  #inicio .entrada{max-width:none}
+  .estante{display:grid;grid-template-columns:310px minmax(0,1fr);gap:24px;align-items:start}
+  .grupos{position:sticky;top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px;max-height:calc(100vh - 32px);overflow-y:auto}
+  .grupos button{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--h);border:0;background:none;border-radius:10px;padding:6px 12px;cursor:pointer;text-align:left;line-height:1.3;font-weight:500}
+  .grupos button:hover{background:var(--field-hover)}
+  .grupos button .num{font:500 12px var(--font-mono);color:var(--accent);flex:none}
+  .grupos button .qt{margin-left:auto;font:400 12px var(--font-mono);color:var(--muted);flex:none}
+  .grupos button[aria-current="true"]{background:var(--accent-soft);font-weight:600}
+  .prateleira{display:flex;flex-direction:column;gap:14px}
+  .prateleira .secao{margin:0}
+  .prateleira .secao>h2{display:flex;align-items:center;gap:12px;margin:0;height:var(--h);padding:0 var(--inset);font-size:16px;font-weight:600;border-bottom:2px solid var(--accent)}
+  .prateleira .secao>h2 .num{font:500 13px var(--font-mono);color:var(--accent)}
+  .prateleira .secao>h2 .qt{margin-left:auto;font:400 13px var(--font-mono);color:var(--muted)}
+  .prateleira .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:4px 8px;padding:10px;align-items:start}
+  #busca{max-width:none}
+}
 :root{--split:44%}
 .entrada{display:grid;grid-template-columns:minmax(0,1fr) var(--h);gap:8px;align-items:start}
 .area-ini{height:auto;min-height:76px;max-height:30vh;border-radius:var(--r-in);padding:12px var(--inset);resize:none;line-height:1.45;display:block;overflow-y:auto;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);background:var(--surface);box-shadow:0 4px 16px color-mix(in srgb,var(--accent) 12%,transparent)}
@@ -190,7 +209,7 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="inicio">
 <header>
   <div>
     <p class="sobre">Biblioteca SES-DF · Acervo</p>
@@ -207,7 +226,7 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 <div id="aviso"></div>
 <section id="busca" hidden></section>
 <main id="catalogo"></main>
-<footer id="rodape">Versão 1.3 (etapa E2d, conversa com a Biblioteca) · 01/12/2026</footer>
+<footer id="rodape">Versão 1.6 (tela do computador aproveitada) · 01/12/2026</footer>
 </div>
 
 <aside class="lateral" id="lateral"><div class="wrap"><p class="sobre">Encontrado no acervo</p><div id="latConteudo"><p class="dica">Enquanto o Claude analisa a pergunta, aparecem aqui os documentos e dispositivos que contêm as palavras dela. Toque num número da resposta para ver o trecho da norma destacado no documento.</p></div></div></aside>
@@ -255,7 +274,7 @@ const DIA=7*864e5;
 let CAT=null,G={},DOCS=[],BY={},ACERVO=null,DADOS=null,mcp=null;
 
 /* ---------- animação ---------- */
-function anima(el,quadros,dur,fim){if(reduz){quadros=[{opacity:quadros[0].opacity??0},{opacity:quadros[1].opacity??1}];dur=150}const a=el.animate(quadros,{duration:dur*1000,easing:EASE});if(fim)a.onfinish=fim;return a}
+function anima(el,quadros,dur,fim){if(reduz){quadros=[{opacity:quadros[0].opacity??0},{opacity:quadros[1].opacity??1}];dur=.15}const a=el.animate(quadros,{duration:dur*1000,easing:EASE});if(fim)a.onfinish=fim;return a}
 
 /* ---------- menus ---------- */
 let menuAberto=null;
@@ -339,12 +358,37 @@ function alterna(sec,abrir){
   const h1=abrir?corpo.scrollHeight:0;const dur=Math.min(.48,.26+corpo.scrollHeight/6000);
   corpo.animate([{height:h0+'px'},{height:h1+'px'}],{duration:dur*1000,easing:EASE}).onfinish=()=>{corpo.hidden=!abrir};
 }
+const ROT={'03-portarias-ministeriais':'Ministério da Saúde e CIT','06-resolucoes-conselhos-profissionais':'Outros conselhos','07-instrumentos-planejamento':'Planejamento','10-protocolos-e-notas-tecnicas':'Protocolos e notas técnicas'};
+const rotulo=(g,nome)=>ROT[g]||nome;
+const mesa=()=>innerWidth>=1100;
+let grupoSel=guarda.get('bib-grupo',''),ultLista=null,ultTudo=false,eraMesa=null;
+function montaEstante(lista,abrirTudo){
+  const C=$('#catalogo');C.textContent='';const est=E('div','estante'),nav=E('nav','grupos'),pr=E('div','prateleira');nav.setAttribute('aria-label','Grupos do acervo');
+  const gs=[];let i=0;for(const[g,nome]of Object.entries(G)){i++;const ds=lista.filter(d=>d.grupo===g);if(ds.length)gs.push({g,nome,ds,n:i})}
+  if(!gs.length){C.append(E('p','vazio','Nenhum documento com esse nome ou número. Toque na lupa e em Buscar para procurar no texto integral.'));return}
+  if(!gs.some(x=>x.g===grupoSel))grupoSel=gs[0].g;
+  const secoes=new Map();
+  for(const x of gs){const sec=E('section','secao');const h=E('h2');h.append(E('span','num',String(x.n).padStart(2,'0')),E('span',null,x.nome),E('span','qt',String(x.ds.length)));
+    const l=E('div','lista');for(const d of x.ds)l.append(cartao(d));sec.append(h,l);secoes.set(x.g,sec);
+    const b=E('button');b.append(E('span','num',String(x.n).padStart(2,'0')),E('span',null,rotulo(x.g,x.nome)),E('span','qt',String(x.ds.length)));b.dataset.g=x.g;b.title=x.nome;
+    b.onclick=()=>{if(abrirTudo){secoes.get(x.g).scrollIntoView({behavior:reduz?'auto':'smooth',block:'start'});return}
+      if(grupoSel===x.g)return;grupoSel=x.g;guarda.set('bib-grupo',x.g);mostra()};nav.append(b)}
+  function mostra(){
+    for(const b of nav.children)b.setAttribute('aria-current',String(abrirTudo||b.dataset.g===grupoSel));
+    pr.textContent='';
+    if(abrirTudo){for(const x of gs)pr.append(secoes.get(x.g))}else pr.append(secoes.get(grupoSel));
+    if(!reduz)anima(pr,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],.30);
+  }
+  est.append(nav,pr);C.append(est);mostra();
+}
+addEventListener('resize',()=>{if(ultLista&&mesa()!==eraMesa)montaCatalogo(ultLista,ultTudo)});
 function montaCatalogo(lista,abrirTudo){
+  ultLista=lista;ultTudo=abrirTudo;eraMesa=mesa();if(eraMesa)return montaEstante(lista,abrirTudo);
   const C=$('#catalogo');C.textContent='';let i=0;
   for(const[g,nome]of Object.entries(G)){
     const ds=lista.filter(d=>d.grupo===g);if(!ds.length)continue;i++;
     const sec=E('section','secao'),bt=E('button');bt.setAttribute('aria-expanded','false');
-    bt.append(E('span','num',String(i).padStart(2,'0')),E('span',null,nome),E('span','qt',String(ds.length)));
+    bt.append(E('span','num',String(i).padStart(2,'0')),E('span',null,rotulo(g,nome)),E('span','qt',String(ds.length)));bt.title=nome;
     bt.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>');
     const corpo=E('div','corpo'),l=E('div','lista');corpo.append(l);for(const d of ds)l.append(cartao(d));
     corpo.hidden=!abrirTudo;if(abrirTudo){sec.classList.add('aberta');bt.setAttribute('aria-expanded','true')}
