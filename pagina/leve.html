@@ -60,6 +60,33 @@ h1 svg{width:26px;height:26px;color:var(--accent);flex:none}
 .sel::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .sel.vigente{color:var(--ok)}.sel.revogada{color:var(--danger)}.sel.parcialmente-revogada,.sel.nao-verificada{color:var(--warn)}.sel.sem-vigencia-normativa,.sel.exaurida{color:var(--muted)}
 .vazio{color:var(--muted);padding:16px var(--inset)}
+/* E3: filtros e página do tema */
+.barra{display:flex;align-items:center;gap:10px;margin:10px 0 14px}
+.barra .status{flex:1;margin:0 0 0 var(--inset)}
+.pil{height:var(--h);border-radius:999px;border:1px solid var(--line);background:var(--surface);padding:0 18px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;flex:none;white-space:nowrap}
+.pil svg{width:18px;height:18px;flex:none}
+.pil.ativo{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pil .n{font:500 13px var(--font-mono)}
+.pil:disabled{opacity:.45;cursor:default}
+.facetas h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px var(--inset);font-weight:500}
+.facetas h3:first-child{margin-top:4px}
+.facetas h4{font-size:14px;margin:12px 0 6px var(--inset);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:var(--h);max-width:100%;border-radius:999px;border:1px solid transparent;background:var(--field);padding:0 16px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;white-space:nowrap}
+.chip>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.chip:hover{background:var(--field-hover)}
+.chip .qt{font:400 12px var(--font-mono);color:var(--muted);flex:none}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}.chip[aria-pressed="true"] .qt{color:inherit;opacity:.85}
+.pe{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;background:var(--surface);padding:12px 0 2px;margin-top:16px;border-top:1px solid var(--line)}
+.pe span{flex:1;font:13px var(--font-mono);color:var(--muted);padding-left:var(--inset)}
+.cabtema{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 12px var(--inset);margin-bottom:12px}
+.cabtema>div{flex:1}
+.cabtema small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cabtema b{display:block;font-size:19px;line-height:1.3}
+.cabtema span{font:13px var(--font-mono);color:var(--muted)}
+.doc .sit{display:block;font-size:13px;color:var(--muted);margin-top:5px;line-height:1.4}
+.temas-ficha{display:flex;flex-wrap:wrap;gap:6px}
+.temas-ficha button{height:36px;border-radius:999px;border:0;background:var(--accent-soft);color:var(--accent);padding:0 14px;cursor:pointer;font-size:14px;font-weight:500}
 footer{margin-top:28px;font:12px var(--font-mono);color:var(--muted);text-align:center}
 /* leitor */
 .leitor{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;overscroll-behavior:contain}
@@ -222,11 +249,13 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
   <textarea class="campo area-ini" id="filtro" rows="2" enterkeyhint="send" autocomplete="off" aria-label="Conversar com a Biblioteca"></textarea>
   <button type="button" class="redondo lupa" id="lupa" aria-pressed="false" aria-label="Buscar no acervo por nome, número ou palavras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
 </form>
-<div class="status" id="status">Carregando o catálogo…</div>
+<div class="barra"><div class="status" id="status">Carregando o catálogo…</div>
+  <button type="button" class="pil" id="btnFiltro" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></svg><span>Filtrar</span><span class="n" hidden></span></button></div>
 <div id="aviso"></div>
+<div id="cabTema" hidden></div>
 <section id="busca" hidden></section>
 <main id="catalogo"></main>
-<footer id="rodape">Versão 1.6 (tela do computador aproveitada) · 01/12/2026</footer>
+<footer id="rodape">Versão 1.7 (filtros e página do tema) · 02/12/2026</footer>
 </div>
 
 <aside class="lateral" id="lateral"><div class="wrap"><p class="sobre">Encontrado no acervo</p><div id="latConteudo"><p class="dica">Enquanto o Claude analisa a pergunta, aparecem aqui os documentos e dispositivos que contêm as palavras dela. Toque num número da resposta para ver o trecho da norma destacado no documento.</p></div></div></aside>
@@ -348,9 +377,12 @@ function explica(e){return MSG[e&&e.code]||'Não foi possível ler o documento a
 
 /* ---------- catálogo ---------- */
 const t0=performance.now();
-function cartao(d){const b=E('button','doc');b.append(E('b',null,d.curto));if(d.ementa)b.append(E('span','em',d.ementa));
-  const m=E('span','meta');m.append(E('span',null,[d.tipo,d.ano].filter(Boolean).join(' · ')));m.append(E('span','sel '+d.vig,SITU[d.vig]||d.vig));
-  if(d.partes)m.append(E('span',null,`${d.partes.length} partes`));b.append(m);b.onclick=()=>abreDoc(d.id);return b}
+function cartao(d,modo){const b=E('button','doc');b.append(E('b',null,d.curto));if(d.ementa)b.append(E('span','em',d.ementa));
+  const m=E('span','meta');m.append(E('span',null,[modo==='tema'&&NOMES.esfera[d.esfera],d.tipo,d.ano].filter(Boolean).join(' · ')));m.append(E('span','sel '+d.vig,SITU[d.vig]||d.vig));
+  if(d.publicado===false&&d.natureza==='normativa')m.append(E('span',null,'Não publicado'));
+  if(d.partes)m.append(E('span',null,`${d.partes.length} partes`));b.append(m);
+  if(modo==='tema'&&d.status&&!['vigente','sem-vigencia-normativa'].includes(d.vig))b.append(E('span','sit',d.status));
+  b.onclick=()=>abreDoc(d.id);return b}
 function alterna(sec,abrir){
   const corpo=sec.querySelector('.corpo'),aberta=sec.classList.contains('aberta');if(abrir===aberta)return;
   const h0=corpo.offsetHeight;sec.classList.toggle('aberta',abrir);corpo.hidden=false;
@@ -361,16 +393,25 @@ function alterna(sec,abrir){
 const ROT={'03-portarias-ministeriais':'Ministério da Saúde e CIT','06-resolucoes-conselhos-profissionais':'Outros conselhos','07-instrumentos-planejamento':'Planejamento','10-protocolos-e-notas-tecnicas':'Protocolos e notas técnicas'};
 const rotulo=(g,nome)=>ROT[g]||nome;
 const mesa=()=>innerWidth>=1100;
+const HIER=[['h1','Constituição e leis','Constituição e leis'],['h2','Decretos','Decretos'],['h3','Portarias, resoluções e deliberações','Portarias e resoluções'],['h4','Instruções normativas e ordens de serviço','Instruções e ordens'],['h5','Protocolos, manuais e notas técnicas','Protocolos e notas'],['h6','Planos, relatórios e gestão','Planos e relatórios'],['h7','Referências externas e artigos','Referências e artigos'],['h8','Sem classificação','Sem classificação']];
+function nivel(d){const e=d.especie,n=d.natureza;
+  if(n==='normativa'){if(['constituicao','lei-organica','lei-complementar','lei'].includes(e))return'h1';if(e==='decreto')return'h2';if(['portaria','resolucao','deliberacao'].includes(e))return'h3';return'h4'}
+  return{assistencial:'h5',gestao:'h6','referencia-externa':'h7',artigo:'h7'}[n]||'h8'}
+const quando=d=>/^\d{4}-\d{2}-\d{2}/.test(d.publicacao)?d.publicacao.slice(0,10):(d.ano||'9999');
+function agrupa(lista){
+  if(temaUnico()){const out=[];let n=0;for(const[g,nome,curto]of HIER){const ds=lista.filter(d=>nivel(d)===g).sort((a,b)=>quando(a)<quando(b)?-1:quando(a)>quando(b)?1:0);if(ds.length)out.push({g,nome,curto,ds,n:++n})}return{gs:out,modo:'tema'}}
+  const out=[];let n=0;for(const[g,nome]of Object.entries(G)){n++;const ds=lista.filter(d=>d.grupo===g);if(ds.length)out.push({g,nome,curto:rotulo(g,nome),ds,n})}return{gs:out,modo:''}}
 let grupoSel=guarda.get('bib-grupo',''),ultLista=null,ultTudo=false,eraMesa=null;
+const VAZIO='Nenhum documento com esse nome ou número nos filtros escolhidos. Toque na lupa e em Buscar para procurar no texto integral.';
 function montaEstante(lista,abrirTudo){
   const C=$('#catalogo');C.textContent='';const est=E('div','estante'),nav=E('nav','grupos'),pr=E('div','prateleira');nav.setAttribute('aria-label','Grupos do acervo');
-  const gs=[];let i=0;for(const[g,nome]of Object.entries(G)){i++;const ds=lista.filter(d=>d.grupo===g);if(ds.length)gs.push({g,nome,ds,n:i})}
-  if(!gs.length){C.append(E('p','vazio','Nenhum documento com esse nome ou número. Toque na lupa e em Buscar para procurar no texto integral.'));return}
+  const{gs,modo}=agrupa(lista);if(modo)abrirTudo=true;
+  if(!gs.length){C.append(E('p','vazio',VAZIO));return}
   if(!gs.some(x=>x.g===grupoSel))grupoSel=gs[0].g;
   const secoes=new Map();
   for(const x of gs){const sec=E('section','secao');const h=E('h2');h.append(E('span','num',String(x.n).padStart(2,'0')),E('span',null,x.nome),E('span','qt',String(x.ds.length)));
-    const l=E('div','lista');for(const d of x.ds)l.append(cartao(d));sec.append(h,l);secoes.set(x.g,sec);
-    const b=E('button');b.append(E('span','num',String(x.n).padStart(2,'0')),E('span',null,rotulo(x.g,x.nome)),E('span','qt',String(x.ds.length)));b.dataset.g=x.g;b.title=x.nome;
+    const l=E('div','lista');for(const d of x.ds)l.append(cartao(d,modo));sec.append(h,l);secoes.set(x.g,sec);
+    const b=E('button');b.append(E('span','num',String(x.n).padStart(2,'0')),E('span',null,x.curto),E('span','qt',String(x.ds.length)));b.dataset.g=x.g;b.title=x.nome;
     b.onclick=()=>{if(abrirTudo){secoes.get(x.g).scrollIntoView({behavior:reduz?'auto':'smooth',block:'start'});return}
       if(grupoSel===x.g)return;grupoSel=x.g;guarda.set('bib-grupo',x.g);mostra()};nav.append(b)}
   function mostra(){
@@ -383,27 +424,68 @@ function montaEstante(lista,abrirTudo){
 }
 addEventListener('resize',()=>{if(ultLista&&mesa()!==eraMesa)montaCatalogo(ultLista,ultTudo)});
 function montaCatalogo(lista,abrirTudo){
-  ultLista=lista;ultTudo=abrirTudo;eraMesa=mesa();if(eraMesa)return montaEstante(lista,abrirTudo);
-  const C=$('#catalogo');C.textContent='';let i=0;
-  for(const[g,nome]of Object.entries(G)){
-    const ds=lista.filter(d=>d.grupo===g);if(!ds.length)continue;i++;
+  ultLista=lista;ultTudo=abrirTudo;eraMesa=mesa();cabecalhoTema(lista);if(eraMesa)return montaEstante(lista,abrirTudo);
+  const C=$('#catalogo');C.textContent='';const{gs,modo}=agrupa(lista);if(modo)abrirTudo=true;
+  for(const x of gs){
     const sec=E('section','secao'),bt=E('button');bt.setAttribute('aria-expanded','false');
-    bt.append(E('span','num',String(i).padStart(2,'0')),E('span',null,rotulo(g,nome)),E('span','qt',String(ds.length)));bt.title=nome;
+    bt.append(E('span','num',String(x.n).padStart(2,'0')),E('span',null,x.curto),E('span','qt',String(x.ds.length)));bt.title=x.nome;
     bt.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>');
-    const corpo=E('div','corpo'),l=E('div','lista');corpo.append(l);for(const d of ds)l.append(cartao(d));
+    const corpo=E('div','corpo'),l=E('div','lista');corpo.append(l);for(const d of x.ds)l.append(cartao(d,modo));
     corpo.hidden=!abrirTudo;if(abrirTudo){sec.classList.add('aberta');bt.setAttribute('aria-expanded','true')}
     bt.onclick=()=>{const ab=!sec.classList.contains('aberta');alterna(sec,ab);bt.setAttribute('aria-expanded',ab)};
     sec.append(bt,corpo);C.append(sec);
   }
-  if(!C.children.length)C.append(E('p','vazio','Nenhum documento com esse nome ou número. A busca no texto integral chega na etapa E2c.'));
+  if(!C.children.length)C.append(E('p','vazio',VAZIO));
 }
 function filtra(q){
-  const qn=norm(q).trim();if(!qn){montaCatalogo(DOCS,false);status(`${DOCS.length} documentos · digite um assunto e toque em Buscar para procurar no texto integral`);return}
+  const base=DOCS.filter(d=>passa(d)),nf=nFiltros(),de=nf?`${base.length} de ${DOCS.length} documentos`:`${DOCS.length} documentos`;
+  const qn=norm(q).trim();if(!qn){montaCatalogo(base,false);status(nf?de:`${de} · digite um assunto e toque em Buscar para procurar no texto integral`);return}
   const num=qn.replace(/\s+/g,'').replace(/^n[ºo°]/,'');
   const termos=qn.split(/\s+/).filter(Boolean);
-  const r=DOCS.filter(d=>d.nums.some(n=>n===num||norm(n).replace(/\./g,'')===num.replace(/\./g,''))||termos.every(t=>d.chave.includes(t)||d.nums.includes(t)));
-  montaCatalogo(r,true);status(`${r.length} de ${DOCS.length} documentos pelo nome · toque em Buscar para procurar no texto integral`);
+  const r=base.filter(d=>d.nums.some(n=>n===num||norm(n).replace(/\./g,'')===num.replace(/\./g,''))||termos.every(t=>d.chave.includes(t)||d.nums.includes(t)));
+  montaCatalogo(r,true);status(`${r.length} de ${base.length} documentos pelo nome${nf?' nos filtros':''} · toque em Buscar para procurar no texto integral`);
 }
+/* ---------- filtros (RF01) e página do tema (RF12): etapa E3, D036 ---------- */
+const NOMES={vig:SITU,
+  esfera:{federal:'Federal',distrital:'Distrital',institucional:'Institucional',internacional:'Internacional'},
+  natureza:{normativa:'Normativa',assistencial:'Assistencial',gestao:'Gestão','referencia-externa':'Referência externa',artigo:'Artigo'},
+  especie:{constituicao:'Constituição','lei-organica':'Lei orgânica','lei-complementar':'Lei complementar',lei:'Lei',decreto:'Decreto',portaria:'Portaria',resolucao:'Resolução',deliberacao:'Deliberação','instrucao-normativa':'Instrução normativa','ordem-de-servico':'Ordem de serviço',protocolo:'Protocolo','nota-tecnica':'Nota técnica',guia:'Guia ou manual',plano:'Plano',relatorio:'Relatório',artigo:'Artigo',outro:'Outro'}};
+const FACETAS=[['vig','Vigência'],['esfera','Esfera'],['natureza','Natureza'],['especie','Espécie'],['tema','Tema']];
+const filtro={};for(const[f]of FACETAS)filtro[f]=new Set();
+try{const sv=JSON.parse(guarda.get('bib-filtros','{}'));for(const[f]of FACETAS)for(const v of sv[f]||[])filtro[f].add(v)}catch(e){}
+const valores=(d,f)=>f==='tema'?d.temas.map(t=>t[0]):[d[f]];
+function passa(d,exceto){for(const[f]of FACETAS){if(f===exceto||!filtro[f].size)continue;if(!valores(d,f).some(v=>filtro[f].has(v)))return false}return true}
+const nFiltros=()=>FACETAS.reduce((n,[f])=>n+filtro[f].size,0);
+function temaUnico(){return filtro.tema.size===1?[...filtro.tema][0]:null}
+function temaInfo(slug){for(const e of(CAT&&CAT.taxonomia?CAT.taxonomia.eixos:[]))for(const t of e.temas)if(t[0]===slug)return{eixo:e.nome,nome:t[1]};
+  for(const d of DOCS)for(const t of d.temas)if(t[0]===slug)return{eixo:'',nome:t[1]};return{eixo:'',nome:slug}}
+function cabecalhoTema(lista){const C=$('#cabTema'),t=temaUnico();C.textContent='';C.hidden=!t;if(!t)return;
+  const i=temaInfo(t),w=E('div','cabtema'),tx=E('div');tx.append(E('small',null,'Tema'+(i.eixo?' · '+i.eixo:'')),E('b',null,i.nome),E('span',null,`${lista.length} ${lista.length===1?'documento':'documentos'} · por hierarquia e data`));
+  const x=E('button','redondo');x.type='button';x.setAttribute('aria-label','Sair da página do tema');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  x.onclick=()=>{filtro.tema.clear();aplicaFiltros()};w.append(tx,x);C.append(w)}
+function aplicaFiltros(){guarda.set('bib-filtros',JSON.stringify(Object.fromEntries(FACETAS.map(([f])=>[f,[...filtro[f]]]))));
+  const n=nFiltros(),b=$('#btnFiltro'),c=b.querySelector('.n');b.classList.toggle('ativo',n>0);c.hidden=!n;c.textContent=String(n);
+  b.setAttribute('aria-label',n?`Filtrar: ${n} ${n===1?'filtro ativo':'filtros ativos'}`:'Filtrar');
+  if(!DOCS.length)return;filtra(modoCampo==='busca'?F.value:'');
+  if(modoCampo==='busca'&&!$('#busca').hidden&&F.value.trim())buscaTexto(F.value.trim());
+  if(janela&&janela.filtros)janela.filtros()}
+function abreTema(slug){for(const[f]of FACETAS)filtro[f].clear();filtro.tema.add(slug);aplicaFiltros();scrollTo({top:0,behavior:reduz?'auto':'smooth'})}
+function abreFiltros(){
+  const box=E('div','facetas');
+  function desenha(){box.textContent='';
+    for(const[f,titulo]of FACETAS){
+      const conta=new Map();for(const d of DOCS){if(!passa(d,f))continue;for(const v of valores(d,f))if(v!=null)conta.set(v,(conta.get(v)||0)+1)}
+      const chip=(v,nome)=>{const q=conta.get(v)||0;if(!q&&!filtro[f].has(v))return null;const b=E('button','chip');b.type='button';b.setAttribute('aria-pressed',String(filtro[f].has(v)));b.title=nome;
+        b.append(E('span',null,nome),E('span','qt',String(q)));b.onclick=()=>{filtro[f].has(v)?filtro[f].delete(v):filtro[f].add(v);aplicaFiltros()};return b};
+      const blocos=[];
+      if(f==='tema'){for(const e of(CAT.taxonomia?CAT.taxonomia.eixos:[])){const w=E('div','chips');for(const[slug,nome]of e.temas){const c=chip(slug,nome);if(c)w.append(c)}if(w.children.length)blocos.push(E('h4',null,e.nome),w)}}
+      else{const w=E('div','chips'),ordem=Object.keys(NOMES[f]);for(const v of[...ordem,...[...conta.keys()].filter(v=>!ordem.includes(v))]){const c=chip(v,NOMES[f][v]||v);if(c)w.append(c)}if(w.children.length)blocos.push(w)}
+      if(blocos.length)box.append(E('h3',null,titulo),...blocos)}
+    const pe=E('div','pe'),n=DOCS.filter(d=>passa(d)).length;pe.append(E('span',null,`${n} de ${DOCS.length} documentos`));
+    const limpar=E('button','pil','Limpar');limpar.type='button';limpar.disabled=!nFiltros();limpar.onclick=()=>{for(const[f]of FACETAS)filtro[f].clear();aplicaFiltros()};pe.append(limpar);box.append(pe)}
+  desenha();abreJanela('Filtrar o acervo',box);janela.filtros=desenha}
+$('#btnFiltro').onclick=e=>{e.stopPropagation();if(!DOCS.length)return;abreFiltros()};
+
 /* campo principal: conversa (padrão) ou busca (lupa) */
 const F=$('#filtro');let modoCampo='conversa';
 const PH={conversa:'Converse com a Biblioteca: pergunte em linguagem comum. Ex.: como funciona o bandeiramento das unidades hospitalares?',busca:'Buscar no acervo: nome ou número do ato (386/2017) ou palavras do texto'};
@@ -417,8 +499,9 @@ F.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing)r
   if(modoCampo==='busca'){F.blur();buscaTexto(q)}else{F.value='';F.style.height='auto';iniciaConversa(q)}});
 $('#fBusca').addEventListener('submit',e=>e.preventDefault());
 const status=t=>{$('#status').textContent=t};
-fetch('catalogo.json').then(r=>r.json()).then(c=>{CAT=c;for(const p of c.paradas||[])PARADAS.add(p);G=c.grupos;DOCS=c.documentos;ACERVO=c.acervo;DADOS=c.dados;for(const d of DOCS)BY[d.id]=d;montaCatalogo(DOCS,false);
-  status(`${DOCS.length} documentos · catálogo em ${ms(performance.now()-t0)}`);rotaInicial()}).catch(()=>status('Não foi possível ler o catálogo.'));
+fetch('catalogo.json').then(r=>r.json()).then(c=>{CAT=c;for(const p of c.paradas||[])PARADAS.add(p);G=c.grupos;DOCS=c.documentos;ACERVO=c.acervo;DADOS=c.dados;for(const d of DOCS)BY[d.id]=d;
+  for(const[f]of FACETAS)for(const v of[...filtro[f]])if(!DOCS.some(d=>valores(d,f).includes(v)))filtro[f].delete(v);
+  aplicaFiltros();if(!nFiltros())status(`${DOCS.length} documentos · catálogo em ${ms(performance.now()-t0)}`);rotaInicial()}).catch(()=>status('Não foi possível ler o catálogo.'));
 if(window.claude&&claude.use)claude.use('mcp').then(m=>{mcp=m;if(!m)semConector()});else semConector();
 function semConector(){const a=$('#aviso');a.textContent='';const p=E('div','alerta');p.append('Esta visualização não tem acesso ao GitHub. O catálogo e as fichas funcionam; para ler o texto, abra a página no app ou no site do Claude com sua conta e o GitHub conectado, ou siga o link do documento no GitHub.');a.append(p)}
 
@@ -463,11 +546,11 @@ async function montaBusca(q,B,G){
   const t0=performance.now();
   try{
     const res=await Promise.all(ts.map(idsDe));if(g!==G.n)return;
-    const pontos=pontua(ts,res);
+    const comFiltro=B.id==='busca'&&nFiltros()>0;const pontos=pontua(ts,res).filter(p=>!comFiltro||passa(p.d));
     const porDoc=new Map();for(const p of pontos){const a=porDoc.get(p.d.id)||{d:p.d,itens:[],s:0};a.itens.push(p);porDoc.set(p.d.id,a)}
     const grupos=[...porDoc.values()];for(const a of grupos){a.itens.sort((x,y)=>y.s-x.s||x.gid-y.gid);a.s=a.itens[0].s+Math.log1p(a.itens.filter(p=>p.s>=a.itens[0].s*.8).length)*.6}
     grupos.sort((x,y)=>y.s-x.s);
-    cab.textContent=`${grupos.length} documentos · ${pontos.length} dispositivos · ${ms(performance.now()-t0)} · os termos mais raros pesam mais`;
+    cab.textContent=`${grupos.length} documentos · ${pontos.length} dispositivos${comFiltro?' · nos filtros':''} · ${ms(performance.now()-t0)} · os termos mais raros pesam mais`;
     if(!grupos.length){B.append(E('p','vazio','Nada encontrado no texto integral. Tente outras palavras.'));return}
     const lista=E('div');B.append(lista);
     const mostra=(ini,fim)=>{for(const a of grupos.slice(ini,fim))lista.append(cartaoBusca(a,ts,G,g))};
@@ -713,7 +796,7 @@ function ficha(d){
   add('Situação',null,E('span','sel '+d.vig,SITU[d.vig]||d.vig));
   if(d.status&&d.vig!=='sem-vigencia-normativa')add('Detalhe',d.status);
   add('Tipo',d.tipo);add('Publicação',d.publicacao);
-  if(d.temas.length)add('Temas',d.temas.map(t=>t[1]).join(' · '));
+  if(d.temas.length){const w=E('div','temas-ficha');for(const[slug,nome]of d.temas){const b=E('button',null,nome);b.type='button';b.title='Abrir a página do tema';b.onclick=()=>{fechaLeitor();abreTema(slug)};w.append(b)}add('Temas',null,w)}
   if(/^https:\/\//.test(d.fonte)){const a=E('a',null,d.fonte);a.href=d.fonte;a.target='_blank';a.rel='noopener';add('Fonte oficial',null,a)}else if(d.fonte)add('Fonte',d.fonte);
   add('Transcrição',[d.versao&&'versão '+d.versao,d.transcricao].filter(Boolean).join(' · '));
   if(d.partes)add('Arquivo',`dividido em ${d.partes.length} partes no acervo; aqui ele aparece inteiro, na ordem`);

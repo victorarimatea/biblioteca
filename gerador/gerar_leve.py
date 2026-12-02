@@ -253,6 +253,11 @@ def main():
         'acervo': {'repo': 'victorarimatea/doc-governanca-ses-df', 'commit': commit},
         'grupos': GRUPOS, 'documentos': docs, 'dispositivos': len(todos), 'termos': len(inv),
         'indice': fatias, 'paradas': sorted(PARADAS),
+        # taxonomia: eixos e temas na ordem do acervo (filtros e página do tema, etapa E3)
+        'taxonomia': {'versao': str(tax.get('versao') or ''),
+                      'eixos': [{'codigo': e.get('codigo'), 'nome': e.get('nome'),
+                                 'temas': [[t['slug'], t['nome'], t.get('codigo', '')] for t in e['temas']]}
+                                for e in tax['eixos']]},
     }
     # diretrizes de leitura normativa do agente: a página as lê do mesmo commit dos dados
     dz = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'agente', 'DIRETRIZES.md')
