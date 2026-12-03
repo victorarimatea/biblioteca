@@ -352,6 +352,15 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 .letra-cam{margin-right:8px;vertical-align:-1px;width:22px;height:22px;font-size:11px}
 .secao.tl[data-cam] .num-g{background:var(--cb);border:0;color:var(--ct);font-weight:600}
 .g-trilho.arvore>li[data-cam] .n{background:var(--cb);color:var(--ct)}
+/* árvore da camada: traços de 3 px, a mesma espessura da linha do tempo, no eixo do círculo */
+.secao.tl.tr-ini,.secao.tl.tr-meio,.secao.tl.tr-fim{position:relative}
+.secao.tl.tr-ini::before,.secao.tl.tr-meio::before,.secao.tl.tr-fim::before{content:"";position:absolute;left:20.5px;width:3px;background:var(--line);z-index:0}
+.secao.tl.tr-ini::before{top:calc(var(--h) / 2);bottom:-18px}
+.secao.tl.tr-meio::before{top:0;bottom:-18px}
+.secao.tl.tr-fim::before{top:0;height:calc(var(--h) / 2 + 1.5px)}
+.secao.tl.tr-meio .num-g,.secao.tl.tr-fim .num-g{background:none;border:0;color:transparent;box-shadow:none;position:relative}
+.secao.tl.tr-meio .num-g::after,.secao.tl.tr-fim .num-g::after{content:"";position:absolute;left:20.5px;top:calc(50% - 1.5px);height:3px;width:calc(100% - 20.5px + 10px);background:var(--line)}
+.secao.tl.tr-meio .pref,.secao.tl.tr-fim .pref{display:none}
 .cam-g{display:flex;gap:8px;align-items:baseline;margin:14px 0 4px;padding:0 10px;font-size:13px;font-weight:700;color:var(--muted)}.cam-g .qt{margin-left:auto;font-weight:400}
 /* menu lateral (D044) */
 .mlat{display:none;counter-reset:sec}
@@ -569,7 +578,7 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 <div id="cabTema" hidden></div>
 <section id="busca" hidden></section>
 <main id="catalogo"></main>
-<footer id="rodape">Versão 3.3 (fundo suave) · 03/12/2026</footer>
+<footer id="rodape">Versão 3.4 (árvore da camada) · 03/12/2026</footer>
 </div>
 
 <aside class="lateral" id="lateral"><div class="wrap"><p class="sobre">Encontrado no acervo</p><div id="latConteudo"><p class="dica">Enquanto o Claude analisa a pergunta, aparecem aqui os documentos e dispositivos que contêm as palavras dela. Toque num número da resposta para ver o trecho da norma destacado no documento.</p></div></div></aside>
@@ -746,7 +755,7 @@ const porData=(a,b)=>quando(a)<quando(b)?-1:quando(a)>quando(b)?1:0;
 const roArcos=new ResizeObserver(es=>{for(const e of es)arcos(e.target)});
 function secaoTL(x,modo,aberta,colapsa){
   const sec=E('section','secao tl');if(x.camNome&&x.cam)sec.dataset.cam=x.cam;const cab=E('div','cab-g'+(colapsa?'':' sem-seta'));
-  const nome=E('button','nome-g');nome.type='button';nome.append(E('span','t',colapsa?(x.camNome?`${CAM_CURTO[x.cam]||x.camNome} · ${x.curto.replace(/ \(.*\)$/,'')}`:x.curto):x.nome),E('span','qt',String(x.ds.length)));nome.title=x.nome;
+  const nome=E('button','nome-g');nome.type='button';const tt=E('span','t');if(colapsa&&x.camNome)tt.append(E('span','pref',`${CAM_CURTO[x.cam]||x.camNome} · `),x.curto.replace(/ \(.*\)$/,''));else tt.textContent=colapsa?x.curto:x.nome;nome.append(tt,E('span','qt',String(x.ds.length)));nome.title=x.nome;
   cab.append(E('span','num-g',String(x.n)),nome);
   const corpo=E('div','corpo'),lt=E('div','linha-t');corpo.append(lt);
   for(const d of[...x.ds].sort(porData)){const it=E('div','it');it.dataset.id=d.id;it.style.setProperty('--cor',COR_VIG[d.vig]||'var(--muted)');it.append(E('span','pt'),cartao(d,modo));lt.append(it)}
@@ -765,6 +774,10 @@ function arcos(lt){const svg=lt.querySelector('svg.arcos');if(!svg||!lt.offsetHe
     const dx=Math.max(8,Math.min(12,Math.abs(y2-y1)/10));
     h+=`<path d="M${X-9},${y1} C${X-9-dx},${y1} ${X-9-dx},${y2} ${X-9},${y2}" fill="none" stroke="var(--danger)" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>`}}
   svg.setAttribute('width','54');svg.setAttribute('height',String(lt.offsetHeight));svg.setAttribute('viewBox',`0 0 54 ${lt.offsetHeight}`);svg.innerHTML=h}
+/* árvore da camada (teste S011): uma letra por camada; os grupos seguintes da mesma camada se ligam a ela por traços */
+function arvoreCam(gs,secs){secs.forEach(s=>s&&s.classList.remove('tr-ini','tr-meio','tr-fim'));
+  gs.forEach((x,i)=>{const s=secs[i];if(!s||!x.camNome)return;const ig=y=>y&&y.camNome&&y.cam===x.cam,pv=ig(gs[i-1]),nx=ig(gs[i+1]);
+    if(!pv&&nx)s.classList.add('tr-ini');else if(pv&&nx)s.classList.add('tr-meio');else if(pv)s.classList.add('tr-fim')})}
 function montaEstante(lista,abrirTudo){
   const C=$('#catalogo');C.textContent='';const est=E('div','estante'),nav=E('nav','grupos'),pr=E('div','prateleira');nav.setAttribute('aria-label','Grupos do acervo');
   const{gs,modo}=agrupa(lista);if(modo)abrirTudo=true;
@@ -781,7 +794,7 @@ function montaEstante(lista,abrirTudo){
   function mostra(){
     for(const b of nav.querySelectorAll('button[data-g]'))b.setAttribute('aria-current',String(abrirTudo||b.dataset.g===grupoSel));
     pr.textContent='';
-    if(abrirTudo){for(const x of gs)pr.append(secoes.get(x.g))}else pr.append(secoes.get(grupoSel));
+    if(abrirTudo){for(const x of gs)pr.append(secoes.get(x.g));arvoreCam(gs,gs.map(x=>secoes.get(x.g)))}else{arvoreCam([],[...secoes.values()]);pr.append(secoes.get(grupoSel))}
     if(!reduz)anima(pr,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],.30);
   }
   const mlA=$('#mlAcervo');if(mlA){mlA.textContent='';mlA.append(nav);const tt=mlA.closest('.ml-sec').querySelector('.t');if(tt)tt.textContent=temaUnico()?'Grupos do tema':'Acervo';mlAnot()}else est.prepend(nav);
@@ -791,7 +804,7 @@ addEventListener('resize',()=>{if(ultLista&&mesa()!==eraMesa)montaCatalogo(ultLi
 function montaCatalogo(lista,abrirTudo){
   ultLista=lista;ultTudo=abrirTudo;eraMesa=mesa();cabecalhoTema(lista);if(eraMesa)return montaEstante(lista,abrirTudo);
   const C=$('#catalogo');C.textContent='';const{gs,modo}=agrupa(lista);if(modo)abrirTudo=true;
-  for(const x of gs)C.append(secaoTL(x,modo,abrirTudo,true));
+  const secs=gs.map(x=>secaoTL(x,modo,abrirTudo,true));for(const sc of secs)C.append(sc);arvoreCam(gs,secs);
   if(!C.children.length)C.append(E('p','vazio',VAZIO));
 }
 function filtra(q){
