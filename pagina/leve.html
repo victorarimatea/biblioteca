@@ -340,21 +340,19 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 @media(max-width:600px){h1{font-size:24px}.texto{font-size:16px}}
 
 /* cabeçalho de camada no índice do acervo (D056) */
-/* fundo por camada, paleta Espectro frio (D057): fundo e marca de A a H nos três temas */
-:root{--cam-a:#efefff;--cam-a-marca:#6661a8;--cam-b:#e7f2ff;--cam-b-marca:#416cab;--cam-c:#e1f5ff;--cam-c-marca:#0076a0;--cam-d:#def7f8;--cam-d-marca:#007e85;--cam-e:#e2f7ed;--cam-e-marca:#067f5c;--cam-f:#f6f1de;--cam-f-marca:#806a00;--cam-g:#eef1f5;--cam-g-marca:#757b81;--cam-h:#f1f4f8;--cam-h-marca:#757b81}
-:root[data-tema="pastel"]{--cam-a:#e9eaf9;--cam-a-marca:#5e5c92;--cam-b:#e3ecf9;--cam-b-marca:#446493;--cam-c:#deeef7;--cam-c-marca:#256b8b;--cam-d:#dcf0f1;--cam-d-marca:#007176;--cam-e:#dff0e8;--cam-e-marca:#2a7257;--cam-f:#efebdc;--cam-f-marca:#726222;--cam-g:#f1eae3;--cam-g-marca:#76706a;--cam-h:#f3ede5;--cam-h-marca:#76706a}
-:root[data-tema="escuro"]{--cam-a:#3a3a48;--cam-a-marca:#b7b7f3;--cam-b:#343c48;--cam-b-marca:#9cc0f5;--cam-c:#303e46;--cam-c-marca:#84c8eb;--cam-d:#2d4041;--cam-d-marca:#77cfd3;--cam-e:#314039;--cam-e-marca:#88d0b0;--cam-f:#403c2e;--cam-f-marca:#cfbe7e;--cam-g:#3a3c3f;--cam-g-marca:#a8afb5;--cam-h:#353739;--cam-h-marca:#a8afb5}
-[data-cam]{--cb:var(--surface);--cm:var(--accent)}
-[data-cam="A"]{--cb:var(--cam-a);--cm:var(--cam-a-marca)}[data-cam="B"]{--cb:var(--cam-b);--cm:var(--cam-b-marca)}[data-cam="C"]{--cb:var(--cam-c);--cm:var(--cam-c-marca)}[data-cam="D"]{--cb:var(--cam-d);--cm:var(--cam-d-marca)}[data-cam="E"]{--cb:var(--cam-e);--cm:var(--cam-e-marca)}[data-cam="F"]{--cb:var(--cam-f);--cm:var(--cam-f-marca)}[data-cam="G"]{--cb:var(--cam-g);--cm:var(--cam-g-marca)}[data-cam="H"]{--cb:var(--cam-h);--cm:var(--cam-h-marca)}
-/* cor da camada só no círculo da letra; caixas no fundo do tema (ajuste de 03/12, S011) */
+/* cor da camada (D060): petróleo para as normas primárias (A a C) e terra para as infralegais (D a F), do escuro ao claro
+   dentro de cada família; G e H neutros. Só no círculo da letra, sem borda; letra em contraste de 4,8:1 ou mais nos três temas */
+:root{--cam-a:#0F2C3D;--cam-a-letra:#fff;--cam-b:#2D4F56;--cam-b-letra:#fff;--cam-c:#547A6E;--cam-c-letra:#fff;--cam-d:#6E4E3D;--cam-d-letra:#fff;--cam-e:#A35A41;--cam-e-letra:#fff;--cam-f:#BD8A5E;--cam-f-letra:#1f2a37;--cam-g:#A6B7A1;--cam-g-letra:#1f2a37;--cam-h:#D4C8B5;--cam-h-letra:#1f2a37}
+:root[data-tema="escuro"]{--cam-a:#6a98b3;--cam-a-letra:#1c2633;--cam-b:#6f9ea4;--cam-b-letra:#1c2633;--cam-c:#8fb3a5;--cam-c-letra:#1c2633;--cam-d:#b38b74;--cam-d-letra:#1c2633;--cam-e:#d58c71;--cam-e-letra:#1c2633;--cam-f:#dcb48d;--cam-f-letra:#1c2633;--cam-g:#a6b7a1;--cam-g-letra:#1c2633;--cam-h:#d4c8b5;--cam-h-letra:#1c2633}
+[data-cam]{--cb:var(--surface);--ct:var(--ink)}[data-cam="A"]{--cb:var(--cam-a);--ct:var(--cam-a-letra)}[data-cam="B"]{--cb:var(--cam-b);--ct:var(--cam-b-letra)}[data-cam="C"]{--cb:var(--cam-c);--ct:var(--cam-c-letra)}[data-cam="D"]{--cb:var(--cam-d);--ct:var(--cam-d-letra)}[data-cam="E"]{--cb:var(--cam-e);--ct:var(--cam-e-letra)}[data-cam="F"]{--cb:var(--cam-f);--ct:var(--cam-f-letra)}[data-cam="G"]{--cb:var(--cam-g);--ct:var(--cam-g-letra)}[data-cam="H"]{--cb:var(--cam-h);--ct:var(--cam-h-letra)}
 .cam-b{margin:0 0 2px}
-.cam-b .cam-g{margin:12px 0 2px;padding:0 10px;align-items:center}
-.letra-cam,.cam-g .num,.gr .sw-cam{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--cb);box-shadow:inset 0 0 0 1.5px var(--cm);color:var(--ink);font:600 12px var(--font-mono);flex:none;letter-spacing:0}
+.cam-b .cam-g{margin:12px 0 2px;padding:0 10px;align-items:center;color:var(--ink);font-weight:600}
+.letra-cam,.cam-g .num,.gr .sw-cam{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--cb);color:var(--ct);font:600 12px var(--font-mono);flex:none;letter-spacing:0}
 .gr .sw-cam{width:18px;height:18px;font-size:10px;margin-right:6px;vertical-align:-3px}
 .letra-cam{margin-right:8px;vertical-align:-1px;width:22px;height:22px;font-size:11px}
-.secao.tl[data-cam] .num-g{background:var(--cb);border-color:var(--cm);border-width:1.5px;color:var(--ink);font-weight:600}
-.g-trilho.arvore>li[data-cam] .n{background:var(--cb);box-shadow:inset 0 0 0 2px var(--cm);color:var(--ink)}
-.cam-g{display:flex;gap:8px;align-items:baseline;margin:14px 0 4px;padding:0 10px;font-size:13px;font-weight:700;color:var(--muted)}.cam-g .num{color:var(--ink)}.cam-g .qt{margin-left:auto;font-weight:400}
+.secao.tl[data-cam] .num-g{background:var(--cb);border:0;color:var(--ct);font-weight:600}
+.g-trilho.arvore>li[data-cam] .n{background:var(--cb);color:var(--ct)}
+.cam-g{display:flex;gap:8px;align-items:baseline;margin:14px 0 4px;padding:0 10px;font-size:13px;font-weight:700;color:var(--muted)}.cam-g .qt{margin-left:auto;font-weight:400}
 /* menu lateral (D044) */
 .mlat{display:none;counter-reset:sec}
 .ml-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding-left:var(--inset)}
@@ -1623,7 +1621,7 @@ T.addEventListener('click',e=>{const img=e.target.closest('img');if(!img||!img.s
 :root,:root[data-tema="claro"]{--fundo-o:0.225;--fundo-line:#2c5a8e;--fundo-bg:#f4f7fb}
 :root[data-tema="pastel"]{--fundo-o:0.3;--fundo-line:#7a4f2c;--fundo-bg:#f2ebe0}
 :root[data-tema="escuro"]{--fundo-o:0.195;--fundo-line:#dfe6f0;--fundo-bg:#2a303a}
-#fundo-camada{position:absolute;top:0;left:0;width:100%;z-index:-1;pointer-events:none;overflow:hidden}
+#fundo-camada{position:absolute;top:0;left:0;width:100%;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 140px,transparent 460px);mask-image:linear-gradient(#000 0,#000 140px,transparent 460px)}
 #fundo-camada canvas{position:absolute;left:0;width:100%;display:block}
 </style>
 <script>
@@ -2129,8 +2127,7 @@ function GEN(){
   return {svg,draw,has:k=>!!M[k]};
 }
 const GN=GEN();
-/* rola com a página (ajuste de 03/12, S011): faixas de 1200 px desenhadas quando chegam perto da tela,
-   ancoradas no topo para que a primeira tela seja a mesma do fundo fixo */
+/* rola com a página, só no topo, como papel timbrado (D059, D060): uma faixa de 1200 px que some aos 460 px pela máscara */
 const FAIXA=1200;let box,faixas=[],W0=0,H0=0,io;
 function cor(){const cs=getComputedStyle(document.documentElement);return n=>cs.getPropertyValue("--fundo-"+n).trim();}
 function pinta(cv){const i=+cv.dataset.i,W=W0,h=FAIXA,d=Math.min(2,devicePixelRatio||1),g=cor(),k=(P.S||1)*ESC;
@@ -2138,7 +2135,7 @@ function pinta(cv){const i=+cv.dataset.i,W=W0,h=FAIXA,d=Math.min(2,devicePixelRa
   const cy=FY*P.G+(i*FAIXA+h/2-H0/2)/k;GN.draw(c,P,g,(parseFloat(g("o"))||.2)*INT,FX*P.G,cy,k,W,h);cv.dataset.ok="1";}
 function monta(){if(!box){box=document.createElement("div");box.id="fundo-camada";box.setAttribute("aria-hidden","true");document.body.prepend(box);
     io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!e.target.dataset.ok)pinta(e.target)},{rootMargin:"800px 0px"});}
-  const H=Math.max(document.body.offsetHeight,innerHeight),n=Math.ceil(H/FAIXA);box.style.height=H+"px";
+  const H=Math.min(Math.max(document.body.offsetHeight,innerHeight),FAIXA),n=1;/* fundo só no topo (D060): uma faixa basta */box.style.height=H+"px";
   while(faixas.length<n){const cv=document.createElement("canvas"),i=faixas.length;cv.dataset.i=i;cv.style.top=(i*FAIXA)+"px";cv.style.height=FAIXA+"px";box.append(cv);faixas.push(cv);io.observe(cv);}}
 function refaz(){W0=innerWidth;H0=innerHeight;for(const cv of faixas){delete cv.dataset.ok;io.unobserve(cv);io.observe(cv);}}
 W0=innerWidth;H0=innerHeight;monta();new ResizeObserver(monta).observe(document.body);
