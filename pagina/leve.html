@@ -1255,7 +1255,7 @@ function montaGuia(){const S=CAT.sobre,R=$('#gConteudo'),N=$('#gNav'),A=$('#gAba
   s=gCap('rotinas','Capítulo 4','Rotinas automáticas','Tarefas agendadas que mantêm o acervo crescendo, conferido e publicado, sem depender de alguém lembrar de fazer.');
   gSub(s,'rotinas-agenda','A semana');add('rotinas','rotinas-agenda','A semana');
   const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];const ag=E('div','g-agenda');
-  DIAS.forEach((dn,i)=>{const l=E('div','d');l.append(E('span','dn',dn));const cs=E('div','cs');for(const r of S.rotinas.filter(r=>(r.dias||[]).includes(i)).sort((a,b)=>a.hora<b.hora?-1:1))cs.append(gEl('span','ch',E('b',null,r.hora.replace(':','h')),r.nome));l.append(cs);ag.append(l)});
+  DIAS.forEach((dn,i)=>{const l=E('div','d');l.append(E('span','dn',dn));const cs=E('div','cs');for(const[h,n]of S.rotinas.filter(r=>(r.dias||[]).includes(i)).flatMap(r=>(r.horas||[r.hora]).map(h=>[h,r.curto||r.nome])).sort((a,b)=>a[0]<b[0]?-1:1))cs.append(gEl('span','ch',E('b',null,h.replace(':','h')),n));l.append(cs);ag.append(l)});
   for(const r of S.rotinas.filter(r=>r.mensal)){const l=E('div','d mes');l.append(E('span','dn',`Dia ${r.mensal}`),gEl('div','cs',gEl('span','ch',E('b',null,r.hora.replace(':','h')),r.nome)));ag.append(l)}
   s.append(ag);
   gSub(s,'rotinas-tarefas','O que cada tarefa faz');add('rotinas','rotinas-tarefas','As tarefas');const tg=E('div','g-cartoes c2');
