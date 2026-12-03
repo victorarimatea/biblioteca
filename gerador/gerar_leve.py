@@ -39,6 +39,7 @@ GRUPOS = {
     '08-documentos-tecnicos': 'Documentos técnicos',
     '09-artigos': 'Artigos',
     '10-protocolos-e-notas-tecnicas': 'Protocolos, manuais e notas técnicas da SES-DF',
+    '11-atos-ordinatorios': 'Atos ordinatórios da SES-DF',
 }
 SEM_VIGENCIA, GESTAO = ('05-', '09-'), ('07-', '08-')
 # títulos de capa que se repetem entre documentos: no catálogo, o nome curto passa a ser o que vem depois do travessão
@@ -59,6 +60,19 @@ def termos(texto):
 
 def u16(s):
     return len(s.encode('utf-16-le')) // 2
+
+
+def hierarquia_de(fm, H):
+    """Camada, ramo e sub-ramo pela árvore da força normativa (hierarquia.yml do acervo, D050 a D056)."""
+    if not H:
+        return None, None, None
+    casa = lambda v, c: c is None or v == c or (isinstance(c, list) and v in c)
+    cam = next((r['camada'] for r in H['regras']
+                if casa(fm.get('natureza'), r.get('natureza')) and casa(fm.get('especie'), r.get('especie'))), None)
+    org = H.get('orgaos', {}).get(fm.get('orgao_emissor') or '')
+    ramo = org['ramo'] if org else H.get('ramo_por_esfera', {}).get(fm.get('esfera'))
+    sub = org.get('subramo') if org and cam == 'D' else None
+    return cam, ramo, sub
 
 
 def situacao(pasta, fm):
@@ -253,6 +267,9 @@ def sobre(cat):
 def main():
     commit = subprocess.run(['git', '-C', ACERVO, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
     tax = yaml.safe_load(open(os.path.join(ACERVO, 'taxonomia-temas.yml'), encoding='utf-8'))
+    hq_arq = os.path.join(ACERVO, 'hierarquia.yml')
+    H = yaml.safe_load(open(hq_arq, encoding='utf-8')) if os.path.exists(hq_arq) else None
+    sem_camada = []
     temas_nome = {t['slug']: t['nome'] for e in tax['eixos'] for t in e['temas']}
     arquivos = sorted(f for f in glob.glob(os.path.join(ACERVO, '[0-9][0-9]-*', '**', '*.md'), recursive=True)
                       if not f.endswith('README.md') and '--PARTE-' not in os.path.basename(f))
@@ -300,12 +317,18 @@ def main():
         ano = (re.search(r'(\d{4})', pub) or [None, None])[1] if re.search(r'(\d{4})', pub) else None
         ano_t = re.search(r'(\d{4})\s*$', curto.strip())
         po = fm.get('publicacao_oficial') if isinstance(fm.get('publicacao_oficial'), dict) else {}
+        cam, ramo, sub = hierarquia_de(fm, H)
+        if H and not cam:
+            sem_camada.append(rel)
         docs.append({
             'id': did, 'arq': rel, 'partes': partes_cat, 'grupo': pasta,
             'curto': curto.strip(), 'ementa': ementa.strip(), 'titulo': titulo,
             'tipo': str(fm.get('tipo_documental') or ''), 'publicacao': pub, 'ano': ano,
             'status': str(fm.get('status_documental') or ''), 'vig': situacao(pasta, fm),
             'esfera': fm.get('esfera'), 'especie': fm.get('especie'), 'natureza': fm.get('natureza'),
+            'cam': cam, 'ramo': ramo, 'sub': sub,
+            'orgao': fm.get('orgao_emissor') if fm.get('orgao_emissor') in ((H or {}).get('orgaos') or {}) else None,
+            'unid': str(fm.get('unidade_emissora') or ''),
             'publicado': po.get('publicado') if po else None,
             'fonte': str(fm.get('fonte_externa') or ''),
             'temas': [[x, temas_nome.get(x, x)] for x in (fm.get('temas') or [])],
@@ -378,6 +401,17 @@ def main():
                                            for t in e['temas']]}
                                 for e in tax['eixos']]},
     }
+    # árvore da força normativa (D050 a D056): a página agrupa, filtra e explica por ela
+    if H:
+        cat['hierarquia'] = {
+            'versao': str(H.get('versao') or ''),
+            'camadas': [[c['codigo'], c['nome'], c.get('descricao', ''), bool(c.get('lateral')), c.get('forca', '')] for c in H['camadas']],
+            'ramos': [[r['codigo'], r['nome']] for r in H['ramos']],
+            'subramos': H.get('subramos') or {},
+            'orgaos': {k: v['nome'] for k, v in (H.get('orgaos') or {}).items()},
+        }
+        for r in sem_camada:
+            print('AVISO: documento sem camada na árvore da força normativa:', r)
     # diretrizes de leitura normativa do agente: a página as lê do mesmo commit dos dados
     dz = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'agente', 'DIRETRIZES.md')
     if os.path.exists(dz):
