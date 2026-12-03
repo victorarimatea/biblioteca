@@ -84,11 +84,13 @@ rotinas:
     quando: Dia 1 de cada mês, 21h37
     texto: Procura atos novos para cada tema em fontes oficiais e de referência e põe os de prioridade alta na fila de transcrição.
   - id: trig_01YYnwxcxScAjxM9RKfAwbBL
-    nome: Republicação da Biblioteca
-    dias: [1]
+    nome: Verificação e republicação da Biblioteca
+    curto: Verificação da Biblioteca
+    dias: [0,1,2,3,4,5,6]
     hora: "05:43"
-    quando: Segunda, 5h43
-    texto: Gera de novo os dados a partir do acervo e republica esta página quando o acervo ou o código mudaram.
+    horas: ["05:43", "14:43", "20:43"]
+    quando: Todo dia, 5h43, 14h43 e 20h43
+    texto: Verifica se o acervo ou o código da página mudaram desde a última publicação. Se nada mudou, encerra sem fazer mais nada; se mudou, gera de novo os dados e republica esta página. A das 5h43 traz o lote noturno; as outras, o que entrar durante o dia.
   - id: trig_01LLHugxF6gPMTYp7caGWLLC
     nome: Cópia das anotações
     dias: [6]
