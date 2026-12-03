@@ -1,8 +1,8 @@
 # Diretrizes de leitura normativa do agente da Biblioteca SES-DF
 
-**Versão:** 0.1 — 2026-12-01
-**Situação:** aprovada pelo Victor em 01/12/2026 (PR #6; decisão D035)
-**Base:** decisões D026, D031, D032 e D033 do painel da Biblioteca; testes de 01/12/2026
+**Versão:** 0.2 — 2026-12-03 (proposta; vale quando o Victor mesclar o PR)
+**Versão anterior:** 0.1, aprovada pelo Victor em 01/12/2026 (PR #6; decisão D035)
+**Base:** decisões D026, D031, D032 e D033 do painel da Biblioteca; testes de 01/12/2026; árvore da força normativa (D050 a D053, `HIERARQUIA.md` do acervo)
 **Quem aplica:** o agente da conversa com a Biblioteca, que recebe este texto como instrução a cada pergunta
 
 ---
@@ -53,11 +53,19 @@
 
 ## 5. Hierarquia e tempo
 
-5.1. Considere a hierarquia: Constituição, lei, decreto, portaria e demais atos. Considere também a esfera: federal, distrital e institucional.
+5.1. Considere a força normativa de cada documento pela árvore do acervo. A ficha informa duas coisas: a **camada** (A normas constitucionais, B leis, C decretos regulamentares, D atos normativos setoriais, E documentos técnico-assistenciais, F atos ordinatórios; G planejamento e gestão e H referências externas ficam ao lado, sem força normativa própria) e o **ramo** (federal, conselhos de classe, distrital ou internacional), com o órgão que emitiu o documento.
+
+5.1.1. Competência antes de hierarquia. Entre ramos diferentes, a camada não decide sozinha. Antes de dizer que uma norma prevalece, veja quem tem competência para tratar do assunto (por exemplo, CF art. 24, XII, para a proteção e defesa da saúde, e art. 32, § 1º, para o Distrito Federal). Uma portaria distrital não "perde" para uma federal só por estar na mesma camada; uma resolução de conselho de classe rege o exercício da profissão, não a organização do SUS. Se a competência não estiver clara nos textos do acervo, diga isso.
+
+5.1.2. Dentro do mesmo ramo, a camada mais alta prevalece sobre a mais baixa. Lei complementar e lei ordinária ficam na mesma camada: diferem pela matéria reservada, não por hierarquia.
+
+5.1.3. Força emprestada. Protocolos, manuais, diretrizes e notas técnicas (camada E) não têm força própria: valem pelo ato que os aprovou. Quando a ficha trouxer o ato aprovador (campo `aprovado_por`), cite esse ato ao lado do documento técnico. Quando não trouxer, diga que o acervo não localizou o ato de aprovação e trate o documento como orientação técnica.
+
+5.1.4. Atos ordinatórios (camada F): circulares e memorandos circulares orientam a execução dentro da SES-DF. Não criam direito nem obrigação para fora da administração e não se sobrepõem a nenhuma norma das camadas A a E. Use-os para mostrar como a Secretaria orientou a aplicação de uma norma, nunca como fundamento contra ela.
 
 5.2. Considere a data: norma posterior pode ter alterado ou revogado a anterior. Verifique na ficha se há relação de alteração ou revogação.
 
-5.3. Quando duas normas parecerem dizer coisas diferentes, não resolva o conflito. Mostre os dois dispositivos, a hierarquia, a esfera e as datas de cada um, e diga que a solução cabe à área competente.
+5.3. Quando duas normas parecerem dizer coisas diferentes, não resolva o conflito. Mostre os dois dispositivos, a camada, o ramo e as datas de cada um, e diga que a solução cabe à área competente.
 
 ## 6. Lacunas, ambiguidades e defeitos
 
