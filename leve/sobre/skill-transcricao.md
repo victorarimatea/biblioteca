@@ -7,7 +7,7 @@ description: "Converte documentos PDF em arquivos Markdown estruturados, auditá
 
 **Repositório:** skill-transcricao-documental
 **Tipo:** S (Skill)
-**Versão:** v1.15 — 2026-12-02
+**Versão:** v1.16 — 2026-12-03
 **Ecossistema:** DTD/SETIS/SES-DF — github.com/victorarimatea
 **Mantenedor:** Victor Leonardo Arimatea Queiroz — Diretor Executivo do Centro Integrado de Comando em Saúde (CICS) da SES-DF
 
@@ -359,6 +359,21 @@ Aplique a planos, relatórios, manuais e boletins exportados do Word para PDF (`
 
 ---
 
+### §SEI — Documento Assinado no SEI-GDF (memorando circular, circular, ofício circular)
+
+Aplique a documentos gerados e assinados no SEI-GDF e exportados em PDF, sem publicação no DODF (atos ordinatórios da camada F de `HIERARQUIA.md` do acervo). A validar no Memorando Circular nº 27/2026 - SES/SETIS (pendência B082 do painel da Biblioteca).
+
+1. **Escopo (D053).** Só entram documentos de circulação ampla (dirigidos a toda a SES-DF ou a todas as unidades, ou com pedido de ampla divulgação) e sem caráter restrito. Documento com dado de paciente, informação sigilosa ou classificação de acesso restrito no SEI não é transcrito no acervo público.
+2. **Cabeçalho.** As linhas "Governo do Distrito Federal", "Secretaria de Estado de Saúde do Distrito Federal" e a unidade emissora abrem o corpo, como no documento. A linha de identificação ("Memorando Circular Nº 27/2026 - SES/SETIS"), o local e a data, o destinatário ("À SES,") e o Assunto vêm em seguida, cada um em sua linha. O brasão é citado só nas Observações.
+3. **Corpo.** Itens numerados ("1.", "2.") são parágrafos numerados; listas com marcador viram listas Markdown, com o termo em negrito preservado. Links do SEI no corpo (por exemplo, para um decreto) ficam como texto; o endereço vai para as Observações.
+4. **Assinatura (D054).** Transcreva o bloco de assinatura eletrônica por inteiro: nome completo, matrícula, cargo ou função (com "substituto(a)" quando houver), data e hora e a norma citada (art. 6º do Decreto nº 36.756/2015). Nome e matrícula de servidor que assina ato oficial são informação pública.
+5. **Autenticidade.** O código verificador e o código CRC vão para a Ficha Técnica (Link Externo de Acesso: endereço de conferência do SEI) e para as Observações; o QR code não recebe marcador.
+6. **Sai do corpo:** o rodapé repetido de cada página ("Memorando Circular 27 (219622679) SEI 00060-00548764/2026-13 / pg. 1"), o lema "Brasília - Patrimônio Cultural da Humanidade", o endereço, o telefone e o sítio da unidade e a linha final "00060-… Doc. SEI/GDF …". O número do processo SEI e o número do documento SEI vão para a Ficha Técnica e as Observações.
+7. **Cabeçalho YAML.** `especie`: `memorando-circular`, `circular`, `oficio-circular` ou `comunicado`; `natureza`: `ordinatoria`; `esfera`: `distrital`; `orgao_emissor`: `sesdf-unidade` (ou `sesdf-gabinete` quando o Secretário assina); `unidade_emissora`: a sigla do documento (ex.: `SES/SETIS`); `publicacao_oficial`: `publicado: false`, `veiculo: documento-interno`; `acesso`: `publico`; `vigencia.situacao`: `vigente` até que outro ato o substitua ou revogue. Registre em `relacoes` (`fundamenta-se-em`) as normas e os memorandos que o documento cita como base.
+8. **Conferência.** Palavra a palavra, sem os elementos do item 6.
+
+---
+
 ### ETAPA 2 — Limpeza e Reflow
 
 Aplique os filtros de artefatos antes de qualquer processamento. Remova linha a linha:
@@ -430,6 +445,8 @@ versao_transcricao:
 temas: []
 subtemas: []
 esfera:
+orgao_emissor:
+unidade_emissora:
 especie:
 natureza:
 vigencia:
@@ -454,13 +471,15 @@ Campos desconhecidos recebem `"Não identificado"`. Nunca deixar campo vazio sem
 |---|---|---|
 | `temas` | slugs de `taxonomia-temas.yml` | O primeiro é o tema principal |
 | `subtemas` | slugs de subtema de `taxonomia-temas.yml` (taxonomia v2.0) | Opcional; pode ter mais de um. Só para temas que têm subtemas (hoje `regulacao-do-acesso`, `urgencia-e-emergencia` e `transferencias-e-capacidade`), e cada subtema tem de pertencer a um dos `temas` do documento. Se nenhum couber, grave `[]`: o documento aparece em "Outros documentos do tema" (regras 11 a 15 de `TAXONOMIA.md`) |
-| `esfera` | `federal`, `distrital`, `institucional`, `internacional` | Quem emitiu. Conselhos profissionais federais, ANVISA e CIT são `federal`; GDF, CLDF, SES-DF e CGSES-DF são `distrital`; entidades sem poder normativo geral (IGESDF, hospitais) são `institucional`; OMS, OPAS, IMDRF, OCDE, União Europeia e órgãos estrangeiros são `internacional` |
-| `especie` | `constituicao`, `lei-organica`, `lei-complementar`, `lei`, `decreto`, `resolucao`, `portaria`, `instrucao-normativa`, `ordem-de-servico`, `deliberacao`, `nota-tecnica`, `protocolo`, `plano`, `relatorio`, `guia`, `artigo`, `outro` | Espécie do ato, para calcular a hierarquia junto com a `esfera`; o nome livre continua em `tipo_documental` |
-| `natureza` | `normativa`, `assistencial`, `gestao`, `referencia-externa`, `artigo` | `normativa` obriga (ato publicado com força de norma); `assistencial` orienta a prática clínica (nota técnica, protocolo); `gestao` são planos, relatórios e instrumentos; `referencia-externa` é orientação de outra instituição ou país |
+| `esfera` | `federal`, `distrital`, `institucional`, `internacional` | Quem emitiu. Conselhos profissionais federais, ANVISA e CIT são `federal`; GDF, CLDF, SES-DF e CGSES-DF são `distrital`; entidades sem poder normativo geral (IGESDF, hospitais) são `institucional`; OMS, OPAS, IMDRF, OCDE, União Europeia e órgãos estrangeiros são `internacional`. O ramo da árvore da força normativa vem de `orgao_emissor`; sem ele, da esfera (`HIERARQUIA.md`) |
+| `orgao_emissor` | `congresso-nacional`, `presidencia-da-republica`, `ministerio-da-saude`, `cit`, `cns`, `anvisa`, `cfm`, `cofen`, `outro-conselho-profissional`, `cldf`, `governo-do-df`, `sesdf-gabinete`, `cgsesdf`, `csdf`, `sesdf-unidade`, `igesdf`, `organismo-internacional`, `periodico` (lista em `hierarquia.yml` do acervo) | Quem assina ou aprova o ato. `sesdf-gabinete` é o Secretário de Saúde; `sesdf-unidade` são subsecretarias, superintendências, diretorias e comissões (como a CPPAS). Conselhos profissionais formam o ramo próprio dos conselhos de classe (D051) |
+| `unidade_emissora` | texto livre, opcional | Sigla exata da unidade, como está no documento (ex.: `SES/SETIS`, `SES/SAIS/CPPAS`, `SRSNO`) |
+| `especie` | `constituicao`, `lei-organica`, `lei-complementar`, `lei`, `decreto`, `resolucao`, `portaria`, `instrucao-normativa`, `ordem-de-servico`, `deliberacao`, `nota-tecnica`, `protocolo`, `plano`, `relatorio`, `guia`, `artigo`, `outro`, `emenda-constitucional`, `medida-provisoria`, `decreto-legislativo`, `pcdt`, `manual`, `linha-de-cuidado`, `pop`, `parecer`, `memorando-circular`, `circular`, `oficio-circular`, `comunicado` | Espécie do ato; com a `natureza` e o `orgao_emissor`, calcula a camada e o ramo da árvore da força normativa (`HIERARQUIA.md` e `hierarquia.yml` do acervo). O nome livre continua em `tipo_documental`. `manual` é o manual assistencial ou técnico da SES-DF ou do MS; `guia` fica para documentos de orientação de outras instituições e países |
+| `natureza` | `normativa`, `assistencial`, `ordinatoria`, `gestao`, `referencia-externa`, `artigo` | `normativa` obriga (ato publicado com força de norma); `assistencial` orienta a prática clínica (nota técnica, protocolo); `ordinatoria` organiza o serviço e orienta condutas, sem criar obrigação para terceiros (memorando circular, circular, ofício circular, comunicado; §SEI); `gestao` são planos, relatórios e instrumentos; `referencia-externa` é orientação de outra instituição ou país |
 | `vigencia.situacao` | `vigente`, `parcialmente-revogada`, `revogada`, `exaurida`, `sem-vigencia-normativa`, `nao-verificada` | `sem-vigencia-normativa` para planos, artigos e referências; `nao-verificada` só enquanto a fonte de vigência não for consultada |
 | `vigencia.inicio` / `fim` | data `AAAA-MM-DD` ou `null` | `fim` só se revogada ou exaurida |
 | `vigencia.verificada_em` / `fonte_verificacao` | data e fonte (ex.: ficha do DFLegis, Saúde Legis compilado) | Toda revisão que confere a vigência atualiza os dois |
-| `relacoes` | lista de `{tipo, referencia, alvo, dispositivo}` | `tipo`: `altera`, `revoga`, `regulamenta`, `fundamenta-se-em`, `alterada-por`, `revogada-por`, `regulamentada-por`. `referencia` identifica o ato ("Lei nº 4.990/2012"); `alvo` é o `id_documento` se o ato estiver no acervo, senão `null`; `dispositivo` é opcional e é sempre a parte atingida pela alteração, revogação ou regulamentação (em `revogada-por`, a parte deste documento que foi revogada; em `revoga`, a parte do outro ato), nunca o artigo do ato que age; `null` quando o ato inteiro é atingido. Registre só relações expressas no próprio texto, na ementa ou na ficha oficial; `fundamenta-se-em` só para a base legal citada no preâmbulo, não para cada considerando |
+| `relacoes` | lista de `{tipo, referencia, alvo, dispositivo}` | `tipo`: `altera`, `revoga`, `regulamenta`, `fundamenta-se-em`, `alterada-por`, `revogada-por`, `regulamentada-por`, `aprova`, `aprovado-por`. `aprovado-por` registra o ato que aprova ou torna obrigatório um protocolo, nota técnica, manual ou POP (força emprestada, D052); só quando o próprio documento ou o ato o diz expressamente. `referencia` identifica o ato ("Lei nº 4.990/2012"); `alvo` é o `id_documento` se o ato estiver no acervo, senão `null`; `dispositivo` é opcional e é sempre a parte atingida pela alteração, revogação ou regulamentação (em `revogada-por`, a parte deste documento que foi revogada; em `revoga`, a parte do outro ato), nunca o artigo do ato que age; `null` quando o ato inteiro é atingido. Registre só relações expressas no próprio texto, na ementa ou na ficha oficial; `fundamenta-se-em` só para a base legal citada no preâmbulo, não para cada considerando |
 | `publicacao_oficial.publicado` / `veiculo` | `true` com o veículo (ex.: "DODF nº 70, de 12/04/2013, p. 1"), ou `false` com `rascunho`, `documento-interno` ou `publicacao-institucional` | Documento não publicado nunca entra como norma vigente numa análise |
 | `acesso` | `publico`, `restrito` | `restrito` só com a ficha no acervo público; o texto vai para repositório privado |
 
@@ -1028,6 +1047,7 @@ Ative quando qualquer condição for verdadeira:
 | v1.12 | 2026-11-29 | ETAPA 4, imagens: critério de guarda aprovado pelo Victor a partir do piloto da Trilha I (guardar gráficos, mapas, fluxogramas, diagramas, quadros, formulários, telas e figuras com texto; deixar de fora fotos e ilustrações sem dado), texto desenhado na figura transcrito abaixo da imagem e fora da conferência, imagens de fontes HTML baixadas do mesmo endereço, conferência de cada recorte contra a página e registro nas Observações. Histórico reordenado (v1.11 depois da v1.10). Validado no Relatório de Gestão do IgesDF (v1.2, 120 fotos retiradas), nas Portarias de Consolidação GM/MS 2 a 5 (18 imagens guardadas, 8 com texto transcrito) e na PAS 2026 (v2.2) |
 | v1.13 | 2026-11-30 | ETAPA 4, Seção 1: campos analíticos do front matter (`temas`, `esfera`, `especie`, `natureza`, `vigencia`, `relacoes`, `publicacao_oficial`, `acesso`) com valores controlados, para as análises de coerência, vazios e evolução da ferramenta Biblioteca; documento não publicado identificado e nunca contado como norma vigente; preenchimento das transcrições antigas em lotes pela ETAPA 9. Aprovado pelo Victor |
 | v1.15 | 2026-12-02 | ETAPA 4, Seção 1: campo `subtemas` (taxonomia v2.0, decisões D037 e D038 do painel da Biblioteca), opcional e restrito aos temas com subtemas; convenção do `dispositivo` em `relacoes` (sempre a parte atingida), usada no preenchimento dos 173 documentos antigos (acervo v1.59.0). Aprovado pelo Victor |
+| v1.16 | 2026-12-03 | Árvore da força normativa (decisões D050 a D056 do painel da Biblioteca; `HIERARQUIA.md` do acervo): campos `orgao_emissor` e `unidade_emissora`; espécies novas (emenda constitucional, medida provisória, decreto legislativo, PCDT, manual, linha de cuidado, POP, parecer, memorando circular, circular, ofício circular, comunicado); natureza `ordinatoria`; relações `aprova` e `aprovado-por`. §SEI novo para documentos assinados no SEI-GDF, com nome, matrícula e cargo do signatário (D054), a validar no Memorando Circular nº 27/2026 - SES/SETIS. Mantenedor: Diretor Executivo do CICS (B072). Aprovado pelo Victor |
 | v1.14 | 2026-12-01 | ETAPA 6: arquivo acima de 1 MB dividido em partes pelo `ferramentas/dividir.py` do acervo (corte só antes de unidade inteira, arquivo do documento vira índice com o bloco `divisao:`, partes `--PARTE-NN-DE-MM` na mesma pasta, reintegração conferida por SHA-256, regras de leitura em `AGENTS.md`). Aprovado pelo Victor; aplicado nas Portarias de Consolidação GM/MS 1 a 6/2017 e SAES/MS 1/2022 (31 partes) |
 
 ---
