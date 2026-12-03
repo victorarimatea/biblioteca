@@ -199,6 +199,20 @@ def sobre(cat):
                 princ.append([sem_md(c[0]), sem_md(c[1])])
             i += 1
         hist.sort(key=lambda h: [int(x) for x in h[0][1:].split('.')], reverse=True)
+        # tópicos expansíveis: cada passo e cada seção do arquivo apontam títulos da skill; a página mostra
+        # o texto dessas seções ao abrir o tópico. Título que não existe mais na skill é avisado aqui.
+        cerca, titulos = False, set()
+        for l in linhas:
+            if l.strip().startswith('```'):
+                cerca = not cerca
+            elif not cerca and re.match(r'^#{2,4} ', l):
+                t = sem_md(l.split(' ', 1)[1])
+                titulos.update((t, t.split(' — ')[0]))
+        for k in ('skill_passos', 'skill_secoes'):
+            for item in y.get(k, []):
+                for t in (item[2] if len(item) > 2 else []):
+                    if t not in titulos:
+                        print(f'aviso: {k} "{item[0]}" aponta "{t}", que não existe na skill', file=sys.stderr)
         out['skill'] = {'versao': v.group(1) if v else '', 'data': '/'.join(v.group(2).split('-')[::-1]) if v else '',
                         'passos': y.get('skill_passos', []), 'estrutura': est, 'historico': hist, 'principios': princ}
     # rotinas: descrição do sobre.yml e situação da última leitura das tarefas agendadas

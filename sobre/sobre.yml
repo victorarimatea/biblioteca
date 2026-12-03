@@ -20,6 +20,7 @@ autor:
     Biblioteca nasce dessa ideia, estendida a toda a saúde pública do DF.
 
 versoes:
+  - [ "2.8", "03/12/2026", "Tópicos da skill de transcrição se abrem com o texto da versão vigente da skill; títulos e números em negrito no texto da norma sem sublinhado" ]
   - [ "2.7", "02/12/2026", "Página Conheça a Biblioteca: sobre a ferramenta, metodologia, skill de transcrição e rotinas automáticas, com gráficos" ]
   - [ "2.6", "02/12/2026", "Filtros aninhados no menu: tipo de filtro, depois temas, depois subtemas" ]
   - [ "2.5", "02/12/2026", "Menu lateral com filtros, sobre a ferramenta, metodologia, skill de transcrição e rotinas automáticas" ]
@@ -46,16 +47,17 @@ metodologia:
   - [ "Publicação", "A entrega vai para o repositório depois das checagens automáticas, e esta página é republicada com os dados novos." ]
   - [ "Revisão", "A vigência é conferida de novo na fonte compilada: a cada 3 meses nas consolidações e normas muito alteradas, a cada 6 meses nas demais." ]
 
+# Terceiro elemento: títulos das seções da skill (parte antes de " — ") mostradas ao abrir o passo.
 skill_passos:
-  - [ "Contexto", "Identifica o documento, a fila de trabalho e o tipo de fonte." ]
-  - [ "Extração", "Lê o texto do PDF ou da página oficial, com regras próprias para cada fonte: SINJ-DF, DODF, página da internet, Word e tabelas orçamentárias." ]
-  - [ "Limpeza", "Retira cabeçalhos, rodapés e marcas de impressão e refaz os parágrafos." ]
-  - [ "Estrutura jurídica", "Separa artigos, parágrafos, incisos e alíneas, cada um no seu lugar." ]
-  - [ "Montagem", "Monta o arquivo em cinco seções: dados do documento, ficha técnica, observações, texto integral e controle de integridade." ]
-  - [ "Verificação", "Confere o resultado com regras automáticas e palavra a palavra com o original." ]
-  - [ "Nome e publicação", "Dá ao arquivo o nome padronizado e o publica no acervo." ]
-  - [ "Aprendizado", "Registra o que foi aprendido na transcrição como proposta de melhoria da própria skill." ]
-  - [ "Revisão", "Refaz ou corrige transcrições antigas quando a skill ou a norma mudam." ]
+  - [ "Contexto", "Identifica o documento, a fila de trabalho e o tipo de fonte.", [ "ETAPA 0" ] ]
+  - [ "Extração", "Lê o texto do PDF ou da página oficial, com regras próprias para cada fonte: SINJ-DF, DODF, página da internet, Word e tabelas orçamentárias.", [ "ETAPA 1" ] ]
+  - [ "Limpeza", "Retira cabeçalhos, rodapés e marcas de impressão e refaz os parágrafos.", [ "ETAPA 2" ] ]
+  - [ "Estrutura jurídica", "Separa artigos, parágrafos, incisos e alíneas, cada um no seu lugar.", [ "ETAPA 3" ] ]
+  - [ "Montagem", "Monta o arquivo em cinco seções: dados do documento, ficha técnica, observações, texto integral e controle de integridade.", [ "ETAPA 4" ] ]
+  - [ "Verificação", "Confere o resultado com regras automáticas e palavra a palavra com o original.", [ "ETAPA 5", "ETAPA 7.5" ] ]
+  - [ "Nome e publicação", "Dá ao arquivo o nome padronizado e o publica no acervo.", [ "ETAPA 6", "ETAPA 7" ] ]
+  - [ "Aprendizado", "Registra o que foi aprendido na transcrição como proposta de melhoria da própria skill.", [ "ETAPA 8" ] ]
+  - [ "Revisão", "Refaz ou corrige transcrições antigas quando a skill ou a norma mudam.", [ "ETAPA 9" ] ]
 
 rotinas:
   - id: trig_014JKGeFgFCk4JCvDQjHLbeL
@@ -134,9 +136,10 @@ autonomia:
     - Decisões de rumo da ferramenta e mudança da política de autonomia
   regra: Decisão sem resposta em 7 dias segue a recomendação registrada, exceto as reservadas ao responsável. Tudo fica no histórico do Git e pode ser desfeito.
 
+# Terceiro elemento: títulos das seções da skill (parte antes de " — ") mostradas ao abrir o tópico.
 skill_secoes:
-  - [ "Dados do documento", "Tipo, número, data, órgão, fonte, temas, vigência e relações, em campos que a ferramenta lê" ]
-  - [ "Ficha técnica", "Tabela com os doze dados de identificação do documento" ]
-  - [ "Observações da conversão", "Método de extração, fonte, conferência palavra a palavra e tudo o que foi feito no texto" ]
-  - [ "Conteúdo integral", "O texto inteiro do documento, com artigos, parágrafos, incisos, tabelas e figuras" ]
-  - [ "Controle de integridade", "Resultado da conversão e situação final" ]
+  - [ "Dados do documento", "Tipo, número, data, órgão, fonte, temas, vigência e relações, em campos que a ferramenta lê", [ "Seção 1" ] ]
+  - [ "Ficha técnica", "Tabela com os doze dados de identificação do documento", [ "Seção 2" ] ]
+  - [ "Observações da conversão", "Método de extração, fonte, conferência palavra a palavra e tudo o que foi feito no texto", [ "Seção 3" ] ]
+  - [ "Conteúdo integral", "O texto inteiro do documento, com artigos, parágrafos, incisos, tabelas e figuras", [ "Seção 4", "Convenção especial" ] ]
+  - [ "Controle de integridade", "Resultado da conversão e situação final", [ "Seção 5" ] ]
