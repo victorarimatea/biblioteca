@@ -340,27 +340,19 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 @media(max-width:600px){h1{font-size:24px}.texto{font-size:16px}}
 
 /* cabeçalho de camada no índice do acervo (D056) */
-/* fundo por camada, paleta Espectro frio (D057): fundo e marca de A a H nos três temas */
-:root{--cam-a:#efefff;--cam-a-marca:#6661a8;--cam-b:#e7f2ff;--cam-b-marca:#416cab;--cam-c:#e1f5ff;--cam-c-marca:#0076a0;--cam-d:#def7f8;--cam-d-marca:#007e85;--cam-e:#e2f7ed;--cam-e-marca:#067f5c;--cam-f:#f6f1de;--cam-f-marca:#806a00;--cam-g:#eef1f5;--cam-g-marca:#757b81;--cam-h:#f1f4f8;--cam-h-marca:#757b81}
-:root[data-tema="pastel"]{--cam-a:#e9eaf9;--cam-a-marca:#5e5c92;--cam-b:#e3ecf9;--cam-b-marca:#446493;--cam-c:#deeef7;--cam-c-marca:#256b8b;--cam-d:#dcf0f1;--cam-d-marca:#007176;--cam-e:#dff0e8;--cam-e-marca:#2a7257;--cam-f:#efebdc;--cam-f-marca:#726222;--cam-g:#f1eae3;--cam-g-marca:#76706a;--cam-h:#f3ede5;--cam-h-marca:#76706a}
-:root[data-tema="escuro"]{--cam-a:#3a3a48;--cam-a-marca:#b7b7f3;--cam-b:#343c48;--cam-b-marca:#9cc0f5;--cam-c:#303e46;--cam-c-marca:#84c8eb;--cam-d:#2d4041;--cam-d-marca:#77cfd3;--cam-e:#314039;--cam-e-marca:#88d0b0;--cam-f:#403c2e;--cam-f-marca:#cfbe7e;--cam-g:#3a3c3f;--cam-g-marca:#a8afb5;--cam-h:#353739;--cam-h-marca:#a8afb5}
-[data-cam]{--cb:var(--surface);--cm:var(--accent)}
-[data-cam="A"]{--cb:var(--cam-a);--cm:var(--cam-a-marca)}[data-cam="B"]{--cb:var(--cam-b);--cm:var(--cam-b-marca)}[data-cam="C"]{--cb:var(--cam-c);--cm:var(--cam-c-marca)}[data-cam="D"]{--cb:var(--cam-d);--cm:var(--cam-d-marca)}[data-cam="E"]{--cb:var(--cam-e);--cm:var(--cam-e-marca)}[data-cam="F"]{--cb:var(--cam-f);--cm:var(--cam-f-marca)}[data-cam="G"]{--cb:var(--cam-g);--cm:var(--cam-g-marca)}[data-cam="H"]{--cb:var(--cam-h);--cm:var(--cam-h-marca)}
-.cam-b{background:var(--cb);border-radius:14px;padding:2px 4px 4px;margin:0 0 6px}
-.cam-b .cam-g{margin:6px 0 2px;padding:0 8px;align-items:center}
-.cam-g .num{width:24px;height:24px;border-radius:50%;background:var(--cm);color:#fff;display:grid;place-items:center;font:600 12px var(--font-mono);flex:none}
-:root[data-tema="escuro"] .cam-g .num,:root[data-tema="escuro"] .sw-cam{color:#1c2633}
-.grupos .cam-b button[data-g]:hover{background:color-mix(in srgb,var(--surface) 55%,transparent)}
-.grupos .cam-b button[data-g][aria-current="true"]{background:var(--surface)}
-.secao.tl[data-cam] .nome-g,.secao.tl[data-cam] .sem-seta .nome-g:hover{background:var(--cb)}
-.secao.tl[data-cam] .num-g{border-color:var(--cm)}
-.ficha[data-cam]{background:var(--cb);border-color:transparent}
-.ficha[data-cam] dl .sel{background:var(--surface)}
-.g-trilho.arvore>li[data-cam] .c{background:var(--cb);border-color:transparent}
-.g-trilho.arvore>li[data-cam] .n{background:var(--cm)}
-:root[data-tema="escuro"] .g-trilho.arvore>li[data-cam] .n{color:#1c2633}
-.gr .sw-cam{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--cm);color:#fff;font:600 10px var(--font-mono);margin-right:6px;vertical-align:-3px;letter-spacing:0}
-.cam-g{display:flex;gap:8px;align-items:baseline;margin:14px 0 4px;padding:0 10px;font-size:13px;font-weight:700;color:var(--muted)}.cam-g .num{color:var(--ink)}.cam-g .qt{margin-left:auto;font-weight:400}
+/* cor da camada (D060): petróleo para as normas primárias (A a C) e terra para as infralegais (D a F), do escuro ao claro
+   dentro de cada família; G e H neutros. Só no círculo da letra, sem borda; letra em contraste de 4,8:1 ou mais nos três temas */
+:root{--cam-a:#0F2C3D;--cam-a-letra:#fff;--cam-b:#2D4F56;--cam-b-letra:#fff;--cam-c:#547A6E;--cam-c-letra:#fff;--cam-d:#6E4E3D;--cam-d-letra:#fff;--cam-e:#A35A41;--cam-e-letra:#fff;--cam-f:#BD8A5E;--cam-f-letra:#1f2a37;--cam-g:#A6B7A1;--cam-g-letra:#1f2a37;--cam-h:#D4C8B5;--cam-h-letra:#1f2a37}
+:root[data-tema="escuro"]{--cam-a:#6a98b3;--cam-a-letra:#1c2633;--cam-b:#6f9ea4;--cam-b-letra:#1c2633;--cam-c:#8fb3a5;--cam-c-letra:#1c2633;--cam-d:#b38b74;--cam-d-letra:#1c2633;--cam-e:#d58c71;--cam-e-letra:#1c2633;--cam-f:#dcb48d;--cam-f-letra:#1c2633;--cam-g:#a6b7a1;--cam-g-letra:#1c2633;--cam-h:#d4c8b5;--cam-h-letra:#1c2633}
+[data-cam]{--cb:var(--surface);--ct:var(--ink)}[data-cam="A"]{--cb:var(--cam-a);--ct:var(--cam-a-letra)}[data-cam="B"]{--cb:var(--cam-b);--ct:var(--cam-b-letra)}[data-cam="C"]{--cb:var(--cam-c);--ct:var(--cam-c-letra)}[data-cam="D"]{--cb:var(--cam-d);--ct:var(--cam-d-letra)}[data-cam="E"]{--cb:var(--cam-e);--ct:var(--cam-e-letra)}[data-cam="F"]{--cb:var(--cam-f);--ct:var(--cam-f-letra)}[data-cam="G"]{--cb:var(--cam-g);--ct:var(--cam-g-letra)}[data-cam="H"]{--cb:var(--cam-h);--ct:var(--cam-h-letra)}
+.cam-b{margin:0 0 2px}
+.cam-b .cam-g{margin:12px 0 2px;padding:0 10px;align-items:center;color:var(--ink);font-weight:600}
+.letra-cam,.cam-g .num,.gr .sw-cam{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--cb);color:var(--ct);font:600 12px var(--font-mono);flex:none;letter-spacing:0}
+.gr .sw-cam{width:18px;height:18px;font-size:10px;margin-right:6px;vertical-align:-3px}
+.letra-cam{margin-right:8px;vertical-align:-1px;width:22px;height:22px;font-size:11px}
+.secao.tl[data-cam] .num-g{background:var(--cb);border:0;color:var(--ct);font-weight:600}
+.g-trilho.arvore>li[data-cam] .n{background:var(--cb);color:var(--ct)}
+.cam-g{display:flex;gap:8px;align-items:baseline;margin:14px 0 4px;padding:0 10px;font-size:13px;font-weight:700;color:var(--muted)}.cam-g .qt{margin-left:auto;font-weight:400}
 /* menu lateral (D044) */
 .mlat{display:none;counter-reset:sec}
 .ml-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding-left:var(--inset)}
@@ -577,7 +569,7 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 <div id="cabTema" hidden></div>
 <section id="busca" hidden></section>
 <main id="catalogo"></main>
-<footer id="rodape">Versão 3.2 (fundo Serra) · 03/12/2026</footer>
+<footer id="rodape">Versão 3.3 (fundo suave) · 03/12/2026</footer>
 </div>
 
 <aside class="lateral" id="lateral"><div class="wrap"><p class="sobre">Encontrado no acervo</p><div id="latConteudo"><p class="dica">Enquanto o Claude analisa a pergunta, aparecem aqui os documentos e dispositivos que contêm as palavras dela. Toque num número da resposta para ver o trecho da norma destacado no documento.</p></div></div></aside>
@@ -1311,7 +1303,7 @@ function montaGuia(){const S=CAT.sobre,R=$('#gConteudo'),N=$('#gNav'),A=$('#gAba
   gSub(s,'metodo-passos','O caminho de cada documento');add('metodo','metodo-passos','O caminho de cada documento');s.append(gTrilho(S.metodologia));
   if(HQ().camadas.length){gSub(s,'metodo-arvore','Árvore da força normativa');add('metodo','metodo-arvore','Árvore da força normativa');
     s.append(E('p','g-lead','Cada documento responde a duas perguntas: que força tem (a camada) e quem o emitiu (o ramo). Entre ramos lado a lado não há hierarquia, há competência. Protocolos e notas técnicas valem com a força do ato que os aprova. As regras estão no arquivo hierarquia.yml do acervo.'));
-    s.append(gTrilho(HQ().camadas.map(c=>{const ds=DOCS.filter(d=>d.cam===c[0]);const rs=[...new Set(ds.map(rotuloRamo))];return[`${c[0]} · ${c[1]}${c[3]?' (sem força normativa)':''} — ${ds.length} ${ds.length===1?'documento':'documentos'}`,c[2]+(rs.length?' Ramos: '+rs.join(', ')+'.':'')]}),'arvore'));const ol=s.querySelector('.g-trilho.arvore');if(ol)[...ol.children].forEach((li,i)=>{const c=HQ().camadas[i];if(c)li.dataset.cam=c[0]})}
+    s.append(gTrilho(HQ().camadas.map(c=>{const ds=DOCS.filter(d=>d.cam===c[0]);const rs=[...new Set(ds.map(rotuloRamo))];return[`${c[0]} · ${c[1]}${c[3]?' (sem força normativa)':''} — ${ds.length} ${ds.length===1?'documento':'documentos'}`,c[2]+(rs.length?' Ramos: '+rs.join(', ')+'.':'')]}),'arvore'));const ol=s.querySelector('.g-trilho.arvore');if(ol)[...ol.children].forEach((li,i)=>{const c=HQ().camadas[i];if(c){li.dataset.cam=c[0];const n=li.querySelector('.n');if(n)n.textContent=c[0]}})}
   if(S.caminho){const ch=E('div','g-cadeia');S.caminho.forEach((x,i)=>{if(i)ch.append(E('span','sep','→'));ch.append(E('span','e',x))});gSub(s,'metodo-situacoes','Situações de uma norma');add('metodo','metodo-situacoes','Situações');s.append(ch)}
   if(S.fontes){gSub(s,'metodo-fontes','Fonte oficial, nesta ordem');add('metodo','metodo-fontes','Fontes oficiais');const g=E('div','g-cartoes');for(const[t,x]of S.fontes)g.append(gEl('div','k',E('b',null,t),E('p',null,x)));s.append(g)}
   if(S.camadas){gSub(s,'metodo-camadas','Camadas de um tema completo');add('metodo','metodo-camadas','Camadas');const w=E('div','g-camadas');S.camadas.forEach(([t,x],i)=>{const l=E('div','l');l.style.setProperty('--w',(100-11*i)+'%');l.append(E('span','n',String(i+1)),gEl('div',null,E('b',null,t),E('span',null,x)));w.append(l)});s.append(w);s.append(E('p','g-nota','Um tema está completo quando tem pelo menos uma norma vigente em cada camada que se aplica a ele.'))}
@@ -1375,10 +1367,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!guia.hidden&&!menu
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(menuAberto)fechaMenu();else if(janela)fechaJanela();else if(!leitor.hidden)fechaLeitor();else if(!conv.hidden)fechaConversa()});
 
 function ficha(d){
-  const F=$('#ficha');F.textContent='';if(d.cam)F.dataset.cam=d.cam;else delete F.dataset.cam;F.append(E('h2',null,d.curto));if(d.ementa)F.append(E('p','em',d.ementa));
+  const F=$('#ficha');F.textContent='';F.append(E('h2',null,d.curto));if(d.ementa)F.append(E('p','em',d.ementa));
   const dl=E('dl');const add=(k,v,el)=>{if(!v&&!el)return;dl.append(E('dt',null,k));const dd=E('dd');if(el)dd.append(el);else dd.textContent=v;dl.append(dd)};
   add('Situação',null,E('span','sel '+d.vig,SITU[d.vig]||d.vig));
-  if(d.cam){const ci=camInfo(d.cam);add('Força normativa',`${d.cam} · ${ci[1]} — ${rotuloRamo(d)}`);
+  if(d.cam){const ci=camInfo(d.cam);const fz=E('span');fz.dataset.cam=d.cam;fz.append(E('span','letra-cam',d.cam),`${ci[1]} — ${rotuloRamo(d)}`);add('Força normativa',null,fz);
     const ap=(d.rel||[]).find(r=>r[0]==='aprovado-por');if(ci[4]==='emprestada')add('Força emprestada',ap?`vale com a força do ato que o aprovou: ${ap[1]}`:'ato de aprovação não localizado no documento: orientação técnica');
     else if(ci[4]==='ordinatoria')add('Alcance','ato ordinatório: organiza o serviço e orienta condutas, sem criar obrigação para terceiros')}
   if(d.orgao||d.unid)add('Emitido por',[HQ().orgaos[d.orgao],d.unid].filter(Boolean).join(' · '));
@@ -1622,17 +1614,18 @@ T.addEventListener('click',e=>{const img=e.target.closest('img');if(!img||!img.s
   v.append(i,x,aj);document.body.append(v);anima(v,[{opacity:0},{opacity:1}],.30)});
 }
 </script>
-<!-- Fundo "Serra" (Topográfico) · Biblioteca de fundos 7.9 · intensidade 2× · densidade 100%
+<!-- Fundo "Serra" (Topográfico) · Biblioteca de fundos 7.9 · intensidade 0,6× (marca d'água; a linha escolhida tinha 2×) · densidade 100%
      Desenho gerado no aparelho para o tamanho da tela (não se repete). Fica fixo atrás da página.
      Cole antes de </body>. Usa o atributo data-tema (claro, pastel, escuro) do <html>. Cartões devem ter fundo sólido. -->
 <style>
 :root,:root[data-tema="claro"]{--fundo-o:0.225;--fundo-line:#2c5a8e;--fundo-bg:#f4f7fb}
 :root[data-tema="pastel"]{--fundo-o:0.3;--fundo-line:#7a4f2c;--fundo-bg:#f2ebe0}
 :root[data-tema="escuro"]{--fundo-o:0.195;--fundo-line:#dfe6f0;--fundo-bg:#2a303a}
-#fundo-camada{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+#fundo-camada{position:absolute;top:0;left:0;width:100%;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 140px,transparent 460px);mask-image:linear-gradient(#000 0,#000 140px,transparent 460px)}
+#fundo-camada canvas{position:absolute;left:0;width:100%;display:block}
 </style>
 <script>
-(()=>{const P={"id":"serra","gen":"serra","S":0.4,"G":100000,"layers":[{"r":"line","w":0.506,"o":1},{"r":"line","w":0.949,"o":1}]},INT=2,ESC=1,FX=0.500000,FY=0.500000;
+(()=>{const P={"id":"serra","gen":"serra","S":0.4,"G":100000,"layers":[{"r":"line","w":0.506,"o":1},{"r":"line","w":0.949,"o":1}]},INT=0.6,ESC=1,FX=0.500000,FY=0.500000;
 function GEN(){
   /* padrões gerados no aparelho: desenho único para o tamanho da tela, sem ladrilho que se repete */
   function rnd(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
@@ -2134,12 +2127,20 @@ function GEN(){
   return {svg,draw,has:k=>!!M[k]};
 }
 const GN=GEN();
-function draw(){const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue("--fundo-"+n).trim();
-  let el=document.getElementById("fundo-camada");if(!el){el=document.createElement("canvas");el.id="fundo-camada";document.body.prepend(el);}
-  const W=innerWidth,H=innerHeight,d=Math.min(2,devicePixelRatio||1);el.width=Math.round(W*d);el.height=Math.round(H*d);
-  const c=el.getContext("2d");c.setTransform(d,0,0,d,0,0);GN.draw(c,P,g,(parseFloat(g("o"))||.2)*INT,FX*P.G,FY*P.G,(P.S||1)*ESC,W,H);}
-draw();new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["data-tema"]});
-let t,lw=innerWidth;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(draw,250);});
+/* rola com a página, só no topo, como papel timbrado (D059, D060): uma faixa de 1200 px que some aos 460 px pela máscara */
+const FAIXA=1200;let box,faixas=[],W0=0,H0=0,io;
+function cor(){const cs=getComputedStyle(document.documentElement);return n=>cs.getPropertyValue("--fundo-"+n).trim();}
+function pinta(cv){const i=+cv.dataset.i,W=W0,h=FAIXA,d=Math.min(2,devicePixelRatio||1),g=cor(),k=(P.S||1)*ESC;
+  cv.width=Math.round(W*d);cv.height=Math.round(h*d);const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);
+  const cy=FY*P.G+(i*FAIXA+h/2-H0/2)/k;GN.draw(c,P,g,(parseFloat(g("o"))||.2)*INT,FX*P.G,cy,k,W,h);cv.dataset.ok="1";}
+function monta(){if(!box){box=document.createElement("div");box.id="fundo-camada";box.setAttribute("aria-hidden","true");document.body.prepend(box);
+    io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!e.target.dataset.ok)pinta(e.target)},{rootMargin:"800px 0px"});}
+  const H=Math.min(Math.max(document.body.offsetHeight,innerHeight),FAIXA),n=1;/* fundo só no topo (D060): uma faixa basta */box.style.height=H+"px";
+  while(faixas.length<n){const cv=document.createElement("canvas"),i=faixas.length;cv.dataset.i=i;cv.style.top=(i*FAIXA)+"px";cv.style.height=FAIXA+"px";box.append(cv);faixas.push(cv);io.observe(cv);}}
+function refaz(){W0=innerWidth;H0=innerHeight;for(const cv of faixas){delete cv.dataset.ok;io.unobserve(cv);io.observe(cv);}}
+W0=innerWidth;H0=innerHeight;monta();new ResizeObserver(monta).observe(document.body);
+new MutationObserver(refaz).observe(document.documentElement,{attributes:true,attributeFilter:["data-tema"]});
+let t,lw=innerWidth;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(()=>{if(innerWidth!==lw){lw=innerWidth;refaz()}},250);});
 })();
 </script>
 </body>
