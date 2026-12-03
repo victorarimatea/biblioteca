@@ -1647,7 +1647,7 @@ T.addEventListener('click',e=>{const img=e.target.closest('img');if(!img||!img.s
 :root,:root[data-tema="claro"]{--fundo-o:0.225;--fundo-line:#2c5a8e;--fundo-bg:#f4f7fb}
 :root[data-tema="pastel"]{--fundo-o:0.3;--fundo-line:#7a4f2c;--fundo-bg:#f2ebe0}
 :root[data-tema="escuro"]{--fundo-o:0.195;--fundo-line:#dfe6f0;--fundo-bg:#2a303a}
-#fundo-camada{position:absolute;top:0;left:0;width:100%;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 140px,transparent 460px);mask-image:linear-gradient(#000 0,#000 140px,transparent 460px)}
+#fundo-camada{position:absolute;top:0;left:0;width:100%;z-index:-1;pointer-events:none;overflow:hidden}
 #fundo-camada canvas{position:absolute;left:0;width:100%;display:block}
 </style>
 <script>
@@ -2153,7 +2153,7 @@ function GEN(){
   return {svg,draw,has:k=>!!M[k]};
 }
 const GN=GEN();
-/* rola com a página, só no topo, como papel timbrado (D059, D060): uma faixa de 1200 px que some aos 460 px pela máscara */
+/* rola com a página, homogêneo da primeira à última linha (D061): faixas de 1200 px desenhadas quando se aproximam da tela */
 const FAIXA=1200;let box,faixas=[],W0=0,H0=0,io;
 function cor(){const cs=getComputedStyle(document.documentElement);return n=>cs.getPropertyValue("--fundo-"+n).trim();}
 function pinta(cv){const i=+cv.dataset.i,W=W0,h=FAIXA,d=Math.min(2,devicePixelRatio||1),g=cor(),k=(P.S||1)*ESC;
@@ -2161,7 +2161,7 @@ function pinta(cv){const i=+cv.dataset.i,W=W0,h=FAIXA,d=Math.min(2,devicePixelRa
   const cy=FY*P.G+(i*FAIXA+h/2-H0/2)/k;GN.draw(c,P,g,(parseFloat(g("o"))||.2)*INT,FX*P.G,cy,k,W,h);cv.dataset.ok="1";}
 function monta(){if(!box){box=document.createElement("div");box.id="fundo-camada";box.setAttribute("aria-hidden","true");document.body.prepend(box);
     io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!e.target.dataset.ok)pinta(e.target)},{rootMargin:"800px 0px"});}
-  const H=Math.min(Math.max(document.body.offsetHeight,innerHeight),FAIXA),n=1;/* fundo só no topo (D060): uma faixa basta */box.style.height=H+"px";
+  const H=Math.max(document.documentElement.scrollHeight,document.body.offsetHeight,innerHeight),n=Math.ceil(H/FAIXA);box.style.height=H+"px";
   while(faixas.length<n){const cv=document.createElement("canvas"),i=faixas.length;cv.dataset.i=i;cv.style.top=(i*FAIXA)+"px";cv.style.height=FAIXA+"px";box.append(cv);faixas.push(cv);io.observe(cv);}}
 function refaz(){W0=innerWidth;H0=innerHeight;for(const cv of faixas){delete cv.dataset.ok;io.unobserve(cv);io.observe(cv);}}
 W0=innerWidth;H0=innerHeight;monta();new ResizeObserver(monta).observe(document.body);
