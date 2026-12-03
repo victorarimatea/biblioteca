@@ -339,6 +339,8 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 .visor .redondo.aj{right:68px}
 @media(max-width:600px){h1{font-size:24px}.texto{font-size:16px}}
 
+/* cabeçalho de camada no índice do acervo (D056) */
+.cam-g{display:flex;gap:8px;align-items:baseline;margin:14px 0 4px;padding:0 10px;font-size:13px;font-weight:700;color:var(--muted)}.cam-g .num{color:var(--ink)}.cam-g .qt{margin-left:auto;font-weight:400}
 /* menu lateral (D044) */
 .mlat{display:none;counter-reset:sec}
 .ml-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding-left:var(--inset)}
@@ -555,7 +557,7 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 <div id="cabTema" hidden></div>
 <section id="busca" hidden></section>
 <main id="catalogo"></main>
-<footer id="rodape">Versão 2.8 (tópicos da skill expansíveis) · 03/12/2026</footer>
+<footer id="rodape">Versão 3.0 (árvore da força normativa) · 03/12/2026</footer>
 </div>
 
 <aside class="lateral" id="lateral"><div class="wrap"><p class="sobre">Encontrado no acervo</p><div id="latConteudo"><p class="dica">Enquanto o Claude analisa a pergunta, aparecem aqui os documentos e dispositivos que contêm as palavras dela. Toque num número da resposta para ver o trecho da norma destacado no documento.</p></div></div></aside>
@@ -695,7 +697,7 @@ function cartao(d,modo){const b=E('button','doc');b.append(E('b',null,d.curto));
   return b}
 const SETA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 function ligacao(texto,id){const l=E('button','ligacao');l.type='button';l.innerHTML=SETA;l.append(E('span',null,texto));l.onclick=e=>{e.stopPropagation();abreDoc(id)};return l}
-const RELN={altera:'Altera','alterada-por':'Alterada por',revoga:'Revoga','revogada-por':'Revogada por',regulamenta:'Regulamenta','regulamentada-por':'Regulamentada por','fundamenta-se-em':'Fundamenta-se em'};
+const RELN={altera:'Altera','alterada-por':'Alterada por',revoga:'Revoga','revogada-por':'Revogada por',regulamenta:'Regulamenta','regulamentada-por':'Regulamentada por','fundamenta-se-em':'Fundamenta-se em',aprova:'Aprova','aprovado-por':'Aprovado por'};
 function alterna(sec,abrir){
   const corpo=sec.querySelector('.corpo'),aberta=sec.classList.contains('aberta');if(abrir===aberta)return;
   const h0=corpo.offsetHeight;sec.classList.toggle('aberta',abrir);corpo.hidden=false;
@@ -706,14 +708,23 @@ function alterna(sec,abrir){
 const ROT={'03-portarias-ministeriais':'Ministério da Saúde e CIT','06-resolucoes-conselhos-profissionais':'Outros conselhos','07-instrumentos-planejamento':'Planejamento','10-protocolos-e-notas-tecnicas':'Protocolos e notas técnicas'};
 const rotulo=(g,nome)=>ROT[g]||nome;
 const mesa=()=>innerWidth>=1100;
-const HIER=[['h1','Constituição e leis','Constituição e leis'],['h2','Decretos','Decretos'],['h3','Portarias, resoluções e deliberações','Portarias e resoluções'],['h4','Instruções normativas e ordens de serviço','Instruções e ordens'],['h5','Protocolos, manuais e notas técnicas','Protocolos e notas'],['h6','Planos, relatórios e gestão','Planos e relatórios'],['h7','Referências externas e artigos','Referências e artigos'],['h8','Sem classificação','Sem classificação']];
-function nivel(d){const e=d.especie,n=d.natureza;
-  if(n==='normativa'){if(['constituicao','lei-organica','lei-complementar','lei'].includes(e))return'h1';if(e==='decreto')return'h2';if(['portaria','resolucao','deliberacao'].includes(e))return'h3';return'h4'}
-  return{assistencial:'h5',gestao:'h6','referencia-externa':'h7',artigo:'h7'}[n]||'h8'}
+/* árvore da força normativa (D050 a D056): camadas, ramos e sub-ramos vêm do catálogo (hierarquia.yml do acervo) */
+const HQ=()=>(CAT&&CAT.hierarquia)||{camadas:[],ramos:[],subramos:{},orgaos:{}};
+const RAMO_ORD=['federal','conselhos','distrital','internacional'];
+const CAM_CURTO={A:'Constitucionais',B:'Leis',C:'Decretos',D:'Setoriais',E:'Técnico-assistenciais',F:'Ordinatórios',G:'Planejamento',H:'Referências'};
+const camInfo=c=>(HQ().camadas.find(x=>x[0]===c)||[c,'Sem camada','',false]);
+const ramoNome=r=>(HQ().ramos.find(x=>x[0]===r)||[r,r||'Sem ramo'])[1];
+const subNome=s=>(HQ().subramos||{})[s]||s;
+const chaveH=d=>(d.cam||'~')+'|'+(d.ramo||'')+'|'+(d.sub||'');
+function ordemH(d){const ci=HQ().camadas.findIndex(x=>x[0]===d.cam),ri=RAMO_ORD.indexOf(d.ramo),si=Object.keys(HQ().subramos||{}).indexOf(d.sub||'');
+  return(ci<0?99:ci)*10000+(ri<0?9:ri)*100+(si<0?0:si+1)}
+function rotuloRamo(d){return d.sub?subNome(d.sub):ramoNome(d.ramo)}
+function gruposH(lista){const m=new Map();for(const d of[...lista].sort((a,b)=>ordemH(a)-ordemH(b))){const k=chaveH(d);if(!m.has(k))m.set(k,[]);m.get(k).push(d)}
+  return[...m].map(([k,ds])=>{const d=ds[0],ci=camInfo(d.cam);return{g:'h:'+k,cam:d.cam||'?',camNome:ci[1],nome:`${ci[1]} — ${rotuloRamo(d)}`,curto:rotuloRamo(d),ds:ds.sort((a,b)=>quando(a)<quando(b)?-1:quando(a)>quando(b)?1:0),n:d.cam||'?'}})}
 const quando=d=>/^\d{4}-\d{2}-\d{2}/.test(d.publicacao)?d.publicacao.slice(0,10):(d.ano||'9999');
 function agrupa(lista){
-  if(temaUnico()){const out=[];let n=0;for(const[g,nome,curto]of HIER){const ds=lista.filter(d=>nivel(d)===g).sort((a,b)=>quando(a)<quando(b)?-1:quando(a)>quando(b)?1:0);if(ds.length)out.push({g,nome,curto,ds,n:++n})}return{gs:out,modo:'tema'}}
-  const out=[];let n=0;for(const[g,nome]of Object.entries(G)){n++;const ds=lista.filter(d=>d.grupo===g);if(ds.length)out.push({g,nome,curto:rotulo(g,nome),ds,n})}return{gs:out,modo:''}}
+  if(!(CAT&&CAT.hierarquia)){const out=[];let n=0;for(const[g,nome]of Object.entries(G)){n++;const ds=lista.filter(d=>d.grupo===g);if(ds.length)out.push({g,nome,curto:rotulo(g,nome),ds,n})}return{gs:out,modo:temaUnico()?'tema':''}}
+  return{gs:gruposH(lista),modo:temaUnico()?'tema':''}}
 let grupoSel=guarda.get('bib-grupo',''),ultLista=null,ultTudo=false,eraMesa=null;
 const VAZIO='Nenhum documento com esse nome ou número nos filtros escolhidos. Toque na lupa e em Buscar para procurar no texto integral.';
 /* ---------- linha do tempo dos grupos (D041) ---------- */
@@ -723,7 +734,7 @@ const porData=(a,b)=>quando(a)<quando(b)?-1:quando(a)>quando(b)?1:0;
 const roArcos=new ResizeObserver(es=>{for(const e of es)arcos(e.target)});
 function secaoTL(x,modo,aberta,colapsa){
   const sec=E('section','secao tl');const cab=E('div','cab-g'+(colapsa?'':' sem-seta'));
-  const nome=E('button','nome-g');nome.type='button';nome.append(E('span','t',colapsa?x.curto:x.nome),E('span','qt',String(x.ds.length)));nome.title=x.nome;
+  const nome=E('button','nome-g');nome.type='button';nome.append(E('span','t',colapsa?(x.camNome?`${CAM_CURTO[x.cam]||x.camNome} · ${x.curto.replace(/ \(.*\)$/,'')}`:x.curto):x.nome),E('span','qt',String(x.ds.length)));nome.title=x.nome;
   cab.append(E('span','num-g',String(x.n)),nome);
   const corpo=E('div','corpo'),lt=E('div','linha-t');corpo.append(lt);
   for(const d of[...x.ds].sort(porData)){const it=E('div','it');it.dataset.id=d.id;it.style.setProperty('--cor',COR_VIG[d.vig]||'var(--muted)');it.append(E('span','pt'),cartao(d,modo));lt.append(it)}
@@ -748,8 +759,10 @@ function montaEstante(lista,abrirTudo){
   if(!gs.length){C.append(E('p','vazio',VAZIO));return}
   if(!gs.some(x=>x.g===grupoSel))grupoSel=gs[0].g;
   const secoes=new Map();
+  let camAnt=null;
   for(const x of gs){secoes.set(x.g,secaoTL(x,modo,true,false));
-    const b=E('button');b.append(E('span','num',String(x.n).padStart(2,'0')),E('span',null,x.curto),E('span','qt',String(x.ds.length)));b.dataset.g=x.g;b.title=x.nome;
+    if(x.camNome&&x.cam!==camAnt){camAnt=x.cam;const q=gs.filter(y=>y.cam===x.cam).reduce((a,y)=>a+y.ds.length,0);const h=E('p','cam-g');h.append(E('span','num',x.cam),E('span',null,x.camNome),E('span','qt',String(q)));nav.append(h)}
+    const b=E('button');b.append(E('span','num',x.camNome?'':String(x.n).padStart(2,'0')),E('span',null,x.curto),E('span','qt',String(x.ds.length)));b.dataset.g=x.g;b.title=x.nome;
     b.onclick=()=>{if(abrirTudo){secoes.get(x.g).scrollIntoView({behavior:reduz?'auto':'smooth',block:'start'});return}
       if(grupoSel===x.g)return;grupoSel=x.g;guarda.set('bib-grupo',x.g);mostra()};nav.append(b)}
   function mostra(){
@@ -779,12 +792,12 @@ function filtra(q){
 /* ---------- filtros (RF01) e página do tema (RF12): etapa E3, D036 ---------- */
 const NOMES={vig:SITU,
   esfera:{federal:'Federal',distrital:'Distrital',institucional:'Institucional',internacional:'Internacional'},
-  natureza:{normativa:'Normativa',assistencial:'Assistencial',gestao:'Gestão','referencia-externa':'Referência externa',artigo:'Artigo'},
-  especie:{constituicao:'Constituição','lei-organica':'Lei orgânica','lei-complementar':'Lei complementar',lei:'Lei',decreto:'Decreto',portaria:'Portaria',resolucao:'Resolução',deliberacao:'Deliberação','instrucao-normativa':'Instrução normativa','ordem-de-servico':'Ordem de serviço',protocolo:'Protocolo','nota-tecnica':'Nota técnica',guia:'Guia ou manual',plano:'Plano',relatorio:'Relatório',artigo:'Artigo',outro:'Outro'}};
-const FACETAS=[['vig','Vigência'],['esfera','Esfera'],['natureza','Natureza'],['especie','Espécie'],['tema','Tema']];
+  natureza:{normativa:'Normativa',assistencial:'Assistencial',ordinatoria:'Ordinatória',gestao:'Gestão','referencia-externa':'Referência externa',artigo:'Artigo'},
+  especie:{constituicao:'Constituição','lei-organica':'Lei orgânica','lei-complementar':'Lei complementar',lei:'Lei',decreto:'Decreto',portaria:'Portaria',resolucao:'Resolução',deliberacao:'Deliberação','instrucao-normativa':'Instrução normativa','ordem-de-servico':'Ordem de serviço',protocolo:'Protocolo','nota-tecnica':'Nota técnica',manual:'Manual',guia:'Guia',plano:'Plano',relatorio:'Relatório',artigo:'Artigo',outro:'Outro','emenda-constitucional':'Emenda constitucional','medida-provisoria':'Medida provisória','decreto-legislativo':'Decreto legislativo',pcdt:'PCDT','linha-de-cuidado':'Linha de cuidado',pop:'POP',parecer:'Parecer','memorando-circular':'Memorando circular',circular:'Circular','oficio-circular':'Ofício circular',comunicado:'Comunicado'}};
+const FACETAS=[['vig','Vigência'],['esfera','Esfera'],['cam','Camada'],['especie','Espécie'],['tema','Tema']];
 const filtro={};for(const[f]of FACETAS)filtro[f]=new Set();
 try{const sv=JSON.parse(guarda.get('bib-filtros','{}'));for(const[f]of FACETAS)for(const v of sv[f]||[])filtro[f].add(v)}catch(e){}
-const valores=(d,f)=>f==='tema'?d.temas.map(t=>t[0]):[d[f]];
+const valores=(d,f)=>f==='tema'?d.temas.map(t=>t[0]):f==='cam'?[d.cam,d.cam+'|'+d.ramo]:[d[f]];
 let subSel=guarda.get('bib-subtema','')||null;
 const SUBCURTO={'organizacao-da-rede-de-urgencias':'Organização da RUE','upa-e-portas-hospitalares-de-urgencia':'UPA e portas de urgência','condutas-assistenciais-em-urgencia':'Condutas em urgência','politica-e-organizacao-da-regulacao':'Política e organização','acesso-em-urgencia-e-internacao':'Urgência e internação','escalonamento-operacional-e-centros-de-comando':'Escalonamento e comando','transferencias-inter-hospitalares':'Transferências','gestao-de-leitos-e-fluxo-interno':'Leitos e fluxo interno','_outros':'Outros do tema'};
 function subsDoTema(t){for(const e of(CAT&&CAT.taxonomia?CAT.taxonomia.eixos:[]))for(const x of e.temas)if(x[0]===t)return x[3]||[];return[]}
@@ -835,13 +848,15 @@ function abreFiltros(){const box=E('div','facetas');const abertos=new Set(PRIOR.
 
 
 /* ---------- linha de filtros (D040): caixas por prioridade e ícone para o resto ---------- */
-const PRIOR=['tema','vig','esfera','especie','natureza'];
+const PRIOR=['tema','vig','cam','esfera','especie'];
 const quantasCaixas=()=>innerWidth<600?2:innerWidth<1100?3:5;
 const NOMEF=Object.fromEntries(FACETAS);
-function rotuloValor(f,v){if(f==='tema')return temaInfo(v).nome;return(NOMES[f]&&NOMES[f][v])||v}
+function rotuloValor(f,v){if(f==='tema')return temaInfo(v).nome;if(f==='cam'){const[c,r]=String(v).split('|');return r?`${c} · ${ramoNome(r)}`:`${c} · ${camInfo(c)[1]}`}return(NOMES[f]&&NOMES[f][v])||v}
 function opcoesDe(f){const conta=new Map();for(const d of DOCS){if(!passa(d,f))continue;for(const v of valores(d,f))if(v!=null)conta.set(v,(conta.get(v)||0)+1)}
   const grupos=[];
   if(f==='tema'){grupos.push([null,temasAZ().filter(t=>conta.get(t[0])||filtro.tema.has(t[0])).map(t=>[t[0],t[1],conta.get(t[0])||0])])}
+  else if(f==='cam'){for(const[c,nome]of HQ().camadas){if(!conta.get(c)&&!filtro.cam.has(c))continue;const it=[[c,'Toda a camada',conta.get(c)||0]];
+      const rs=RAMO_ORD.filter(r=>conta.get(c+'|'+r)||filtro.cam.has(c+'|'+r));if(rs.length>1)for(const r of rs)it.push([c+'|'+r,ramoNome(r),conta.get(c+'|'+r)||0]);grupos.push([`${c} · ${nome}`,it])}}
   else{const ordem=Object.keys(NOMES[f]);const it=[...ordem,...[...conta.keys()].filter(v=>!ordem.includes(v))].filter(v=>conta.get(v)||filtro[f].has(v)).map(v=>[v,rotuloValor(f,v),conta.get(v)||0]);grupos.push([null,it])}
   return grupos}
 let caixasN=0;
@@ -1015,7 +1030,7 @@ function ferramentas(prog){
   {name:'ficha',description:'Devolve a ficha de um documento pelo documento_id: título, tipo, publicação, situação de vigência com o detalhe, fonte oficial, temas e se foi dividido em partes.',
    inputSchema:{type:'object',properties:{documento_id:{type:'string'}},required:['documento_id']},
    execute:async({documento_id})=>{const d=BY[String(documento_id||'').split('#')[0]];if(!d)throw new Error('documento inexistente');prog('Consultando a ficha: '+d.curto);
-     return{documento_id:d.id,titulo:d.titulo,tipo:d.tipo,publicacao:d.publicacao,situacao:SITU[d.vig]||d.vig,detalhe:d.status,fonte:d.fonte,temas:d.temas.map(t=>t[1]),esfera:d.esfera,especie:d.especie,dispositivos:d.nu,dividido_em_partes:d.partes?d.partes.length:0}}}]}
+     return{documento_id:d.id,titulo:d.titulo,tipo:d.tipo,publicacao:d.publicacao,situacao:SITU[d.vig]||d.vig,detalhe:d.status,fonte:d.fonte,temas:d.temas.map(t=>t[1]),esfera:d.esfera,especie:d.especie,camada:d.cam?`${d.cam} · ${camInfo(d.cam)[1]}`:null,ramo:d.cam?rotuloRamo(d):null,orgao_emissor:HQ().orgaos[d.orgao]||null,aprovado_por:((d.rel||[]).find(r=>r[0]==='aprovado-por')||[])[1]||null,dispositivos:d.nu,dividido_em_partes:d.partes?d.partes.length:0}}}]}
 const REGRAS=`Você conversa com um gestor da Secretaria de Saúde do Distrito Federal sobre o acervo normativo transcrito da Biblioteca SES-DF, que você consulta pelas ferramentas catalogo, buscar, ler e ficha. Escreva sempre em português do Brasil.
 Regras:
 1. Nada de memória própria: toda afirmação vem de um dispositivo que você leu pelas ferramentas. Antes de afirmar o que um artigo determina, leia-o com ler.
@@ -1264,15 +1279,18 @@ function montaGuia(){const S=CAT.sobre,R=$('#gConteudo'),N=$('#gNav'),A=$('#gAba
   /* 1 Sobre */
   let s=gCap('sobre','Capítulo 1','Sobre a ferramenta',S.proposta.replace(/\s+/g,' '));
   const nTemas=CAT.taxonomia.eixos.reduce((a,e)=>a+e.temas.length,0);
-  const st=E('div','g-stats');for(const[n,r]of[[DOCS.length,'documentos no acervo'],[CAT.dispositivos.toLocaleString('pt-BR'),'artigos, parágrafos e incisos localizáveis'],[nTemas,`temas em ${CAT.taxonomia.eixos.length} eixos`],[Object.keys(G).length,'categorias de origem']]){st.append(gEl('div','s',E('b',null,String(n)),E('span',null,r)))}
+  const st=E('div','g-stats');for(const[n,r]of[[DOCS.length,'documentos no acervo'],[CAT.dispositivos.toLocaleString('pt-BR'),'artigos, parágrafos e incisos localizáveis'],[nTemas,`temas em ${CAT.taxonomia.eixos.length} eixos`],[HQ().camadas.length||Object.keys(G).length,HQ().camadas.length?'camadas da árvore da força normativa':'categorias de origem']]){st.append(gEl('div','s',E('b',null,String(n)),E('span',null,r)))}
   gSub(s,'sobre-numeros','O acervo em números');add('sobre','sobre-numeros','O acervo em números');s.append(st);
-  const gr=E('div','g-grade2');gr.append(gBarras('Esfera',gConta('esfera'),DOCS.length),gBarras('Natureza',gConta('natureza'),DOCS.length),gBarras('Vigência',gConta('vig'),DOCS.length,COR_VIG));s.append(gr);
+  const gr=E('div','g-grade2');gr.append(gBarras('Esfera',gConta('esfera'),DOCS.length),gBarras('Camada',HQ().camadas.map(c=>[`${c[0]} · ${c[1]}`,DOCS.filter(d=>d.cam===c[0]).length]).filter(x=>x[1]),DOCS.length),gBarras('Vigência',gConta('vig'),DOCS.length,COR_VIG));s.append(gr);
   gSub(s,'sobre-autor','Autor');add('sobre','sobre-autor','Autor');
   const iniciais=S.autor.nome.split(' ').filter(x=>x.length>2).map(x=>x[0]);const au=E('div','g-autor');au.append(E('span','av',iniciais[0]+iniciais[iniciais.length-1]),gEl('div',null,E('b',null,S.autor.nome),E('p',null,S.autor.texto.replace(/\s+/g,' '))));s.append(au);
   gSub(s,'sobre-versoes','Versões da Biblioteca');add('sobre','sobre-versoes','Versões');s.append(gLinhaTempo(S.versoes));R.append(s);
   /* 2 Metodologia */
   s=gCap('metodo','Capítulo 2','Metodologia','Como cada norma entra no acervo, é conferida, classificada e mantida em dia.');
   gSub(s,'metodo-passos','O caminho de cada documento');add('metodo','metodo-passos','O caminho de cada documento');s.append(gTrilho(S.metodologia));
+  if(HQ().camadas.length){gSub(s,'metodo-arvore','Árvore da força normativa');add('metodo','metodo-arvore','Árvore da força normativa');
+    s.append(E('p','g-lead','Cada documento responde a duas perguntas: que força tem (a camada) e quem o emitiu (o ramo). Entre ramos lado a lado não há hierarquia, há competência. Protocolos e notas técnicas valem com a força do ato que os aprova. As regras estão no arquivo hierarquia.yml do acervo.'));
+    s.append(gTrilho(HQ().camadas.map(c=>{const ds=DOCS.filter(d=>d.cam===c[0]);const rs=[...new Set(ds.map(rotuloRamo))];return[`${c[0]} · ${c[1]}${c[3]?' (sem força normativa)':''} — ${ds.length} ${ds.length===1?'documento':'documentos'}`,c[2]+(rs.length?' Ramos: '+rs.join(', ')+'.':'')]}),'arvore'))}
   if(S.caminho){const ch=E('div','g-cadeia');S.caminho.forEach((x,i)=>{if(i)ch.append(E('span','sep','→'));ch.append(E('span','e',x))});gSub(s,'metodo-situacoes','Situações de uma norma');add('metodo','metodo-situacoes','Situações');s.append(ch)}
   if(S.fontes){gSub(s,'metodo-fontes','Fonte oficial, nesta ordem');add('metodo','metodo-fontes','Fontes oficiais');const g=E('div','g-cartoes');for(const[t,x]of S.fontes)g.append(gEl('div','k',E('b',null,t),E('p',null,x)));s.append(g)}
   if(S.camadas){gSub(s,'metodo-camadas','Camadas de um tema completo');add('metodo','metodo-camadas','Camadas');const w=E('div','g-camadas');S.camadas.forEach(([t,x],i)=>{const l=E('div','l');l.style.setProperty('--w',(100-11*i)+'%');l.append(E('span','n',String(i+1)),gEl('div',null,E('b',null,t),E('span',null,x)));w.append(l)});s.append(w);s.append(E('p','g-nota','Um tema está completo quando tem pelo menos uma norma vigente em cada camada que se aplica a ele.'))}
@@ -1339,6 +1357,10 @@ function ficha(d){
   const F=$('#ficha');F.textContent='';F.append(E('h2',null,d.curto));if(d.ementa)F.append(E('p','em',d.ementa));
   const dl=E('dl');const add=(k,v,el)=>{if(!v&&!el)return;dl.append(E('dt',null,k));const dd=E('dd');if(el)dd.append(el);else dd.textContent=v;dl.append(dd)};
   add('Situação',null,E('span','sel '+d.vig,SITU[d.vig]||d.vig));
+  if(d.cam){const ci=camInfo(d.cam);add('Força normativa',`${d.cam} · ${ci[1]} — ${rotuloRamo(d)}`);
+    const ap=(d.rel||[]).find(r=>r[0]==='aprovado-por');if(ci[4]==='emprestada')add('Força emprestada',ap?`vale com a força do ato que o aprovou: ${ap[1]}`:'ato de aprovação não localizado no documento: orientação técnica');
+    else if(ci[4]==='ordinatoria')add('Alcance','ato ordinatório: organiza o serviço e orienta condutas, sem criar obrigação para terceiros')}
+  if(d.orgao||d.unid)add('Emitido por',[HQ().orgaos[d.orgao],d.unid].filter(Boolean).join(' · '));
   if(d.status&&d.vig!=='sem-vigencia-normativa')add('Detalhe',d.status);
   if(d.conf&&d.conf[0]&&d.vig!=='sem-vigencia-normativa')add('Conferida em',[d.conf[0].split('-').reverse().join('/'),d.conf[1]].filter(Boolean).join(' · '));
   if(d.rel&&d.rel.length){const w=E('div','rels');for(const[t,ref,alvo,disp]of d.rel){const txt=`${RELN[t]||t} ${ref}${disp?' — '+disp:''}`;w.append(alvo&&BY[alvo]&&alvo!==d.id?ligacao(txt,alvo):E('span',null,txt))}add('Relações',null,w)}
@@ -1421,8 +1443,8 @@ function montaLsum(d){
     const t=temaUnico()||(d.temas[0]&&d.temas[0][0]);
     if(!t){cx.append(E('p','ach','Este documento não tem tema.'))}
     else{const i=temaInfo(t);lsum.append(E('p','lt-tema',i.nome));
-      const ds=DOCS.filter(x=>x.temas.some(y=>y[0]===t)).sort((a,b)=>HIER.findIndex(h=>h[0]===nivel(a))-HIER.findIndex(h=>h[0]===nivel(b))||(quando(a)<quando(b)?-1:quando(a)>quando(b)?1:0));
-      let gAnt='';for(const x of ds){const g=nivel(x);if(g!==gAnt){gAnt=g;cx.append(E('p','gr',(HIER.find(h=>h[0]===g)||[,''])[2]))}
+      const ds=DOCS.filter(x=>x.temas.some(y=>y[0]===t)).sort((a,b)=>ordemH(a)-ordemH(b)||(quando(a)<quando(b)?-1:quando(a)>quando(b)?1:0));
+      let gAnt='';for(const x of ds){const g=chaveH(x);if(g!==gAnt){gAnt=g;cx.append(E('p','gr',`${x.cam||'?'} · ${camInfo(x.cam)[1]} — ${rotuloRamo(x)}`))}
         const b=E('button','s-doc');b.type='button';b.setAttribute('aria-current',String(x.id===d.id));b.append(E('span','nm',x.curto),E('span','sel '+x.vig,SITU[x.vig]||x.vig));b.title=x.ementa||x.curto;b.onclick=()=>{if(x.id!==atual)abreDoc(x.id)};cx.append(b)}}
   }
   lsum.append(cx);marcaLsum(ultimaRota.split('--u')[1]);
