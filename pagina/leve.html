@@ -170,6 +170,7 @@ h1 svg{width:26px;height:26px;color:var(--accent);flex:none}
 .cabtema>div>span{font:13px var(--font-mono);color:var(--muted)}
 .b .dn{color:var(--accent);cursor:pointer;text-decoration:underline dotted 1.5px;text-underline-offset:4px;border-radius:4px}
 .b .dn:hover{background:var(--accent-soft)}
+.b :is(h1,h2,h3,h4,h5,h6) .dn,.b :is(strong,b) .dn,.b .dn:has(strong,b){text-decoration:none}
 .b .disp.marcado{background:var(--marca);border-radius:8px;box-shadow:0 0 0 5px var(--marca)}
 .an-ico{color:var(--accent);font-size:13px;margin-left:4px;white-space:nowrap}
 .anot{display:flex;flex-direction:column;gap:10px}
@@ -446,12 +447,33 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 .g-tempo .cab{display:flex;align-items:baseline;gap:12px}.g-tempo .cab b{font:600 15px var(--font-mono);color:var(--accent)}.g-tempo .cab span{font:12px var(--font-mono);color:var(--muted)}
 .g-tempo p{margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--muted)}
 .g-trilho{list-style:none;margin:0;padding:0}
-.g-trilho li{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;padding-bottom:12px}
-.g-trilho li::before{content:"";position:absolute;left:19px;top:40px;bottom:-2px;width:2px;background:var(--accent-soft)}
-.g-trilho li:last-child::before{display:none}
+.g-trilho>li{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;padding-bottom:12px}
+.g-trilho>li::before{content:"";position:absolute;left:19px;top:40px;bottom:-2px;width:2px;background:var(--accent-soft)}
+.g-trilho>li:last-child::before{display:none}
 .g-trilho .n{width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:600 15px var(--font-mono);position:relative;z-index:1}
 .g-trilho .c{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 18px}
 .g-trilho .c b{display:block;font-size:16px}.g-trilho .c p{margin:4px 0 0;color:var(--muted);line-height:1.55;font-size:15px}
+.g-rec>.cab{display:flex;align-items:flex-start;gap:12px;width:100%;border:0;background:none;padding:0;margin:0;text-align:left;cursor:pointer;color:inherit;font:inherit;border-radius:10px}
+.g-rec>.cab>div{flex:1;min-width:0}
+.g-rec>.cab>svg{width:18px;height:18px;flex:none;margin-top:3px;color:var(--muted);transition:transform .26s cubic-bezier(.45,0,.2,1)}
+.g-rec>.cab:hover b{color:var(--accent)}.g-rec>.cab:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.g-rec.aberta>.cab>svg{transform:rotate(180deg);color:var(--accent)}
+.g-rec>.corpo{overflow:hidden}
+.g-recs{display:flex;flex-direction:column;gap:8px}
+.g-recs>.g-rec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 18px}
+.g-recs b{display:block;font-size:15px}.g-recs .cab p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+.g-recs .cab code{font:600 13px var(--font-mono);color:var(--accent);margin-right:6px}
+.g-folha .g-rec{flex:1;min-width:0}
+.g-det{margin-top:12px;padding-top:10px;border-top:2px solid var(--accent);font-size:14.5px;line-height:1.6;color:var(--ink);overflow-wrap:break-word}
+.g-rec .g-det p{margin:8px 0;color:var(--ink);font-size:14.5px;line-height:1.6}
+.g-rec .g-det :is(h4,h5){display:block;font-size:15px;font-weight:600;margin:16px 0 4px;color:var(--ink)}
+.g-rec .g-det ul,.g-rec .g-det ol{margin:8px 0;padding-left:22px}.g-rec .g-det li{margin:4px 0}
+.g-rec .g-det pre{background:var(--bg);border-radius:var(--r-in);padding:10px 12px;overflow-x:auto;font-size:12.5px;line-height:1.5}
+.g-rec .g-det code{font-family:var(--font-mono);font-size:.9em}
+.g-rec .g-det table{display:block;overflow-x:auto;max-width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+.g-rec .g-det td,.g-rec .g-det th{border:1px solid var(--line);padding:5px 7px;vertical-align:top}
+.g-rec .g-det blockquote{margin:8px 0;padding-left:12px;border-left:3px solid var(--line);color:var(--muted)}
+.g-rec .g-det .fonte{font:12px var(--font-mono);color:var(--muted);margin:12px 0 0}
 .g-cadeia{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .g-cadeia .e{height:36px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:500}
 .g-cadeia .e:last-child{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
@@ -533,7 +555,7 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 <div id="cabTema" hidden></div>
 <section id="busca" hidden></section>
 <main id="catalogo"></main>
-<footer id="rodape">Versão 2.7 (página Conheça a Biblioteca) · 02/12/2026</footer>
+<footer id="rodape">Versão 2.8 (tópicos da skill expansíveis) · 03/12/2026</footer>
 </div>
 
 <aside class="lateral" id="lateral"><div class="wrap"><p class="sobre">Encontrado no acervo</p><div id="latConteudo"><p class="dica">Enquanto o Claude analisa a pergunta, aparecem aqui os documentos e dispositivos que contêm as palavras dela. Toque num número da resposta para ver o trecho da norma destacado no documento.</p></div></div></aside>
@@ -1215,6 +1237,27 @@ function gBarras(titulo,pares,total,cores){const w=E('div','g-barras');w.append(
 function gConta(f){const c=new Map();for(const d of DOCS){const v=d[f];c.set(v,(c.get(v)||0)+1)}return[...c].sort((a,b)=>b[1]-a[1]).map(([v,n])=>[rotuloValor(f,v),n,v])}
 function gTrilho(passos,cls){const ol=E('ol','g-trilho'+(cls?' '+cls:''));passos.forEach(([t,x],i)=>{const li=E('li');li.append(E('span','n',String(i+1)),gEl('div','c',E('b',null,t),E('p',null,x)));ol.append(li)});return ol}
 function gLinhaTempo(itens){const w=E('div','g-tempo');for(const[v,d,r]of itens){const it=E('div','i');it.append(E('span','pt'),gEl('div','c',gEl('div','cab',E('b',null,v),E('span',null,d)),E('p',null,r)));w.append(it)}return w}
+/* tópicos da skill que abrem o texto da própria skill (seções apontadas no sobre.yml ou pelo título) */
+let skillTxt=null;
+function gSecoes(txt,chaves){const L=txt.split('\n'),out=[];
+  for(const ch of chaves){let cerca=false,ini=-1,niv=0,fim=L.length;
+    for(let i=0;i<L.length;i++){const l=L[i];if(l.trim().startsWith('```')){cerca=!cerca;continue}if(cerca)continue;
+      const m=/^(#{2,4}) (.*)/.exec(l);if(!m)continue;const t=m[2].replace(/\*/g,'').trim();
+      if(ini<0){if(t===ch||t.split(' — ')[0]===ch){ini=i;niv=m[1].length}}else if(m[1].length<=niv){fim=i;break}}
+    if(ini>=0)out.push([L[ini].replace(/^#+ /,'').replace(/\*/g,'').trim(),L.slice(ini+1,fim).join('\n').replace(/(\n\s*-{3,}\s*)+$/,'')])}
+  return out}
+function gDetalhe(chaves){const S=CAT.sobre,k=S.skill;const w=E('div','g-det');
+  skillTxt=skillTxt||Promise.all([doSobre(S.arquivos.skill),md()]).then(([t])=>t);
+  return skillTxt.then(t=>{const ss=gSecoes(t,chaves);
+    for(const[tit,txt]of ss){if(ss.length>1)w.append(E('h4',null,tit));const d=E('div');d.innerHTML=renderiza(txt.replace(/^#{2,6} /gm,'##### '));w.append(d)}
+    w.append(E('p','fonte',ss.length?`Skill de transcrição ${k.versao} · ${ss.map(x=>x[0]).join(' · ')}`:`Seção não localizada no texto da skill ${k.versao}.`));return w})
+  .catch(e=>{skillTxt=null;w.append(E('p','fonte',explica(e)));return w})}
+function gRec(cab,chaves,cls){const w=E('div','g-rec'+(cls?' '+cls:''));
+  if(!chaves||!chaves.length||!CAT.sobre.arquivos.skill){w.append(gEl('div',null,...cab));return w}
+  const b=E('button','cab');b.type='button';b.setAttribute('aria-expanded','false');b.append(gEl('div',null,...cab));b.insertAdjacentHTML('beforeend',CHEV);
+  const corpo=E('div','corpo');corpo.hidden=true;let pend=null;
+  b.onclick=async()=>{const ab=!w.classList.contains('aberta');if(ab){pend=pend||gDetalhe(chaves).then(d=>{corpo.append(d)});await pend}alterna(w,ab);b.setAttribute('aria-expanded',String(ab))};
+  w.append(b,corpo);return w}
 function gAbreRel(p,t){mlTexto(t,doAcervo(p))}
 function montaGuia(){const S=CAT.sobre,R=$('#gConteudo'),N=$('#gNav'),A=$('#gAbas');R.textContent='';N.textContent='';A.textContent='';
   const subs={};const add=(cap,id,t)=>{(subs[cap]=subs[cap]||[]).push([id,t])};
@@ -1241,13 +1284,13 @@ function montaGuia(){const S=CAT.sobre,R=$('#gConteudo'),N=$('#gNav'),A=$('#gAba
   R.append(s);
   /* 3 Skill */
   const k=S.skill;s=gCap('skill','Capítulo 3','Skill de transcrição',`Instruções que o Claude segue para transformar cada documento oficial num arquivo de texto fiel, auditável e pesquisável. Versão ${k.versao}, de ${k.data}.`);
-  gSub(s,'skill-passos','Como a skill trabalha');add('skill','skill-passos','Como trabalha');s.append(gTrilho(k.passos,'esteira'));
-  if(S.skill_secoes){gSub(s,'skill-arquivo','O arquivo transcrito');add('skill','skill-arquivo','O arquivo transcrito');const fo=E('div','g-folha');S.skill_secoes.forEach(([t,x],i)=>{const b=E('div','b'+(i===3?' grande':''));b.append(E('span','n',String(i+1)),gEl('div',null,E('b',null,t),E('span',null,x)));fo.append(b)});s.append(fo)}
+  gSub(s,'skill-passos','Como a skill trabalha');add('skill','skill-passos','Como trabalha');const ol=E('ol','g-trilho esteira');k.passos.forEach(([t,x,ch],i)=>{const li=E('li');li.append(E('span','n',String(i+1)),gRec([E('b',null,t),E('p',null,x)],ch,'c'));ol.append(li)});s.append(ol);
+  if(S.skill_secoes){gSub(s,'skill-arquivo','O arquivo transcrito');add('skill','skill-arquivo','O arquivo transcrito');const fo=E('div','g-folha');S.skill_secoes.forEach(([t,x,ch],i)=>{const b=E('div','b'+(i===3?' grande':''));b.append(E('span','n',String(i+1)),gRec([E('b',null,t),E('span',null,x)],ch));fo.append(b)});s.append(fo)}
   if(k.principios.length){gSub(s,'skill-principios','Princípios');add('skill','skill-principios','Princípios');const g=E('div','g-cartoes');for(const[t,x]of k.principios)g.append(gEl('div','k',E('b',null,t),E('p',null,x)));s.append(g)}
   const pad=k.estrutura.filter(e=>e[0]===3&&e[1].startsWith('§')&&!/DESIGN|BACKLOG/.test(e[1]));
-  if(pad.length){gSub(s,'skill-fontes','Padrões por tipo de fonte');add('skill','skill-fontes','Padrões por fonte');const g=E('div','g-cartoes');for(const[,t,x]of pad){const[c,n]=t.split(' — ');g.append(gEl('div','k',gEl('b',null,E('code',null,c+' '),n||''),E('p',null,x)))}s.append(g)}
+  if(pad.length){gSub(s,'skill-fontes','Padrões por tipo de fonte');add('skill','skill-fontes','Padrões por fonte');const g=E('div','g-recs');for(const[,t,x]of pad){const[c,n]=t.split(' — ');g.append(gRec([gEl('b',null,E('code',null,c),n||''),E('p',null,x)],[t.split(' — ')[0]]))}s.append(g)}
   const est=k.estrutura.filter(e=>/^Estratégia/.test(e[1]));
-  if(est.length){gSub(s,'skill-estrategias','Estratégias de formatação');add('skill','skill-estrategias','Estratégias');const l=E('div','g-lista');for(const[,t,x]of est){const[c,n]=t.replace('Estratégia ','').split(' — ');l.append(gEl('div','r',E('span','c',c),gEl('div',null,E('b',null,n||''),E('p',null,x))))}s.append(l)}
+  if(est.length){gSub(s,'skill-estrategias','Estratégias de formatação');add('skill','skill-estrategias','Estratégias');const l=E('div','g-recs');for(const[,t,x]of est){const[c,n]=t.replace('Estratégia ','').split(' — ');l.append(gRec([gEl('b',null,E('code',null,c),n||''),E('p',null,x)],[t.split(' — ')[0]]))}s.append(l)}
   gSub(s,'skill-versoes','Histórico de versões');add('skill','skill-versoes','Versões');s.append(gLinhaTempo(k.historico));
   if(S.arquivos.skill){const b=E('button','pil','Ler o texto completo da skill');b.type='button';b.onclick=()=>mlTexto(`Skill de transcrição ${k.versao}`,doSobre(S.arquivos.skill));s.append(gEl('div','g-acoes',b))}
   R.append(s);
