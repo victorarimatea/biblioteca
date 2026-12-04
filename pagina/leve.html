@@ -437,7 +437,9 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
   #inicio{display:grid;grid-template-columns:310px minmax(0,1fr);column-gap:28px;align-items:start}
   #inicio>*{grid-column:2;min-width:0}
   #inicio>header{grid-column:1/-1}
-  #inicio>.mlat{display:block;grid-column:1;grid-row:2/span 40;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  #inicio>.mlat{display:block;grid-column:1;grid-row:2/span 40;position:sticky;top:16px;max-height:calc(100vh - 32px);
+    /* não alonga a página (pedido de 04/12/2026): a altura do menu não conta para a grade; ele ocupa a altura da coluna do catálogo e, com a página curta, a da tela */
+    contain:size;align-self:stretch;min-height:min(calc(100vh - 32px),calc(100vh - 180px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
   .ml-topo{display:none}
   .estante{display:block}
 }
@@ -593,7 +595,7 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 <div id="cabTema" hidden></div>
 <section id="busca" hidden></section>
 <main id="catalogo"></main>
-<footer id="rodape">Versão 3.6 (obras bilíngues) · 04/12/2026</footer>
+<footer id="rodape">Versão 3.7 (fim da página no rodapé) · 04/12/2026</footer>
 </div>
 
 <aside class="lateral" id="lateral"><div class="wrap"><p class="sobre">Encontrado no acervo</p><div id="latConteudo"><p class="dica">Enquanto o Claude analisa a pergunta, aparecem aqui os documentos e dispositivos que contêm as palavras dela. Toque num número da resposta para ver o trecho da norma destacado no documento.</p></div></div></aside>
@@ -2190,6 +2192,7 @@ function pinta(cv){const i=+cv.dataset.i,W=W0,h=FAIXA,d=Math.min(2,devicePixelRa
   const cy=FY*P.G+(i*FAIXA+h/2-H0/2)/k;GN.draw(c,P,g,(parseFloat(g("o"))||.2)*INT,FX*P.G,cy,k,W,h);cv.dataset.ok="1";}
 function monta(){if(!box){box=document.createElement("div");box.id="fundo-camada";box.setAttribute("aria-hidden","true");document.body.prepend(box);
     io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!e.target.dataset.ok)pinta(e.target)},{rootMargin:"800px 0px"});}
+  box.style.height="0px";/* mede a página sem o próprio fundo: senão a altura só cresce e sobra espaço depois de recolher um grupo */
   const H=Math.max(document.documentElement.scrollHeight,document.body.offsetHeight,innerHeight),n=Math.ceil(H/FAIXA);box.style.height=H+"px";
   while(faixas.length<n){const cv=document.createElement("canvas"),i=faixas.length;cv.dataset.i=i;cv.style.top=(i*FAIXA)+"px";cv.style.height=FAIXA+"px";box.append(cv);faixas.push(cv);io.observe(cv);}}
 function refaz(){W0=innerWidth;H0=innerHeight;for(const cv of faixas){delete cv.dataset.ok;io.unobserve(cv);io.observe(cv);}}
