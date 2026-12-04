@@ -60,6 +60,17 @@ h1 svg{width:26px;height:26px;color:var(--accent);flex:none}
 .doc .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:13px;color:var(--muted)}
 .sel{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;white-space:nowrap}
 .sel::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.lgs{display:inline-flex;gap:4px}
+.lg{display:inline-flex;align-items:center;height:20px;padding:0 7px;border:1px solid var(--line);border-radius:999px;font:500 11px/1 var(--font-mono);letter-spacing:.04em;color:var(--muted);background:var(--surface)}
+.lg.ativa{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.disp .lg{margin-right:8px;vertical-align:1px}
+.seg-lg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:var(--h);background:var(--field);border-radius:999px;padding:4px;margin:4px 0 14px;gap:4px}
+.seg-lg button{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:none;cursor:pointer;padding:0 10px;font-size:14px;color:var(--muted);transition:background .2s,color .2s}
+.seg-lg button:hover{background:var(--field-hover)}
+.seg-lg button[aria-checked="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg-lg button[aria-checked="true"] .lg{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.seg-lg .or{font-size:12px;color:var(--muted)}
+@media (max-width:420px){.seg-lg .or{display:none}}
 .sel.vigente{color:var(--ok)}.sel.revogada{color:var(--danger)}.sel.parcialmente-revogada,.sel.nao-verificada{color:var(--warn)}.sel.sem-vigencia-normativa,.sel.exaurida{color:var(--muted)}
 .vazio{color:var(--muted);padding:16px var(--inset)}
 /* E3: filtros e página do tema */
@@ -582,7 +593,7 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 <div id="cabTema" hidden></div>
 <section id="busca" hidden></section>
 <main id="catalogo"></main>
-<footer id="rodape">Versão 3.5 (nome da camada) · 04/12/2026</footer>
+<footer id="rodape">Versão 3.6 (obras bilíngues) · 04/12/2026</footer>
 </div>
 
 <aside class="lateral" id="lateral"><div class="wrap"><p class="sobre">Encontrado no acervo</p><div id="latConteudo"><p class="dica">Enquanto o Claude analisa a pergunta, aparecem aqui os documentos e dispositivos que contêm as palavras dela. Toque num número da resposta para ver o trecho da norma destacado no documento.</p></div></div></aside>
@@ -635,7 +646,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const guarda={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const SITU={'vigente':'Vigente','parcialmente-revogada':'Parcialmente revogada','revogada':'Revogada','exaurida':'Exaurida','sem-vigencia-normativa':'Sem vigência normativa','nao-verificada':'Situação a conferir'};
 const DIA=7*864e5;
-let CAT=null,G={},DOCS=[],BY={},ACERVO=null,DADOS=null,mcp=null;
+let CAT=null,G={},DOCS=[],TODOS=[],BY={},ACERVO=null,DADOS=null,mcp=null;
 
 /* ---------- animação ---------- */
 function anima(el,quadros,dur,fim){if(reduz){quadros=[{opacity:quadros[0].opacity??0},{opacity:quadros[1].opacity??1}];dur=.15}const a=el.animate(quadros,{duration:dur*1000,easing:EASE});if(fim)a.onfinish=fim;return a}
@@ -712,10 +723,16 @@ function explica(e){return MSG[e&&e.code]||'Não foi possível ler o documento a
 
 /* ---------- catálogo ---------- */
 const t0=performance.now();
+/* obra bilíngue: original e tradução são uma caixa só; a versão em português é a obra, a outra tem par_de */
+const LINGUA={POR:['Português','Português'],ENG:['Inglês','English'],ESP:['Espanhol','Español'],FRA:['Francês','Français']};
+const obra=d=>d&&d.par_de&&BY[d.par_de]?BY[d.par_de]:d;
+const linguaDe=d=>{const o=obra(d);return o.lg?(o.lg.find(x=>x[1]===d.id)||[''])[0]:''};
+function idPref(d){const o=obra(d);if(!o.lg)return d.id;const p=guarda.get('bib-lingua','POR');return(o.lg.find(x=>x[0]===p)||o.lg[0])[1]}
+function selosLg(o,ativa){const w=E('span','lgs');for(const[c,,orig]of o.lg){const x=E('span','lg'+(c===ativa?' ativa':''),c);x.title=LINGUA[c]?LINGUA[c][0]+(orig?' · original':' · tradução'):c;w.append(x)}return w}
 function cartao(d,modo){const b=E('button','doc');b.append(E('b',null,d.curto));if(d.ementa)b.append(E('span','em',d.ementa));
-  const m=E('span','meta');if(d.ano)m.append(E('span',null,d.ano));m.append(E('span','sel '+d.vig,SITU[d.vig]||d.vig));
+  const m=E('span','meta');if(d.ano)m.append(E('span',null,d.ano));if(d.lg)m.append(selosLg(d));m.append(E('span','sel '+d.vig,SITU[d.vig]||d.vig));
   if(d.publicado===false&&d.natureza==='normativa')m.append(E('span',null,'Não publicado'));b.append(m);
-  b.onclick=()=>abreDoc(d.id);
+  b.onclick=()=>abreDoc(idPref(d));
   const rv=(d.rel||[]).filter(r=>r[0]==='revogada-por'&&r[2]&&BY[r[2]]);
   if(!rv.length&&modo==='tema'&&d.status&&!['vigente','sem-vigencia-normativa'].includes(d.vig))b.append(E('span','sit',d.status));
   if(rv.length){const w=E('div','doc-lig');w.append(b);for(const r of rv)w.append(ligacao(`${r[3]?'Revogação de '+r[3]:'Revogada'} pela ${r[1]}`,r[2]));return w}
@@ -967,7 +984,7 @@ F.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing)r
   if(modoCampo==='busca'){F.blur();buscaTexto(q)}else{F.value='';F.style.height='auto';iniciaConversa(q)}});
 $('#fBusca').addEventListener('submit',e=>e.preventDefault());
 const status=t=>{$('#status').textContent=t};
-fetch('catalogo.json').then(r=>r.json()).then(c=>{CAT=c;for(const p of c.paradas||[])PARADAS.add(p);G=c.grupos;DOCS=c.documentos;ACERVO=c.acervo;DADOS=c.dados;for(const d of DOCS)BY[d.id]=d;montaMenu();
+fetch('catalogo.json').then(r=>r.json()).then(c=>{CAT=c;for(const p of c.paradas||[])PARADAS.add(p);G=c.grupos;TODOS=c.documentos;DOCS=TODOS.filter(d=>!d.par_de);ACERVO=c.acervo;DADOS=c.dados;for(const d of TODOS)BY[d.id]=d;montaMenu();
   for(const[f]of FACETAS)for(const v of[...filtro[f]])if(!DOCS.some(d=>valores(d,f).includes(v)))filtro[f].delete(v);
   aplicaFiltros();if(!nFiltros())status(`${DOCS.length} documentos · catálogo em ${ms(performance.now()-t0)}`);rotaInicial()}).catch(()=>status('Não foi possível ler o catálogo.'));
 if(window.claude&&claude.use)claude.use('mcp').then(m=>{mcp=m;if(!m)semConector()});else semConector();
@@ -985,8 +1002,8 @@ async function idsDe(t){
     const chaves=t.length>=4?Object.keys(fat).filter(k=>k===t||(k.startsWith(t)&&SUFIXOS.has(k.slice(t.length)))).sort((a,b)=>a.length-b.length).slice(0,25):(fat[t]?[t]:[]);
     for(const k of chaves){let acc=0;for(const x of fat[k]){acc+=x;out.add(acc)}usados.push(k)}}
   return{ids:out,usados}}
-const U0=()=>DOCS.map(d=>d.u0);
-function docDe(g){const u=U0();let lo=0,hi=u.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(u[m]<=g)lo=m;else hi=m-1}return DOCS[lo]}
+const U0=()=>TODOS.map(d=>d.u0);
+function docDe(g){const u=U0();let lo=0,hi=u.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(u[m]<=g)lo=m;else hi=m-1}return TODOS[lo]}
 const ORDV={'vigente':0,'parcialmente-revogada':1,'nao-verificada':2,'sem-vigencia-normativa':3,'exaurida':4,'revogada':5};
 const gPrin={n:0},gLat={n:0};
 function limpaBusca(){gPrin.n++;const B=$('#busca');B.hidden=true;B.textContent=''}
@@ -1014,8 +1031,8 @@ async function montaBusca(q,B,G){
   const t0=performance.now();
   try{
     const res=await Promise.all(ts.map(idsDe));if(g!==G.n)return;
-    const comFiltro=B.id==='busca'&&nFiltros()>0;const pontos=pontua(ts,res).filter(p=>!comFiltro||passa(p.d));
-    const porDoc=new Map();for(const p of pontos){const a=porDoc.get(p.d.id)||{d:p.d,itens:[],s:0};a.itens.push(p);porDoc.set(p.d.id,a)}
+    const comFiltro=B.id==='busca'&&nFiltros()>0;const pontos=pontua(ts,res).filter(p=>!comFiltro||passa(obra(p.d)));
+    const porDoc=new Map();for(const p of pontos){const o=obra(p.d);const a=porDoc.get(o.id)||{d:o,itens:[],s:0};a.itens.push(p);porDoc.set(o.id,a)}
     const grupos=[...porDoc.values()];for(const a of grupos){a.itens.sort((x,y)=>y.s-x.s||x.gid-y.gid);a.s=a.itens[0].s+Math.log1p(a.itens.filter(p=>p.s>=a.itens[0].s*.8).length)*.6}
     grupos.sort((x,y)=>y.s-x.s);
     cab.textContent=`${grupos.length} documentos · ${pontos.length} dispositivos${comFiltro?' · nos filtros':''} · ${ms(performance.now()-t0)} · os termos mais raros pesam mais`;
@@ -1028,11 +1045,11 @@ async function montaBusca(q,B,G){
 }
 function cartaoBusca(a,ts,G,g){
   const d=a.d;const c=E('div','res');const t=E('button','doc');t.append(E('b',null,d.curto));if(d.ementa)t.append(E('span','em',d.ementa));
-  const m=E('span','meta');m.append(E('span',null,[d.tipo,d.ano].filter(Boolean).join(' · ')));m.append(E('span','sel '+d.vig,SITU[d.vig]||d.vig));m.append(E('span',null,`${a.itens.length} ${a.itens.length===1?'dispositivo':'dispositivos'}`));t.append(m);
-  t.onclick=()=>abreDoc(d.id,a.itens[0].gid-d.u0);c.append(t);
-  const ul=E('div','disps');for(const p of a.itens.slice(0,3)){const b=E('button','disp');const r=E('b',null,'…');const tr=E('span','tr','');b.append(r,tr);b.onclick=()=>abreDoc(d.id,p.gid-d.u0);ul.append(b);
-    mapaDe(d).then(mapa=>{if(g!==G.n)return;const u=mapa[p.gid-d.u0];if(!u)return;r.textContent=u[0];
-      return doAcervo(u[1]===0?d.arq:d.partes[u[1]-1].arq).then(txt=>{if(g!==G.n)return;tr.innerHTML=trechoCom(txt.slice(u[2],u[3]),ts)})}).catch(()=>{tr.textContent=''})}
+  const m=E('span','meta');m.append(E('span',null,[d.tipo,d.ano].filter(Boolean).join(' · ')));if(d.lg)m.append(selosLg(d,a.itens.every(p=>p.d===a.itens[0].d)?linguaDe(a.itens[0].d):''));m.append(E('span','sel '+d.vig,SITU[d.vig]||d.vig));m.append(E('span',null,`${a.itens.length} ${a.itens.length===1?'dispositivo':'dispositivos'}`));t.append(m);
+  const p0=a.itens[0];t.onclick=()=>abreDoc(p0.d.id,p0.gid-p0.d.u0);c.append(t);
+  const ul=E('div','disps');for(const p of a.itens.slice(0,3)){const v=p.d;const b=E('button','disp');const r=E('b',null,'…');const tr=E('span','tr','');if(d.lg)b.append(E('span','lg',linguaDe(v)));b.append(r,tr);b.onclick=()=>abreDoc(v.id,p.gid-v.u0);ul.append(b);
+    mapaDe(v).then(mapa=>{if(g!==G.n)return;const u=mapa[p.gid-v.u0];if(!u)return;r.textContent=u[0];
+      return doAcervo(u[1]===0?v.arq:v.partes[u[1]-1].arq).then(txt=>{if(g!==G.n)return;tr.innerHTML=trechoCom(txt.slice(u[2],u[3]),ts)})}).catch(()=>{tr.textContent=''})}
   if(a.itens.length>3){const x=E('p','ach',`e mais ${a.itens.length-3} neste documento`);ul.append(x)}
   c.append(ul);return c}
 
@@ -1397,6 +1414,11 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(menuAberto
 
 function ficha(d){
   const F=$('#ficha');F.textContent='';F.append(E('h2',null,d.curto));if(d.ementa)F.append(E('p','em',d.ementa));
+  const o=obra(d);if(o.lg){const sg=E('div','seg-lg');sg.setAttribute('role','radiogroup');sg.setAttribute('aria-label','Língua do texto');
+    for(const[c,id,orig]of o.lg){const b=E('button',null);b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(id===d.id));
+      b.append(E('span','lg',c),E('span','nm',(LINGUA[c]||[c,c])[1]),E('span','or',orig?'original':'tradução'));
+      b.onclick=()=>{if(id===d.id)return;guarda.set('bib-lingua',c);trocaLingua(id)};sg.append(b)}
+    F.append(sg)}
   const dl=E('dl');const add=(k,v,el)=>{if(!v&&!el)return;dl.append(E('dt',null,k));const dd=E('dd');if(el)dd.append(el);else dd.textContent=v;dl.append(dd)};
   add('Situação',null,E('span','sel '+d.vig,SITU[d.vig]||d.vig));
   if(d.cam){const ci=camInfo(d.cam);const fz=E('span');fz.dataset.cam=d.cam;fz.append(E('span','letra-cam',d.cam),`${ci[1]} — ${rotuloRamo(d)}`);add('Força normativa',null,fz);
@@ -1460,6 +1482,10 @@ async function abreDoc(id,un,destaques){
     if(nArq>1){obs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)carregaArquivo(d,+e.target.dataset.k,g).catch(()=>{})},{root:leitor,rootMargin:'1500px 0px'});for(const s of T.children)obs.observe(s)}
   }catch(e){if(g!==geracao)return;ls.textContent='';const a=E('div','alerta');a.append(explica(e)+' ');const l=E('a',null,'Abrir no GitHub');l.href=noGitHub(d);l.target='_blank';l.rel='noopener';a.append(l);T.prepend(a)}
 }
+function unidadeVisivel(){const topo=(leitor.querySelector('.topo')||{offsetHeight:0}).offsetHeight+8;for(const el of T.querySelectorAll('.b')){if(el.getBoundingClientRect().bottom>topo)return +el.id.slice(1)}return null}
+async function trocaLingua(id){const de=MAPA?MAPA.length:0,u=unidadeVisivel();const d=BY[id];
+  let un=null;if(u!=null&&u>0&&de){const para=await mapaDe(d).catch(()=>[]);if(para.length)un=Math.min(para.length-1,para.length===de?u:Math.round(u*para.length/de))}
+  atual=null;await abreDoc(id,un??undefined);if(un==null)leitor.scrollTop=0}
 async function irPara(i,g=geracao,destaques){
   const d=BY[atual];if(!d||!MAPA||!MAPA[i])return;await carregaArquivo(d,MAPA[i][1],g);if(g!==geracao)return;
   const el=document.getElementById('u'+i);if(!el)return;
@@ -1487,7 +1513,7 @@ function montaLsum(d){
     else{const i=temaInfo(t);lsum.append(E('p','lt-tema',i.nome));
       const ds=DOCS.filter(x=>x.temas.some(y=>y[0]===t)).sort((a,b)=>ordemH(a)-ordemH(b)||(quando(a)<quando(b)?-1:quando(a)>quando(b)?1:0));
       let gAnt='';for(const x of ds){const g=chaveH(x);if(g!==gAnt){gAnt=g;cx.append(E('p','gr',`${x.cam||'?'} · ${camInfo(x.cam)[1]} — ${rotuloRamo(x)}`))}
-        const b=E('button','s-doc');b.type='button';b.setAttribute('aria-current',String(x.id===d.id));b.append(E('span','nm',x.curto),E('span','sel '+x.vig,SITU[x.vig]||x.vig));b.title=x.ementa||x.curto;b.onclick=()=>{if(x.id!==atual)abreDoc(x.id)};cx.append(b)}}
+        const b=E('button','s-doc');b.type='button';b.setAttribute('aria-current',String(x.id===obra(d).id));b.append(E('span','nm',x.curto),E('span','sel '+x.vig,SITU[x.vig]||x.vig));b.title=x.ementa||x.curto;b.onclick=()=>{if(x.id!==obra(BY[atual]).id)abreDoc(idPref(x))};cx.append(b)}}
   }
   lsum.append(cx);marcaLsum(ultimaRota.split('--u')[1]);
   const cur=cx.querySelector('[aria-current="true"]');if(cur)cur.scrollIntoView({block:'center'});
