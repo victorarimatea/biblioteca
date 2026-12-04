@@ -433,7 +433,7 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 .fundo-ml{position:fixed;inset:0;background:rgba(10,16,24,.42);z-index:43}
 @media(min-width:700px){.janela.larga{width:min(860px,92vw);margin-left:calc(min(860px,92vw) / -2)}}
 @media(min-width:1100px){
-  #btnMenu,.barra{display:none}
+  #btnMenu{display:none}
   #inicio{display:grid;grid-template-columns:310px minmax(0,1fr);column-gap:28px;align-items:start}
   #inicio>*{grid-column:2;min-width:0}
   #inicio>header{grid-column:1/-1}
@@ -466,9 +466,29 @@ mark.cita{background:#ffe58a;color:#1f2a37;box-shadow:0 0 0 2px #ffe58a;border-r
 body.modo-cap #inicio>:is(.barra,#status,#aviso,#cabTema,#busca,#catalogo){display:none}
 @media(max-width:1099px){
   #inicio>.mlat.gaveta{display:block;position:fixed;z-index:45;top:0;bottom:0;left:0;width:min(360px,88vw);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:16px 12px 24px;box-shadow:0 0 40px rgba(0,0,0,.2)}
-  .mlat .ml-sec[data-id="acervo"],.mlat .ml-sec[data-id="filtros"]{display:none}
 }
-@media(min-width:1100px){.ml-volta{display:none}}
+/* menu sempre aberto (S015): item principal 44 px; subitens ligados por curvas, 32 px no computador e 44 px no celular */
+.ml-arv{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 8px 10px}
+.ml-it+.ml-it{margin-top:6px}
+.ml-p{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--h);border:0;background:none;border-radius:999px;padding:0 14px;cursor:pointer;text-align:left;font-weight:600;font-size:15px;color:var(--ink)}
+.ml-p .num{font:500 13px var(--font-mono);color:var(--accent);flex:none}.ml-p .t{flex:1}.ml-p .qt{font:12px var(--font-mono);color:var(--muted);font-weight:400}
+.ml-p:hover{background:var(--field-hover)}.ml-p.no-ramo .t{color:var(--accent)}.ml-p[aria-current="true"]{background:var(--accent-soft)}
+.ml-f{position:relative;margin:0 0 2px 22px;padding-left:16px;display:flex;flex-direction:column;gap:0}
+.ml-f>*{position:relative}
+.ml-f>*::before{content:"";position:absolute;left:-16px;top:-1px;height:calc(50% + 1px);width:12px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);border-bottom-left-radius:12px;pointer-events:none}
+.ml-f>*:not(:last-child)::after{content:"";position:absolute;left:-16px;top:0;bottom:0;border-left:2px solid var(--line);pointer-events:none}
+.ml-f>div[hidden]{display:none}.ml-f>div:empty{display:none}
+.ml-f button{display:flex;align-items:center;width:100%;min-height:var(--h);border:0;background:none;border-radius:999px;padding:4px 12px;cursor:pointer;text-align:left;line-height:1.25;font-size:15px;color:var(--ink)}
+.ml-f button:hover{background:var(--field-hover)}
+.ml-f button[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.ml-f>[aria-current="true"]::before,.ml-f>[aria-current="true"]::after{border-color:var(--line)}
+@media(min-width:1100px){.ml-f button{min-height:32px;font-size:14px;padding:3px 12px}.ml-f>*::before{height:calc(50% + 1px)}}
+#capTemas h2{font-size:30px;line-height:1.2;margin:10px 0 8px}
+.indice-pg{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px;margin-top:14px}
+.indice-pg button{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--h);border:0;background:none;border-radius:10px;padding:0 12px;cursor:pointer;text-align:left;color:var(--ink);font-size:15px}
+.indice-pg button:hover{background:var(--field-hover)}.indice-pg .qt{margin-left:auto;font:12px var(--font-mono);color:var(--muted)}
+.indice-pg button[aria-selected="true"]{color:var(--accent);font-weight:600}
+@media(min-width:700px){.indice-pg{columns:2;column-gap:12px}.indice-pg .ix-ln,.indice-pg .ix-subs{break-inside:avoid}}
 .g-abas{position:sticky;top:65px;z-index:2;display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
 .g-abas button{flex:none;height:var(--h);border-radius:999px;border:1px solid var(--line);background:var(--surface);padding:0 18px;font-weight:500;cursor:pointer;color:var(--ink);white-space:nowrap}
 .g-abas button[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -611,8 +631,8 @@ body.modo-cap #inicio>:is(.barra,#status,#aviso,#cabTema,#busca,#catalogo){displ
 <div id="cabTema" hidden></div>
 <section id="busca" hidden></section>
 <main id="catalogo"></main>
-<section id="painelCap" hidden aria-live="polite"><div class="cap-volta"><button type="button" class="pil" id="capVolta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>Voltar ao acervo</button></div><div id="capConteudo"></div></section>
-<footer id="rodape">Versão 3.8 (Conheça a Biblioteca no menu lateral) · 04/12/2026</footer>
+<section id="painelCap" hidden aria-live="polite"><div class="cap-volta"><button type="button" class="pil" id="capVolta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>Voltar ao acervo</button></div><div id="capTemas" hidden></div><div id="capConteudo"></div></section>
+<footer id="rodape">Versão 4.0 (menu sempre aberto e acervo na tela principal) · 04/12/2026</footer>
 </div>
 
 <aside class="lateral" id="lateral"><div class="wrap"><p class="sobre">Encontrado no acervo</p><div id="latConteudo"><p class="dica">Enquanto o Claude analisa a pergunta, aparecem aqui os documentos e dispositivos que contêm as palavras dela. Toque num número da resposta para ver o trecho da norma destacado no documento.</p></div></div></aside>
@@ -846,7 +866,7 @@ function montaEstante(lista,abrirTudo){
 }
 addEventListener('resize',()=>{if(ultLista&&mesa()!==eraMesa)montaCatalogo(ultLista,ultTudo)});
 function montaCatalogo(lista,abrirTudo){
-  ultLista=lista;ultTudo=abrirTudo;eraMesa=mesa();cabecalhoTema(lista);if(eraMesa)return montaEstante(lista,abrirTudo);
+  ultLista=lista;ultTudo=abrirTudo;eraMesa=mesa();cabecalhoTema(lista);/* S015: o computador também mostra o acervo inteiro em árvore (o menu só leva a lugares) */
   const C=$('#catalogo');C.textContent='';const{gs,modo}=agrupa(lista);if(modo)abrirTudo=true;
   arvoreCam(C,gs,gs.map(x=>secaoTL(x,modo,abrirTudo,true)));
   if(!C.children.length)C.append(E('p','vazio',VAZIO));
@@ -959,7 +979,7 @@ function cruzados(t){if(cruzCache.has(t))return cruzCache.get(t);const c=new Map
 function subsAZ(t){if(!subsDoTema(t).length){const v=cruzados(t);if(!v.length)return[];const o=DOCS.filter(d=>temDoc(d,t)&&noSub(d,t,'x:_resto')).length;return o?[...v,['x:_resto','Outros do tema',o]]:v.slice()}
   const v=[];for(const[s,nome]of subsDoTema(t)){const q=DOCS.filter(d=>temDoc(d,t)&&noSub(d,t,s)).length;if(q)v.push([s,nome,q])}v.sort((a,b)=>AZ(a[1],b[1]));
   const o=DOCS.filter(d=>temDoc(d,t)&&noSub(d,t,'_outros')).length;if(o&&v.length)v.push(['_outros','Outros do tema',o]);return v}
-function escolheTema(t,s){for(const[f]of FACETAS)filtro[f].clear();if(t){filtro.tema.add(t);temaUnico();subSel=s||null}else subSel=null;
+function escolheTema(t,s){if(capAtual==='temas')voltaAcervo();for(const[f]of FACETAS)filtro[f].clear();if(t){filtro.tema.add(t);temaUnico();subSel=s||null}else subSel=null;
   aplicaFiltros();if(t)scrollTo({top:0,behavior:reduz?'auto':'smooth'})}
 function indiceTemas(m){const atual=temaUnico();m.classList.add('indice');
   const opc=(rotulo,q,on,fn,cls)=>{const b=E('button',cls||null);b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',String(on));b.append(E('span','nm',rotulo));if(q!=null)b.append(E('span','qt',String(q)));
@@ -1301,21 +1321,21 @@ function mlTexto(titulo,promessa){const w=E('div','texto ml-doc');w.append(E('p'
   Promise.all([promessa,md()]).then(([t])=>{w.innerHTML=renderiza(t.replace(/^---\n[\s\S]*?\n---\n/,'').replace(/^\s*# .*\n/,''));for(const img of w.querySelectorAll('img[data-src]'))figObs.observe(img)}).catch(e=>{w.textContent=explica(e)})}
 const doSobre=p=>le(DADOS.repo,DADOS.commit,'leve/'+p);
 function montaMenu(){const A=$('#mlat');if(!A)return;A.textContent='';
-  for(const[id,nome]of ML_SECS){const[sec,c]=mlSecao(id,nome);A.append(sec);
-    if(id==='acervo'){c.append(E('div',null),E('div','ml-anot'));c.firstChild.id='mlAcervo';c.lastChild.id='mlAnot'}
-    if(id==='filtros')c.id='mlFiltros'}
-  const tp=E('div','ml-topo');tp.append(E('b',null,'Menu'));const xf=E('button','redondo');xf.type='button';xf.setAttribute('aria-label','Fechar o menu');xf.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';xf.onclick=()=>fechaGaveta();tp.append(xf);A.prepend(tp);
-  const vt=E('nav','ml-volta');const vb=E('button');vb.type='button';vb.id='mlVolta';vb.append(E('span',null,'Acervo'),E('span','qt',String(DOCS.length)));vb.onclick=()=>{voltaAcervo();fechaGaveta()};vt.append(vb);tp.after(vt);
+  const tp=E('div','ml-topo');tp.append(E('b',null,'Menu'));const xf=E('button','redondo');xf.type='button';xf.setAttribute('aria-label','Fechar o menu');xf.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';xf.onclick=()=>fechaGaveta();tp.append(xf);A.append(tp);
+  /* S015: menu sempre aberto; cada item principal liga-se aos subitens por linhas curvas */
+  const nav=E('nav','ml-arv');nav.setAttribute('aria-label','Menu da Biblioteca');A.append(nav);let n=0;
+  const item=(cap,nome,qt,subs,acao)=>{const w=E('div','ml-it');const b=E('button','ml-p');b.type='button';b.dataset.cap=cap;b.dataset.sub='';
+    b.append(E('span','num',String(++n).padStart(2,'0')),E('span','t',nome));if(qt!=null)b.append(E('span','qt',String(qt)));b.onclick=()=>acao();w.append(b);
+    if(subs.length){const f=E('div','ml-f');for(const[sid,t,fn]of subs){const c=E('button');c.type='button';c.dataset.cap=cap;c.dataset.sub=sid;c.textContent=t;c.onclick=()=>fn();f.append(c)}w.append(f)}
+    nav.append(w);return w};
+  const ac=item('acervo','Acervo',DOCS.length,[['camada','Por camada',()=>vaiAcervo()],['tema','Por tema',()=>mostraTemas()]],()=>vaiAcervo());
+  const an=E('div');an.id='mlAnot';ac.querySelector('.ml-f').append(an);
   if(CAT&&CAT.sobre){if(!guiaFeito)montaGuia();
-    for(const[id,nome]of CAPS){const[sec,c]=mlSecao(id,nome);sec.dataset.cap=id;A.append(sec);
-      const hb=sec.querySelector(':scope>button'),tog=hb.onclick;hb.onclick=()=>{const ab=sec.classList.contains('aberta');if(ab&&capAtual!==id){mostraCap(id);return}tog();if(!ab)mostraCap(id)};
-      const ul=E('div','ml-sub');const g=E('button');g.type='button';g.dataset.cap=id;g.dataset.sub='';g.textContent='Visão geral';g.onclick=()=>mostraCap(id);ul.append(g);
-      for(const[sid,t]of capSubs[id]||[]){const b=E('button');b.type='button';b.dataset.cap=id;b.dataset.sub=sid;b.textContent=t;b.onclick=()=>mostraCap(id,sid);ul.append(b)}
-      c.append(ul)}}
-  menuFiltros();mlAnot();marcaMenuCap()}
+    for(const[id,nome]of CAPS)item(id,nome,null,(capSubs[id]||[]).map(([sid,t])=>[sid,t,()=>mostraCap(id,sid)]),()=>mostraCap(id))}
+  mlAnot();marcaMenuCap()}
 function menuFiltros(){const c=$('#mlFiltros');if(!c||!DOCS.length)return;c.textContent='';
   const box=E('div','facetas');c.append(box);mlFiltros=facetas(box,PRIOR,mlFacAbertas,true,()=>{const ix=E('div','lista-f ml-ix');indiceTemas(ix);return ix})}
-function mlAnot(){const c=$('#mlAnot');if(!c)return;c.textContent='';if(dono===false||!DB||!ANOT.size)return;const b=E('button','pil',`Minhas anotações (${ANOT.size})`);b.type='button';b.onclick=abreListaAnot;c.append(b)}
+function mlAnot(){const c=$('#mlAnot');if(!c)return;c.textContent='';c.hidden=true;if(dono===false||!DB||!ANOT.size)return;c.hidden=false;const b=E('button',null,`Minhas anotações (${ANOT.size})`);b.type='button';b.onclick=()=>{fechaGaveta();abreListaAnot()};c.append(b)}
 $('#btnMenu').onclick=e=>{e.stopPropagation();abreGaveta()};
 
 /* ---------- página Conheça a Biblioteca (D046): quatro capítulos com gráficos ---------- */
@@ -1411,28 +1431,28 @@ function montaGuia(){const S=CAT.sobre,R=$('#capConteudo');R.textContent='';
   capObs?.disconnect();capObs=new IntersectionObserver(es=>{if(Date.now()<capTrava)return;for(const e of es)if(e.isIntersecting&&!e.target.closest('.g-cap').hidden)marcaMenuCap(capAtual,e.target.id.slice(2))},{rootMargin:'-15% 0px -70% 0px'});
   for(const h of R.querySelectorAll('.g-sub'))capObs.observe(h);guiaFeito=true}
 let capTrava=0;
-function marcaMenuCap(id=capAtual,sub=''){for(const b of document.querySelectorAll('.ml-sub button'))b.setAttribute('aria-current',String(b.dataset.cap===id&&b.dataset.sub===(sub||'')));
-  const v=$('#mlVolta');if(v)v.setAttribute('aria-current',String(!id))}
+function marcaMenuCap(id=capAtual,sub=''){if(!id){id='acervo';sub='camada'}if(id==='temas'){id='acervo';sub='tema'}
+  for(const b of document.querySelectorAll('#mlat .ml-arv button[data-cap]')){const ok=b.dataset.cap===id&&(b.classList.contains('ml-p')||b.dataset.sub===(sub||''));
+    b.setAttribute('aria-current',String(ok&&(b.classList.contains('ml-p')?!sub:true)));b.classList.toggle('no-ramo',b.classList.contains('ml-p')&&b.dataset.cap===id)}}
 function mostraCap(id,sub){if(!CAT||!CAT.sobre)return;if(!guiaFeito)montaGuia();id=CAPS.some(c=>c[0]===id)?id:'sobre';fechaGaveta();
   const P=$('#painelCap'),troca=capAtual!==id;capAtual=id;document.body.classList.add('modo-cap');P.hidden=false;
-  for(const c of P.querySelectorAll('.g-cap'))c.hidden=c.dataset.cap!==id;
-  /* um capítulo aberto por vez no menu; o menu do computador rola até ele */
-  for(const sc of document.querySelectorAll('.ml-sec[data-cap]')){const ab=sc.dataset.cap===id;if(sc.classList.contains('aberta')!==ab){alterna(sc,ab);sc.querySelector(':scope>button').setAttribute('aria-expanded',String(ab));ab?mlAbertas.add(sc.dataset.cap):mlAbertas.delete(sc.dataset.cap)}}
-  guarda.set('bib-menu',JSON.stringify([...mlAbertas]));
-  const sec=document.querySelector(`.ml-sec[data-cap="${id}"]`),M=$('#mlat');if(sec&&troca&&mesa())setTimeout(()=>M.scrollTo({top:Math.max(0,sec.offsetTop-M.offsetTop-8),behavior:reduz?'auto':'smooth'}),reduz?0:300);
+  for(const c of P.querySelectorAll('.g-cap'))c.hidden=c.dataset.cap!==id;$('#capTemas').hidden=true;
   capTrava=Date.now()+900;marcaMenuCap(id,sub);marcaRota('conheca-'+id);
   if(troca&&!reduz)anima(P,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],.30);
   requestAnimationFrame(()=>{const el=sub&&document.getElementById('g-'+sub);
     if(el)scrollTo({top:el.getBoundingClientRect().top+scrollY-16,behavior:reduz||troca?'auto':'smooth'});
     else if(troca||scrollY>P.getBoundingClientRect().top+scrollY)scrollTo({top:0,behavior:'auto'})})}
+/* acervo por tema (S015): o índice dos temas ocupa a área principal; escolher um tema volta ao acervo filtrado */
+function mostraTemas(){fechaGaveta();const P=$('#painelCap'),T=$('#capTemas'),troca=capAtual!=='temas';capAtual='temas';document.body.classList.add('modo-cap');P.hidden=false;
+  for(const c of P.querySelectorAll('.g-cap'))c.hidden=true;T.hidden=false;T.textContent='';T.append(E('h2',null,'Acervo por tema'),E('p','g-lead',`${temasAZ().length} temas, de A a Z. A seta mostra os subtemas.`));
+  const m=E('div','indice-pg');indiceTemas(m);T.append(m);marcaMenuCap();marcaRota('temas');
+  if(troca&&!reduz)anima(P,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],.30);scrollTo({top:0,behavior:'auto'})}
+function vaiAcervo(){fechaGaveta();if(capAtual)voltaAcervo();else marcaMenuCap();scrollTo({top:0,behavior:reduz?'auto':'smooth'})}
 function voltaAcervo(){if(!capAtual)return;capAtual=null;document.body.classList.remove('modo-cap');$('#painelCap').hidden=true;marcaRota('');marcaMenuCap(null);
   const C=$('#catalogo');if(!reduz)anima(C,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],.30)}
 const abreGuia=mostraCap;
 $('#capVolta').onclick=()=>{voltaAcervo();scrollTo({top:0,behavior:'auto'})};
 /* voltar ao catálogo: escolher um grupo ou filtro, buscar ou conversar */
-$('#mlat').addEventListener('click',e=>{if(!capAtual)return;
-  if(e.target.closest('.ml-sec[data-id="acervo"]>button')){e.stopPropagation();voltaAcervo();const sc=e.target.closest('.ml-sec');if(!sc.classList.contains('aberta'))sc.querySelector(':scope>button').click();return}
-  if(e.target.closest('#mlAcervo button,.ml-sec[data-id="filtros"] .opc'))voltaAcervo()},true);
 $('#inicio').addEventListener('click',e=>{if(capAtual&&e.target.closest('.barra'))voltaAcervo()},true);
 F.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&F.value.trim())voltaAcervo()},true);
 F.addEventListener('input',()=>{if(modoCampo==='busca')voltaAcervo()});
@@ -1564,7 +1584,7 @@ function marcaRota(r){ultimaRota=r;if(location.hash.slice(1)!==r){try{history.re
 let tr;leitor.addEventListener('scroll',()=>{clearTimeout(tr);tr=setTimeout(()=>{if(!atual)return;const y=leitor.querySelector('.topo').offsetHeight+8;
   let melhor=null;for(const b of T.querySelectorAll('.b')){if(b.getBoundingClientRect().bottom>y){melhor=b;break}}
   if(melhor){marcaRota(`${atual}--${melhor.id}`);marcaLsum(melhor.id.slice(1))}},400)},{passive:true});
-function rotaInicial(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;if(h.startsWith('conheca')){mostraCap(h.split('-')[1]);return}const m=/^(.+?)(?:--u(\d+))?$/.exec(h);if(m&&BY[m[1]])abreDoc(m[1],m[2]!=null?+m[2]:undefined)}
+function rotaInicial(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;if(h.startsWith('conheca')){mostraCap(h.split('-')[1]);return}if(h==='temas'){mostraTemas();return}const m=/^(.+?)(?:--u(\d+))?$/.exec(h);if(m&&BY[m[1]])abreDoc(m[1],m[2]!=null?+m[2]:undefined)}
 addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&h!==ultimaRota)rotaInicial()});
 
 /* ---------- opções e sumário ---------- */
