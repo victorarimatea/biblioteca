@@ -467,22 +467,18 @@ body.modo-cap #inicio>:is(.barra,#status,#aviso,#cabTema,#busca,#catalogo){displ
 @media(max-width:1099px){
   #inicio>.mlat.gaveta{display:block;position:fixed;z-index:45;top:0;bottom:0;left:0;width:min(360px,88vw);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:16px 12px 24px;box-shadow:0 0 40px rgba(0,0,0,.2)}
 }
-/* menu sempre aberto (S015): item principal 44 px; subitens ligados por curvas, 32 px no computador e 44 px no celular */
-.ml-arv{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 8px 10px}
-.ml-it+.ml-it{margin-top:6px}
-.ml-p{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--h);border:0;background:none;border-radius:999px;padding:0 14px;cursor:pointer;text-align:left;font-weight:600;font-size:15px;color:var(--ink)}
-.ml-p .num{font:500 13px var(--font-mono);color:var(--accent);flex:none}.ml-p .t{flex:1}.ml-p .qt{font:12px var(--font-mono);color:var(--muted);font-weight:400}
-.ml-p:hover{background:var(--field-hover)}.ml-p.no-ramo .t{color:var(--accent)}.ml-p[aria-current="true"]{background:var(--accent-soft)}
-.ml-f{position:relative;margin:0 0 2px 22px;padding-left:16px;display:flex;flex-direction:column;gap:0}
-.ml-f>*{position:relative}
-.ml-f>*::before{content:"";position:absolute;left:-16px;top:-1px;height:calc(50% + 1px);width:12px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);border-bottom-left-radius:12px;pointer-events:none}
-.ml-f>*:not(:last-child)::after{content:"";position:absolute;left:-16px;top:0;bottom:0;border-left:2px solid var(--line);pointer-events:none}
-.ml-f>div[hidden]{display:none}.ml-f>div:empty{display:none}
-.ml-f button{display:flex;align-items:center;width:100%;min-height:var(--h);border:0;background:none;border-radius:999px;padding:4px 12px;cursor:pointer;text-align:left;line-height:1.25;font-size:15px;color:var(--ink)}
-.ml-f button:hover{background:var(--field-hover)}
-.ml-f button[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.ml-f>[aria-current="true"]::before,.ml-f>[aria-current="true"]::after{border-color:var(--line)}
-@media(min-width:1100px){.ml-f button{min-height:32px;font-size:14px;padding:3px 12px}.ml-f>*::before{height:calc(50% + 1px)}}
+/* menu sempre aberto (S015): seções com título em cinza e itens alinhados; item escolhido preenchido.
+   Itens de 32 px no computador (exceção ao padrão de 44 px, para caber numa tela) e 44 px no celular */
+.ml-arv{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px 8px 8px}
+.ml-sc{padding:4px 0 6px}.ml-sc+.ml-sc{border-top:1px solid var(--line)}
+.ml-tit{margin:10px 12px 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.ml-sc button{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--h);border:0;background:none;border-radius:999px;padding:4px 14px;cursor:pointer;text-align:left;line-height:1.25;font-size:15px;color:var(--ink);transition:background .2s,color .2s}
+.ml-sc button .t{flex:1}.ml-sc button .qt{font:12px var(--font-mono);color:var(--muted)}
+.ml-sc button:hover{background:var(--field-hover)}
+.ml-sc button[aria-current="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.ml-sc button[aria-current="true"] .qt{color:inherit;opacity:.85}
+#mlAnot:empty{display:none}
+@media(min-width:1100px){.ml-sc button{min-height:32px;font-size:14px;padding:3px 12px}.ml-tit{margin-top:8px}}
 #capTemas h2{font-size:30px;line-height:1.2;margin:10px 0 8px}
 .indice-pg{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px;margin-top:14px}
 .indice-pg button{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--h);border:0;background:none;border-radius:10px;padding:0 12px;cursor:pointer;text-align:left;color:var(--ink);font-size:15px}
@@ -1322,16 +1318,17 @@ function mlTexto(titulo,promessa){const w=E('div','texto ml-doc');w.append(E('p'
 const doSobre=p=>le(DADOS.repo,DADOS.commit,'leve/'+p);
 function montaMenu(){const A=$('#mlat');if(!A)return;A.textContent='';
   const tp=E('div','ml-topo');tp.append(E('b',null,'Menu'));const xf=E('button','redondo');xf.type='button';xf.setAttribute('aria-label','Fechar o menu');xf.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';xf.onclick=()=>fechaGaveta();tp.append(xf);A.append(tp);
-  /* S015: menu sempre aberto; cada item principal liga-se aos subitens por linhas curvas */
-  const nav=E('nav','ml-arv');nav.setAttribute('aria-label','Menu da Biblioteca');A.append(nav);let n=0;
-  const item=(cap,nome,qt,subs,acao)=>{const w=E('div','ml-it');const b=E('button','ml-p');b.type='button';b.dataset.cap=cap;b.dataset.sub='';
-    b.append(E('span','num',String(++n).padStart(2,'0')),E('span','t',nome));if(qt!=null)b.append(E('span','qt',String(qt)));b.onclick=()=>acao();w.append(b);
-    if(subs.length){const f=E('div','ml-f');for(const[sid,t,fn]of subs){const c=E('button');c.type='button';c.dataset.cap=cap;c.dataset.sub=sid;c.textContent=t;c.onclick=()=>fn();f.append(c)}w.append(f)}
+  /* S015: menu sempre aberto, como na referência do Victor: título de seção em cinza, itens alinhados abaixo,
+     todos clicáveis; o item escolhido fica preenchido e o menu não se mexe, só a área principal muda */
+  const nav=E('nav','ml-arv');nav.setAttribute('aria-label','Menu da Biblioteca');A.append(nav);
+  const secao=(cap,nome,itens)=>{const w=E('div','ml-sc');w.append(E('p','ml-tit',nome));
+    for(const[sid,t,qt,fn]of itens){const c=E('button');c.type='button';c.dataset.cap=cap;c.dataset.sub=sid;c.append(E('span','t',t));if(qt!=null)c.append(E('span','qt',String(qt)));c.onclick=()=>fn();w.append(c)}
     nav.append(w);return w};
-  const ac=item('acervo','Acervo',DOCS.length,[['camada','Por camada',()=>vaiAcervo()],['tema','Por tema',()=>mostraTemas()]],()=>vaiAcervo());
-  const an=E('div');an.id='mlAnot';ac.querySelector('.ml-f').append(an);
+  const ac=secao('acervo','Acervo',[['camada','Por camada',DOCS.length,()=>vaiAcervo()],['tema','Por tema',temasAZ().length,()=>mostraTemas()]]);
+  const an=E('div');an.id='mlAnot';ac.append(an);
   if(CAT&&CAT.sobre){if(!guiaFeito)montaGuia();
-    for(const[id,nome]of CAPS)item(id,nome,null,(capSubs[id]||[]).map(([sid,t])=>[sid,t,()=>mostraCap(id,sid)]),()=>mostraCap(id))}
+    /* o primeiro tópico de cada capítulo abre o capítulo do início */
+    for(const[id,nome]of CAPS)secao(id,nome,(capSubs[id]||[]).map(([sid,t],k)=>[k?sid:'',t,null,()=>mostraCap(id,k?sid:undefined)]))}
   mlAnot();marcaMenuCap()}
 function menuFiltros(){const c=$('#mlFiltros');if(!c||!DOCS.length)return;c.textContent='';
   const box=E('div','facetas');c.append(box);mlFiltros=facetas(box,PRIOR,mlFacAbertas,true,()=>{const ix=E('div','lista-f ml-ix');indiceTemas(ix);return ix})}
@@ -1432,8 +1429,8 @@ function montaGuia(){const S=CAT.sobre,R=$('#capConteudo');R.textContent='';
   for(const h of R.querySelectorAll('.g-sub'))capObs.observe(h);guiaFeito=true}
 let capTrava=0;
 function marcaMenuCap(id=capAtual,sub=''){if(!id){id='acervo';sub='camada'}if(id==='temas'){id='acervo';sub='tema'}
-  for(const b of document.querySelectorAll('#mlat .ml-arv button[data-cap]')){const ok=b.dataset.cap===id&&(b.classList.contains('ml-p')||b.dataset.sub===(sub||''));
-    b.setAttribute('aria-current',String(ok&&(b.classList.contains('ml-p')?!sub:true)));b.classList.toggle('no-ramo',b.classList.contains('ml-p')&&b.dataset.cap===id)}}
+  const bs=[...document.querySelectorAll('#mlat .ml-arv button[data-cap]')];let alvo=bs.find(b=>b.dataset.cap===id&&b.dataset.sub===(sub||''));if(!alvo)alvo=bs.find(b=>b.dataset.cap===id);
+  for(const b of bs)b.setAttribute('aria-current',String(b===alvo))}
 function mostraCap(id,sub){if(!CAT||!CAT.sobre)return;if(!guiaFeito)montaGuia();id=CAPS.some(c=>c[0]===id)?id:'sobre';fechaGaveta();
   const P=$('#painelCap'),troca=capAtual!==id;capAtual=id;document.body.classList.add('modo-cap');P.hidden=false;
   for(const c of P.querySelectorAll('.g-cap'))c.hidden=c.dataset.cap!==id;$('#capTemas').hidden=true;
