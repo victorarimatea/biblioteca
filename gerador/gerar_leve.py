@@ -264,6 +264,37 @@ def sobre(cat):
     cat['sobre'] = out
 
 
+LINGUAS = (('portugu', 'POR'), ('ingl', 'ENG'), ('espanh', 'ESP'), ('franc', 'FRA'))
+
+
+def lingua(idioma):
+    t = sem_acento(str(idioma or '')).lower()
+    return next((c for k, c in LINGUAS if t.startswith(k)), '')
+
+
+def obras_bilingues(docs):
+    """Pares original e tradução (mesmo id_documento, documento_par recíproco) viram uma obra só.
+    A versão em português fica como a obra (catálogo, filtros e busca por nome em português);
+    a outra continua no catálogo, com 'par_de', para o texto, o mapa e o índice do texto integral."""
+    por_arq = {d['arq']: d for d in docs}
+    for d in docs:
+        par = d.pop('_par')
+        d['_alvo'] = por_arq.get(os.path.dirname(d['arq']) + '/' + par) if par else None
+    for d in docs:
+        o = d['_alvo']
+        if not o or o.get('_alvo') is not d or d.get('par_de') or d.get('lg'):
+            continue
+        a, b = (d, o) if d['_lg'] == 'POR' or (o['_lg'] != 'POR' and d['_orig']) else (o, d)
+        versoes = sorted([a, b], key=lambda x: (x['_lg'] != 'POR', x['_lg']))
+        a['lg'] = [[x['_lg'] or '?', x['id'], 1 if x['_orig'] else 0] for x in versoes]
+        b['par_de'] = a['id']
+        a['chave'] = sem_acento(a['chave'] + ' ' + b['titulo'] + ' ' + b['id'])
+        a['nums'] = sorted(set(a['nums']) | set(b['nums']))
+    for d in docs:
+        for k in ('_alvo', '_lg', '_orig'):
+            d.pop(k, None)
+
+
 def main():
     commit = subprocess.run(['git', '-C', ACERVO, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
     tax = yaml.safe_load(open(os.path.join(ACERVO, 'taxonomia-temas.yml'), encoding='utf-8'))
@@ -342,7 +373,10 @@ def main():
             'nums': numeros(curto, ano, ano_t.group(1) if ano_t else None),
             'chave': sem_acento(f"{titulo} {did} {fm.get('tipo_documental', '')}"),
             'u0': u0, 'nu': len(lista),
+            '_par': str(fm.get('documento_par') or '').strip(), '_lg': lingua(fm.get('idioma')),
+            '_orig': str(fm.get('versao_idioma') or '').strip().lower().startswith('original'),
         })
+    obras_bilingues(docs)
     # índice invertido: termo -> ids globais
     inv = {}
     for g, d in enumerate(todos):
