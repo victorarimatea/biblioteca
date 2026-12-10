@@ -9,4 +9,4 @@ e lido pela página sob demanda, pelo conector do GitHub do leitor. Nenhum arqui
 - `leve/diretrizes.md`: diretrizes de leitura normativa do agente (cópia de `agente/DIRETRIZES.md`, versão aprovada).
 - `leve/mapas/m<N>.json`: por documento, dispositivos `[rótulo, arquivo, início, fim]` (posições UTF-16).
 
-Geração atual: acervo `69ba05f1387ccfeeec6f80ede331eda6b8f11ac3`, gerador `21a5a3429616cb88cf96febc31c97e066a71f2a8`.
+Geração atual: acervo `5bddc81ea080d1d22ffaa55716a40481bdd4ba6d`, gerador `21a5a3429616cb88cf96febc31c97e066a71f2a8`.
