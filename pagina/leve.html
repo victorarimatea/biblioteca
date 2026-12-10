@@ -75,7 +75,7 @@ h1 svg{width:1.625rem;height:1.625rem;color:var(--accent);flex:none}
 .seg-lg button[aria-checked="true"] .lg{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .seg-lg .or{font-size:0.75rem;color:var(--muted)}
 @media (max-width:420px){.seg-lg .or{display:none}}
-.sel.vigente{color:var(--ok)}.sel.revogada{color:var(--danger)}.sel.parcialmente-revogada,.sel.nao-verificada{color:var(--warn)}.sel.sem-vigencia-normativa,.sel.exaurida{color:var(--muted)}
+.sel.vigente{color:var(--ok)}.sel.revogada{color:var(--danger)}.sel.parcialmente-revogada,.sel.nao-verificada,.sel.suspensa{color:var(--warn)}.sel.sem-vigencia-normativa,.sel.exaurida{color:var(--muted)}
 .vazio{color:var(--muted);padding:1rem var(--inset)}
 /* E3: filtros e página do tema */
 .barra{display:flex;align-items:center;gap:0.5rem;margin:0.75rem 0 0}
@@ -678,7 +678,7 @@ const ms=t=>Math.round(t).toLocaleString('pt-BR')+' ms';
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const guarda={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const SITU={'vigente':'Vigente','parcialmente-revogada':'Parcialmente revogada','revogada':'Revogada','exaurida':'Exaurida','sem-vigencia-normativa':'Sem vigência normativa','nao-verificada':'Situação a conferir'};
+const SITU={'vigente':'Vigente','parcialmente-revogada':'Parcialmente revogada','revogada':'Revogada','suspensa':'Suspensa','exaurida':'Exaurida','sem-vigencia-normativa':'Sem vigência normativa','nao-verificada':'Situação a conferir'};
 const DIA=7*864e5;
 let CAT=null,G={},DOCS=[],TODOS=[],BY={},ACERVO=null,DADOS=null,mcp=null;
 
@@ -779,7 +779,7 @@ function cartao(d,modo){const b=E('button','doc');b.append(E('b',null,d.curto));
   return b}
 const SETA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 function ligacao(texto,id){const l=E('button','ligacao');l.type='button';l.innerHTML=SETA;l.append(E('span',null,texto));l.onclick=e=>{e.stopPropagation();abreDoc(id)};return l}
-const RELN={altera:'Altera','alterada-por':'Alterada por',revoga:'Revoga','revogada-por':'Revogada por',regulamenta:'Regulamenta','regulamentada-por':'Regulamentada por','fundamenta-se-em':'Fundamenta-se em',aprova:'Aprova','aprovado-por':'Aprovado por'};
+const RELN={altera:'Altera','alterada-por':'Alterada por',revoga:'Revoga','revogada-por':'Revogada por',regulamenta:'Regulamenta','regulamentada-por':'Regulamentada por','fundamenta-se-em':'Fundamenta-se em',aprova:'Aprova','aprovado-por':'Aprovado por','edicao-anterior-de':'Edição anterior de','edicao-posterior-de':'Edição posterior de'};
 function alterna(sec,abrir){
   const corpo=sec.querySelector('.corpo'),aberta=sec.classList.contains('aberta');if(abrir===aberta)return;
   const h0=corpo.offsetHeight;sec.classList.toggle('aberta',abrir);corpo.hidden=false;
@@ -810,7 +810,7 @@ function agrupa(lista){
 let grupoSel=guarda.get('bib-grupo',''),ultLista=null,ultTudo=false,eraMesa=null;
 const VAZIO='Nenhum documento com esse nome ou número nos filtros escolhidos. Toque na lupa e em Buscar para procurar no texto integral.';
 /* ---------- linha do tempo dos grupos (D041) ---------- */
-const COR_VIG={vigente:'var(--ok)',revogada:'var(--danger)','parcialmente-revogada':'var(--warn)','nao-verificada':'var(--warn)',exaurida:'var(--muted)','sem-vigencia-normativa':'var(--muted)'};
+const COR_VIG={vigente:'var(--ok)',revogada:'var(--danger)','parcialmente-revogada':'var(--warn)','nao-verificada':'var(--warn)',suspensa:'var(--warn)',exaurida:'var(--muted)','sem-vigencia-normativa':'var(--muted)'};
 const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
 const porData=(a,b)=>quando(a)<quando(b)?-1:quando(a)>quando(b)?1:0;
 const roArcos=new ResizeObserver(es=>{for(const e of es)arcos(e.target)});
@@ -1044,7 +1044,7 @@ async function idsDe(t){
   return{ids:out,usados}}
 const U0=()=>TODOS.map(d=>d.u0);
 function docDe(g){const u=U0();let lo=0,hi=u.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(u[m]<=g)lo=m;else hi=m-1}return TODOS[lo]}
-const ORDV={'vigente':0,'parcialmente-revogada':1,'nao-verificada':2,'sem-vigencia-normativa':3,'exaurida':4,'revogada':5};
+const ORDV={'vigente':0,'parcialmente-revogada':1,'nao-verificada':2,'sem-vigencia-normativa':3,'suspensa':3.5,'exaurida':4,'revogada':5};
 const gPrin={n:0},gLat={n:0};
 function limpaBusca(){gPrin.n++;const B=$('#busca');B.hidden=true;B.textContent=''}
 function trechoCom(texto,termos){
